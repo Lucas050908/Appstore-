@@ -326,7 +326,7 @@ function openPre(e) {
   $('#tWait').onclick = ev => { S.wait = !S.wait; ev.currentTarget.classList.toggle('on', S.wait); save(); };
   $('#tMet').onclick = ev => { S.metro = !S.metro; ev.currentTarget.classList.toggle('on', S.metro); save(); };
   $('#bListen').onclick = () => { closeSheet(); Game.start(e, { listen: true }); };
-  $('#bStart').onclick = () => { closeSheet(); Game.start(e, {}); };
+  $('#bStart').onclick = () => { closeSheet(); if (!S.howto && ins.view === 'tab') howTo(() => Game.start(e, {})); else Game.start(e, {}); };
 }
 
 // Gribebræt med de toner en øvelse bruger (lys streng øverst, som i spillet)
@@ -352,6 +352,21 @@ function fretMap(built, instr) {
                  : `<circle cx="${x}" cy="${Y(si)}" r="9.5" fill="#ffb23e"/><text x="${x}" y="${Y(si) + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0a0a0b">${nm}</text>`;
   }
   return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Tonerne på gribebrættet</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:420px" font-family="Inter, sans-serif">${g}</svg></div>`;
+}
+
+// Første gang: sådan læser du scenen
+function howTo(go) {
+  const row = (ic, t, d, x = '') => `<div class="row" style="align-items:flex-start;gap:14px;margin:12px 0"><span style="width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;${ic}">${x}</span><div><div style="font-weight:600">${t}</div><div class="mut small">${d}</div></div></div>`;
+  openSheet(`<div class="disp" style="font-size:30px;line-height:1">Sådan læser du scenen</div>
+    <div class="hero" style="height:110px;margin:14px 0 6px">${[16,32,48,64,80].map((t, i) => `<div class="str" style="top:${t}%;height:${1 + (i > 2 ? 1 : 0)}px"></div>`).join('')}
+      <div style="position:absolute;left:18%;top:0;bottom:0;width:4px;background:var(--amber);box-shadow:0 0 14px rgba(255,178,62,.8)"></div>
+      <div style="position:absolute;left:calc(18% - 14px);top:calc(80% - 14px);width:28px;height:28px;border-radius:50%;background:var(--amber);color:#0a0a0b;font-weight:800;display:grid;place-items:center">0</div>
+      <div style="position:absolute;left:calc(55% - 14px);top:calc(64% - 14px);width:28px;height:28px;border-radius:50%;background:var(--pearl);color:#0a0a0b;font-weight:800;display:grid;place-items:center">3</div></div>
+    ${row('border:2px solid var(--line);background:linear-gradient(#dfe2e6,#dfe2e6) center/70% 2px no-repeat', 'Linjerne er strengene', 'Den tykke E-streng er nederst, den tynde e-streng øverst – som når du kigger ned på guitaren.')}
+    ${row('background:var(--pearl);color:#0a0a0b;font-weight:800;font-size:15px', 'Tallet er båndet', '0 betyder løs streng. 3 betyder 3. bånd på den streng, cirklen ligger på.', '3')}
+    ${row('background:var(--amber);box-shadow:0 0 14px rgba(255,178,62,.6)', 'Spil, når tonen når den ravgule linje', 'Den næste tone lyser ravgult. Takt lytter og siger, hvis du rammer en forkert streng.')}
+    <button class="btn pri block" id="htGo" style="margin-top:10px">${I.play}Forstået – start</button>`);
+  $('#htGo').onclick = () => { S.howto = true; save(); closeSheet(); go(); };
 }
 
 // ---------------- Akkorddiagrammer ----------------
