@@ -283,7 +283,7 @@ function chordSvg(c, instr, w = 120) {
     const notes = instr === 'bass' ? M.shapeNotes(c, 'bass') : M.pianoChordNotes(c);
     const lo = 48, wh = []; for (let m = lo; m < lo + 36; m++) if (![1,3,6,8,10].includes(m % 12)) wh.push(m);
     if (instr === 'bass') {
-      return `<svg class="cdiag" width="${w}" height="${w * 0.75}" viewBox="0 0 120 90"><text x="60" y="16" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="20" fill="currentColor">${lab}</text>
+      return `<svg class="cdiag" width="${w}" height="${w * 0.75}" viewBox="0 0 120 90"><text x="60" y="16" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="20" fill="currentColor">${lab}</text>
         <text x="60" y="48" text-anchor="middle" font-size="13" fill="currentColor">Grundtone: ${M.pcName(M.chordRoot(c))}</text>
         <text x="60" y="68" text-anchor="middle" font-size="12" fill="#a39d8f">${notes.map(m => M.name(m)).join(' · ')}</text></svg>`;
     }
@@ -294,13 +294,13 @@ function chordSvg(c, instr, w = 120) {
       if (!blk) { if (k < 21) keys += `<rect x="${k * kw}" y="24" width="${kw - 0.6}" height="54" rx="1.2" fill="${pcsSet.has(m) ? '#f3d867' : '#e6e0d3'}"/>`; k++; }
       else if (k < 21) blacks += `<rect x="${k * kw - kw * 0.32}" y="24" width="${kw * 0.64}" height="33" rx="1" fill="${pcsSet.has(m) ? '#f3c08c' : '#1d1b17'}"/>`;
     }
-    return `<svg class="cdiag" width="${w}" height="${w * 0.7}" viewBox="0 0 120 84"><text x="60" y="18" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="20" fill="currentColor">${lab}</text>${keys}${blacks}</svg>`;
+    return `<svg class="cdiag" width="${w}" height="${w * 0.7}" viewBox="0 0 120 84"><text x="60" y="18" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="20" fill="currentColor">${lab}</text>${keys}${blacks}</svg>`;
   }
   const sk = M.shapeKey(instr), shape = ch[sk], fing = ch.fingers[sk], ns = shape.length;
   const maxF = Math.max(...shape), base = maxF > 4 ? Math.min(...shape.filter(f => f > 0)) : 1;
   const W = 100, H = 134, x0 = 16, x1 = 84, y0 = 40, fh = 18, frets = 5;
   const sx = i => x0 + (x1 - x0) * i / (ns - 1);
-  let g = `<text x="50" y="18" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="22" fill="currentColor">${lab}</text>`;
+  let g = `<text x="50" y="18" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="22" fill="currentColor">${lab}</text>`;
   g += base === 1 ? `<rect x="${x0 - 1}" y="${y0 - 3}" width="${x1 - x0 + 2}" height="4" rx="1" fill="currentColor"/>` : `<text x="${x0 - (shape[0] >= base ? 10 : 6)}" y="${y0 + 13}" text-anchor="end" font-size="10" fill="currentColor">${base}</text>`;
   for (let f = 0; f <= frets; f++) g += `<line x1="${x0}" x2="${x1}" y1="${y0 + f * fh}" y2="${y0 + f * fh}" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/>`;
   for (let i = 0; i < ns; i++) g += `<line x1="${sx(i)}" x2="${sx(i)}" y1="${y0}" y2="${y0 + frets * fh}" stroke="currentColor" stroke-opacity=".7" stroke-width="${1 + (ns - 1 - i) * 0.25}"/>`;
@@ -466,7 +466,7 @@ function chordDetail(c, instr) {
     <div class="row"><button class="btn" style="flex:1" id="cL">${I.ear}Lyt</button><button class="btn pri" style="flex:1.3" id="cT">${I.mic}Tjek mit greb</button></div>
     <div id="cLive" style="display:none;margin-top:18px">
       <div style="display:flex;gap:4px;align-items:flex-end;height:70px" id="cBars">${Array.from({ length: 12 }, (_, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end"><b style="width:100%;border-radius:3px;background:${pcs.includes(i) ? 'var(--yellow)' : 'var(--line)'};height:2px"></b><span style="font-size:10px;color:var(--mut)">${M.pcName(i)}</span></div>`).join('')}</div>
-      <div style="text-align:center;font-family:Caveat;font-weight:700;font-size:30px;margin-top:8px" id="cMsg">Slå akkorden an…</div>
+      <div style="text-align:center;font-family:Barlow,sans-serif;font-weight:700;font-size:28px;text-transform:uppercase;margin-top:8px" id="cMsg">Slå akkorden an…</div>
     </div>`, () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); });
   $('#cL').onclick = () => A.strum(notes, 0, 2, A.synthKind(instr));
   $('#cFav').onclick = ev => { const on = toggleFav(instr, c); ev.currentTarget.classList.toggle('on', on); haptic(10); toast(on ? M.chordLabel(c) + ' er nu en favorit' : 'Fjernet fra favoritter', 1400); if (tab === 'chords') { const v = $('#view'), y = v.scrollTop; viewChords(v); v.scrollTop = y; } };
@@ -609,19 +609,22 @@ const Game = {
     const st = this.st = {
       def, instr, built, listen, speed, spb, wait: !listen && S.wait, metro: S.metro && !listen, ts: built.ts,
       ev: built.events.map(e => Object.assign({ state: 'pending', mf: 0, tot: 0, good: 0, heard: null, run: 0 }, e)),
-      origin: 0, beat: -built.ts, paused: false, done: false, score: 0, hits: 0, perfect: 0, good: 0, ok: 0, miss: 0, combo: 0, bestCombo: 0,
+      origin: 0, beat: -built.ts, paused: false, done: false, score: 0, mult: 1, hits: 0, perfect: 0, good: 0, ok: 0, miss: 0, combo: 0, bestCombo: 0,
       onsets: [], trail: [], clickNext: 0, firstBeat: 0, lastRealT: 0, activeSec: 0, fbText: '', fbColor: '', fbT: 0, heard: null, rms: 0, gate: 0.01,
-      chordPcs: {},
+      chordPcs: {}, barHit: {}, barTot: {},
     };
+    for (const e of st.ev) { e.bar = Math.floor(e.b / st.ts); st.barTot[e.bar] = (st.barTot[e.bar] || 0) + 1; }
     for (const e of st.ev) if (e.c) st.chordPcs[e.c] = [...new Set(M.shapeNotes(e.c, instr).map(m => ((m % 12) + 12) % 12))];
     const ctx = A.ctx;
     st.origin = ctx.currentTime + 0.5 + st.ts * spb; st.clickNext = -st.ts; st.firstBeat = 0;
     if (listen) this.scheduleListen(0);
-    this.nextKey = null; $('#nextBox').innerHTML = '';
+    this.nextKey = null; this.starsShown = -1; $('#nextBox').innerHTML = '';
+    $('#pTitle').textContent = def.title; $('#pSub').textContent = Math.round(built.bpm * speed) + ' BPM · ' + M.INSTR[instr].name + (listen ? ' · lyt' : '');
+    $('#pTempo').textContent = Math.round(speed * 100) + ' %' + (st.wait ? ' · vent' : ''); $('#pStars').innerHTML = '';
     $('#play').classList.add('show'); $('#pauseL').classList.remove('show');
     $('#pBtn').innerHTML = listen ? I.close : I.pause;
     $('#pBtn').onclick = () => listen ? this.stop() : this.pause();
-    $('#fb').textContent = listen ? 'Lyt og se med' : ''; $('#heard').style.visibility = listen ? 'hidden' : 'visible'; $('#meter').style.visibility = listen ? 'hidden' : 'visible';
+    $('#fb').textContent = listen ? 'Lyt og se med' : ''; $('#heard').textContent = listen ? 'Lyt med – Takt spiller sangen' : 'Lytter …'; $('#meter').style.visibility = listen ? 'hidden' : 'visible';
     keepAwake(true);
     this.resize(); st.lastRealT = ctx.currentTime;
     cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.frame());
@@ -673,13 +676,16 @@ const Game = {
     const st = this.st;
     e.state = 'hit'; e.rating = rating; e.hitT = performance.now();
     const pts = rating === 'perfekt' ? 100 : rating === 'god' ? 70 : 40;
-    st.score += pts; st.hits++; st[rating === 'perfekt' ? 'perfect' : rating === 'god' ? 'good' : 'ok']++;
     st.combo++; st.bestCombo = Math.max(st.bestCombo, st.combo);
+    const m0 = st.mult; st.mult = Math.min(4, 1 + Math.floor(st.combo / 8));
+    st.score += pts * st.mult; st.hits++; st[rating === 'perfekt' ? 'perfect' : rating === 'god' ? 'good' : 'ok']++;
+    if (st.mult > m0) haptic(25);
+    (e.bar != null) && (st.barHit[e.bar] = (st.barHit[e.bar] || 0) + 1);
     const late = offset != null && Math.abs(offset) > 0.08 && rating !== 'perfekt' ? (offset > 0 ? ' · lidt sent' : ' · lidt tidligt') : '';
-    this.feedback((rating === 'perfekt' ? 'Perfekt!' : rating === 'god' ? 'Godt' : 'OK') + late + (st.combo >= 5 ? '  ×' + st.combo : ''), rating === 'perfekt' ? '#8fd694' : rating === 'god' ? '#f3d867' : '#f3c08c');
+    this.feedback((rating === 'perfekt' ? 'Perfekt' : rating === 'god' ? 'Godt' : 'OK') + late, rating === 'perfekt' ? '#8fd694' : rating === 'god' ? '#c9e58f' : '#ffd27a');
   },
   missed(e) {
-    const st = this.st; e.state = 'miss'; e.hitT = performance.now(); st.miss++; st.combo = 0;
+    const st = this.st; e.state = 'miss'; e.hitT = performance.now(); st.miss++; st.combo = 0; st.mult = 1;
     if (e.c) this.feedback('Missede ' + M.chordLabel(e.c), '#ff8a7a');
     else if (e.heard != null && Math.round(e.heard) !== e.m) this.feedback('Du spillede ' + M.name(Math.round(e.heard)), '#ff8a7a');
     else this.feedback('Missede ' + M.name(e.m), '#ff8a7a');
@@ -822,99 +828,126 @@ const Game = {
     c.clearRect(0, 0, W, H);
     const ins = M.INSTR[st.instr];
     const pxB = 92 * d * Math.max(0.8, Math.min(1.4, st.spb / 0.6)) ; // pixels pr. taktslag
-    const nowX = W * 0.24, beat = st.beat;
+    const nowX = Math.max(W * 0.2, 70 * d), beat = st.beat;
     const X = b => nowX + (b - beat) * pxB;
     // takt-linjer
     c.lineWidth = 1 * d;
-    for (let b = Math.floor(beat - nowX / pxB); b < beat + (W - nowX) / pxB + 1; b++) {
+    for (let b = Math.floor(beat - nowX / pxB); ins.view !== 'tab' && b < beat + (W - nowX) / pxB + 1; b++) {
       if (b < 0 || b > st.built.beats) continue;
-      const x = X(b); c.strokeStyle = b % st.ts === 0 ? 'rgba(239,234,224,.16)' : 'rgba(239,234,224,.05)';
+      const x = X(b); c.strokeStyle = b % st.ts === 0 ? 'rgba(220,224,230,.16)' : 'rgba(220,224,230,.05)';
       c.beginPath(); c.moveTo(x, 10 * d); c.lineTo(x, H - 10 * d); c.stroke();
     }
     if (ins.view === 'tab') this.drawTab(c, W, H, d, X, nowX, pxB);
     else this.drawRoll(c, W, H, d, X, nowX, pxB);
     this.updateNext();
     // nu-linje
-    c.strokeStyle = 'rgba(243,216,103,.9)'; c.lineWidth = 3 * d; c.beginPath(); c.moveTo(nowX, 6 * d); c.lineTo(nowX, H - 6 * d); c.stroke();
+    if (ins.view !== 'tab') { c.save(); c.shadowColor = 'rgba(255,178,62,.8)'; c.shadowBlur = 16 * d; c.fillStyle = '#ffb23e'; c.fillRect(nowX - 2 * d, 6 * d, 4 * d, H - 12 * d); c.restore(); }
     // indtælling
     if (beat < st.firstBeat) {
       const n = Math.ceil(st.firstBeat - beat);
-      if (n >= 1 && n <= st.ts) { c.fillStyle = 'rgba(239,234,224,.92)'; c.font = `700 ${110 * d}px Caveat`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), W * 0.62, H / 2); }
+      if (n >= 1 && n <= st.ts) { c.fillStyle = 'rgba(238,240,243,.95)'; c.font = `700 ${120 * d}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), W * 0.62, H / 2); }
     }
-    if (st.waiting) { c.fillStyle = 'rgba(243,216,103,.95)'; c.font = `700 ${24 * d}px Caveat`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('Venter på dig…', nowX + 10 * d, 10 * d); }
+    if (st.waiting) { c.fillStyle = 'rgba(255,178,62,.95)'; c.font = `700 ${20 * d}px Barlow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('VENTER PÅ DIG …', nowX + 12 * d, 6 * d); }
     // HUD
     $('#pProg').style.width = Math.max(0, Math.min(100, beat / st.built.beats * 100)) + '%';
-    $('#pScore').textContent = st.score;
+    $('#pScore').textContent = st.score.toLocaleString('da-DK');
     if (!st.listen) {
-      $('#heard').textContent = st.built.kind === 'chords' ? (st.rms > st.gate ? 'Hører lyd' : '–') : (st.heard != null ? M.name(Math.round(st.heard)) : '–');
-      $('#meter i').style.height = Math.min(100, Math.sqrt(st.rms) * 260) + '%';
-      $('#meter i').style.background = st.rms > st.gate ? 'var(--ok)' : 'var(--mut2)';
+      const tot = st.ev.length, acc = tot ? st.hits / tot : 0, ns = acc >= 0.95 ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0;
+      if (ns !== this.starsShown) { this.starsShown = ns; $('#pStars').innerHTML = [0,1,2].map(i => I.star(i < ns ? '#ffb23e' : '#2a2d32')).join(''); }
+      const hn = st.built.kind === 'chords' ? (st.rms > st.gate ? 'hører lyd' : '–') : (st.heard != null ? M.name(Math.round(st.heard)).replace(/-?\d+$/, '') : '–');
+      $('#heard').innerHTML = st.rms > st.gate ? `<b>Hører dig: ${esc(hn)}</b>` : `<span class="mut">Lytter …${A.input && A.input.label ? '' : ' · mikrofon'}</span>`;
+      $('#mDot').classList.toggle('on', st.rms > st.gate);
+      $('#meter i').style.width = Math.min(100, Math.sqrt(st.rms) * 260) + '%';
       const age = performance.now() - st.fbT;
-      $('#fb').textContent = age < 1300 ? st.fbText : ''; $('#fb').style.color = st.fbColor; $('#fb').style.opacity = age < 1300 ? Math.min(1, (1300 - age) / 300) : 0;
+      $('#fb').textContent = age < 1100 ? st.fbText : ''; $('#fb').style.color = st.fbColor; $('#fb').style.opacity = age < 1100 ? Math.min(1, (1100 - age) / 300) : 0;
     }
   },
   updateNext() {
     const st = this.st, box = $('#nextBox'); if (!st) return;
-    const room = (this.areaTop || 0) / this.dpr;
     const i = st.ev.findIndex(e => e.state === 'pending' && e.b + e.d > st.beat - 0.01);
-    const key = i + ':' + Math.round(room / 20);
+    const key = i + ':' + st.combo + ':' + st.mult;
     if (key === this.nextKey) return; this.nextKey = key;
-    if (i < 0 || room < 90) { box.innerHTML = ''; return; }
-    box.style.height = Math.max(0, room - 8) + 'px';
+    const cmb = `<div class="cmb"><div id="pCombo">${st.combo >= 2 ? '×' + st.combo : ''}</div><div class="lbl">${st.combo >= 2 ? 'i træk' + (st.mult > 1 ? ' · point ×' + st.mult : '') : ''}</div></div>`;
+    if (i < 0) { box.innerHTML = cmb; return; }
     const e = st.ev[i], ins = M.INSTR[st.instr];
+    const pc = m => M.name(m).replace(/-?\d+$/, '');
     if (e.c) {
-      const instr = st.instr === 'voice' ? 'piano' : st.instr;
-      const upcoming = []; for (let j = i; j < st.ev.length && upcoming.length < 3; j++) if (!upcoming.includes(st.ev[j].c)) upcoming.push(st.ev[j].c);
-      const sz = Math.min(150, room - 30);
-      box.innerHTML = `<div class="nb-l">${st.beat < e.b ? 'Næste' : 'Nu'}</div><div style="display:flex;align-items:flex-end;gap:14px">` +
-        upcoming.map((c, k) => `<div style="opacity:${k ? 0.45 : 1};color:var(--ink)">${chordSvg(c, instr, k ? sz * 0.62 : sz)}</div>`).join('') + '</div>';
-    } else {
-      const nxt = st.ev.slice(i, i + 4).filter(x => !x.c);
-      const sName = si => (ins.strings.length === 6 && si === 5) ? 'e' : M.name(ins.strings[si]).replace(/-?\d+$/, '');
-      const where = x => ins.view === 'tab' ? `${x.f === 0 ? 'løs' : x.f + '. bånd'} · ${sName(x.s)}-streng` : '';
-      box.innerHTML = `<div class="nb-l">${st.beat < e.b ? 'Næste' : 'Nu'}</div>
-        <div style="display:flex;align-items:baseline;gap:16px"><span class="hand" style="font-size:${Math.min(72, room * 0.45)}px;line-height:1">${M.name(e.m).replace(/-?\d+$/, '')}</span>
-        <span class="mut" style="font-size:15px">${esc(where(e))}</span></div>
-        <div class="mut small" style="margin-top:4px">${nxt.slice(1).map(x => M.name(x.m).replace(/-?\d+$/, '')).join(' · ')}</div>`;
+      const up = []; for (let j = i + 1; j < st.ev.length && up.length < 3; j++) if (st.ev[j].c && st.ev[j].c !== e.c && !up.includes(st.ev[j].c)) up.push(st.ev[j].c);
+      box.innerHTML = `<div class="chordN">${esc(M.chordLabel(e.c))}</div><div style="min-width:0"><div class="w1">${st.beat < e.b ? 'Næste akkord' : 'Slå an nu'}</div><div class="w2">${up.length ? 'derefter ' + up.map(c => esc(M.chordLabel(c))).join(' · ') : '&nbsp;'}</div></div>` + cmb;
+      return;
     }
+    const nxt = st.ev.slice(i + 1, i + 4).filter(x => !x.c);
+    const sName = si => (ins.strings.length === 6 && si === 5) ? 'e' : pc(ins.strings[si]);
+    const where = ins.view === 'tab' ? `${sName(e.s)}-strengen · ${e.f === 0 ? 'løs' : e.f + '. bånd'}` : (st.beat < e.b ? 'Næste tone' : 'Spil nu');
+    box.innerHTML = `<div class="pearlN">${pc(e.m)}</div><div style="min-width:0"><div class="w1">${esc(where)}</div><div class="w2">${nxt.length ? 'derefter ' + nxt.map(x => pc(x.m)).join(' · ') : '&nbsp;'}</div></div>` + cmb;
   },
   noteColor(e, base) {
-    if (e.state === 'hit' && e.rating !== 'listen') return e.rating === 'perfekt' ? '#8fd694' : e.rating === 'god' ? '#c9e58f' : '#f3d867';
-    if (e.state === 'miss') return '#5a544b';
+    if (e.state === 'hit' && e.rating !== 'listen') return e.rating === 'perfekt' ? '#8fd694' : e.rating === 'god' ? '#c9e58f' : '#ffd27a';
+    if (e.state === 'miss') return '#4a4d52';
     return base;
   },
   drawTab(c, W, H, d, X, nowX, pxB) {
     const st = this.st, ins = M.INSTR[st.instr], ns = ins.strings.length;
-    const gap = Math.min(58 * d, (H - 60 * d) / (ns - 1)), bot = H - 30 * d, top = bot - gap * (ns - 1);
-    this.areaTop = top - 40 * d;
-    const laneY = s => bot - s * gap; // streng 0 (dybeste) nederst
-    const cols = ns === 6 ? M.STRING_COLORS : ['#f3c08c','#b7e0a6','#accbef','#f1b3c4'];
-    for (let s = 0; s < ns; s++) {
-      const y = laneY(s);
-      c.strokeStyle = 'rgba(239,234,224,.38)'; c.lineWidth = (1 + (ns - 1 - s) * 0.45) * d;
-      c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
-      c.fillStyle = cols[s]; c.font = `700 ${13 * d}px system-ui`; c.textAlign = 'left'; c.textBaseline = 'middle';
-      c.fillText(M.name(ins.strings[s]).replace(/-?\d+$/, '').replace(/^E$/, s === ns - 1 && ns === 6 ? 'e' : 'E'), 6 * d, y - 11 * d);
+    const padT = 26 * d, padB = 26 * d;
+    const gap = Math.min(84 * d, (H - padT - padB) / (ns - 1)), mid = H / 2 + 6 * d, top = mid - gap * (ns - 1) / 2, bot = mid + gap * (ns - 1) / 2;
+    const laneY = s => bot - s * gap; // dybeste streng nederst
+    // palisander
+    const wt = top - 22 * d, wb = bot + 22 * d;
+    const wg = c.createLinearGradient(0, wt, 0, wb); wg.addColorStop(0, '#3a2216'); wg.addColorStop(0.3, '#2b1a12'); wg.addColorStop(0.7, '#24150f'); wg.addColorStop(1, '#33201a');
+    c.fillStyle = wg; c.fillRect(0, wt, W, wb - wt);
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, wt, W, 6 * d); c.fillRect(0, wb - 6 * d, W, 6 * d);
+    // bånd (krom) på hvert taktslag og perlemorsprikker på hver anden takt
+    const beat = st.beat;
+    for (let b = Math.floor(beat - nowX / pxB); b < beat + (W - nowX) / pxB + 1; b++) {
+      if (b < 0 || b > st.built.beats) continue;
+      const x = X(b), bar = b % st.ts === 0;
+      const fg = c.createLinearGradient(x - 2 * d, 0, x + 2 * d, 0); fg.addColorStop(0, '#6d7178'); fg.addColorStop(0.5, bar ? '#f4f5f7' : '#a9adb4'); fg.addColorStop(1, '#6d7178');
+      c.fillStyle = fg; c.globalAlpha = bar ? 0.9 : 0.35; c.fillRect(x - (bar ? 1.5 : 1) * d, wt, (bar ? 3 : 2) * d, wb - wt); c.globalAlpha = 1;
+      if (bar && (b / st.ts) % 2 === 1) {
+        const px = X(b - st.ts / 2), pg = c.createRadialGradient(px - 2 * d, mid - 2 * d, 1, px, mid, 8 * d);
+        pg.addColorStop(0, '#fff'); pg.addColorStop(0.5, '#d9d4cb'); pg.addColorStop(1, '#a8a196');
+        c.fillStyle = pg; c.beginPath(); c.arc(px, mid, 7 * d, 0, Math.PI * 2); c.fill();
+      }
     }
-    const R = Math.min(17 * d, gap * 0.42);
+    // aktiv streng (den næste tone) lyser svagt ravgult
+    const cur = st.ev.find(e => e.state === 'pending' && !e.c);
+    if (cur && cur.s != null) { const y = laneY(cur.s); const lg = c.createLinearGradient(0, y - gap / 2, 0, y + gap / 2); lg.addColorStop(0, 'rgba(255,178,62,0)'); lg.addColorStop(0.5, 'rgba(255,178,62,.14)'); lg.addColorStop(1, 'rgba(255,178,62,0)'); c.fillStyle = lg; c.fillRect(0, y - gap / 2, W, gap); }
+    // strenge i krom
+    for (let s = 0; s < ns; s++) {
+      const y = laneY(s), th = (1 + (ns - 1 - s) * 0.45) * d;
+      const sg = c.createLinearGradient(0, y - th, 0, y + th); sg.addColorStop(0, '#8d9198'); sg.addColorStop(0.5, '#f4f5f7'); sg.addColorStop(1, '#6d7178');
+      c.fillStyle = sg; c.fillRect(0, y - th / 2 - 0.5 * d, W, th + 1 * d);
+    }
+    // nu-linje (ravgult rørlys)
+    c.save(); c.shadowColor = 'rgba(255,178,62,.85)'; c.shadowBlur = 18 * d; c.fillStyle = '#ffb23e'; c.fillRect(nowX - 2 * d, wt - 8 * d, 4 * d, wb - wt + 16 * d); c.restore();
+    const R = Math.min(18 * d, gap * 0.4);
     for (const e of st.ev) {
       const x = X(e.b), x2 = X(e.b + e.d); if (x2 < -40 * d || x > W + 40 * d) continue;
       const pop = e.hitT ? Math.max(0, 1 - (performance.now() - e.hitT) / 300) : 0;
       if (e.c) {
-        const col = this.noteColor(e, '#efeae0');
-        c.fillStyle = col; c.globalAlpha = 0.18; c.fillRect(x, top - 14 * d, Math.max(0, x2 - x - 6 * d), bot - top + 28 * d); c.globalAlpha = 1;
-        c.fillStyle = col; this.rr(c, x - 9 * d, top - 14 * d, 18 * d, bot - top + 28 * d, 8 * d); c.fill();
-        c.fillStyle = e.state === 'miss' ? '#a39d8f' : '#efeae0'; c.font = `700 ${28 * d * (1 + pop * 0.3)}px Caveat`; c.textAlign = 'left'; c.textBaseline = 'bottom';
-        c.fillText(M.chordLabel(e.c), x + 14 * d, top - 2 * d);
+        const col = this.noteColor(e, '#eef0f3');
+        c.fillStyle = col; c.globalAlpha = 0.16; c.fillRect(x, top - 10 * d, Math.max(0, x2 - x - 6 * d), bot - top + 20 * d); c.globalAlpha = 1;
+        c.fillStyle = col; this.rr(c, x - 9 * d, top - 14 * d, 18 * d, bot - top + 28 * d, 9 * d); c.fill();
+        c.fillStyle = e.state === 'miss' ? '#7a7d84' : '#eef0f3'; c.font = `700 ${24 * d * (1 + pop * 0.3)}px Barlow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'bottom';
+        c.fillText(M.chordLabel(e.c), x + 14 * d, wt - 2 * d);
         continue;
       }
-      const y = laneY(e.s), col = this.noteColor(e, cols[e.s]);
-      if (e.d > 1.05) { c.fillStyle = col; c.globalAlpha = 0.28; this.rr(c, x, y - R * 0.45, Math.max(0, x2 - x - 8 * d), R * 0.9, R * 0.45); c.fill(); c.globalAlpha = 1; }
+      const y = laneY(e.s), isCur = e === cur;
+      if (e.d > 1.05) { c.fillStyle = this.noteColor(e, '#eef0f3'); c.globalAlpha = 0.22; this.rr(c, x, y - R * 0.5, Math.max(0, x2 - x - 8 * d), R, R * 0.5); c.fill(); c.globalAlpha = 1; }
       const rr = R * (1 + pop * 0.35);
-      c.fillStyle = col; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
-      if (e.state === 'pending') { c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 2 * d; c.stroke(); }
-      c.fillStyle = '#1d1b17'; c.font = `700 ${R * 1.05}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (e.state === 'pending') {
+        if (isCur) { c.save(); c.shadowColor = 'rgba(255,178,62,.9)'; c.shadowBlur = 20 * d; c.fillStyle = '#ffb23e'; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); c.restore(); }
+        else { const g = c.createRadialGradient(x - rr * 0.3, y - rr * 0.35, 1, x, y, rr); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#e6e1d8'); g.addColorStop(1, '#a8a196'); c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
+      } else { c.fillStyle = this.noteColor(e, '#eef0f3'); c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = e.state === 'miss' ? '#9aa0a8' : '#0a0a0b'; c.font = `800 ${R * 1.0}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(e.f), x, y + 1 * d);
+    }
+    // venstre kant med strengenavne (noderne glider ind under den)
+    const lw = 30 * d, eg = c.createLinearGradient(lw, 0, lw + 14 * d, 0); eg.addColorStop(0, 'rgba(12,12,13,.9)'); eg.addColorStop(1, 'rgba(12,12,13,0)');
+    c.fillStyle = '#0c0c0d'; c.fillRect(0, wt, lw, wb - wt); c.fillStyle = eg; c.fillRect(lw, wt, 14 * d, wb - wt);
+    for (let s = 0; s < ns; s++) {
+      c.fillStyle = cur && cur.s === s ? '#ffb23e' : '#c9ccd1'; c.font = `700 ${15 * d}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(ns === 6 && s === ns - 1 ? 'e' : M.name(ins.strings[s]).replace(/-?\d+$/, ''), lw / 2, laneY(s));
     }
   },
   drawRoll(c, W, H, d, X, nowX, pxB) {
@@ -939,7 +972,7 @@ const Game = {
         c.fillStyle = col; this.rr(c, x, Y(m) - rowH * 0.42, Math.max(6 * d, x2 - x - 4 * d), rowH * 0.84, Math.min(8 * d, rowH * 0.4)); c.fill();
         if (rowH > 13 * d && !e.c) { c.fillStyle = '#1d1b17'; c.font = `700 ${Math.min(13 * d, rowH * 0.6)}px system-ui`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(M.name(m).replace(/-?\d+$/, ''), x + 5 * d, Y(m)); }
       }
-      if (e.c) { c.fillStyle = '#efeae0'; c.font = `700 ${26 * d}px Caveat`; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(M.chordLabel(e.c), x + 2 * d, Y(Math.max(...notes)) - rowH * 0.5); }
+      if (e.c) { c.fillStyle = '#eef0f3'; c.font = `700 ${24 * d}px Barlow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(M.chordLabel(e.c), x + 2 * d, Y(Math.max(...notes)) - rowH * 0.5); }
     }
     // spor af det man synger/spiller
     if (!st.listen && st.trail.length) {
