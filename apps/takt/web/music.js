@@ -26,8 +26,8 @@ const M = (() => {
 
   // Instrumenter. strings: fra dybeste til lyseste
   const INSTR = {
-    guitar: { id:'guitar', name:'Guitar', view:'tab', strings:[40,45,50,55,59,64], frets:12, minF:70, maxF:1400, transpose:0, octaveOk:true },
-    eguitar:{ id:'eguitar', name:'Elguitar', view:'tab', strings:[40,45,50,55,59,64], frets:22, minF:70, maxF:1400, transpose:0, octaveOk:true, shape:'guitar', electric:true },
+    guitar: { id:'guitar', name:'Guitar', view:'tab', strings:[40,45,50,55,59,64], frets:12, minF:70, maxF:1400, transpose:0, octaveOk:false },
+    eguitar:{ id:'eguitar', name:'Elguitar', view:'tab', strings:[40,45,50,55,59,64], frets:22, minF:70, maxF:1400, transpose:0, octaveOk:false, shape:'guitar', electric:true },
     bass:   { id:'bass', name:'Bas', view:'tab', strings:[28,33,38,43], frets:12, minF:38, maxF:500, transpose:-24, octaveOk:true },
     ukulele:{ id:'ukulele', name:'Ukulele', view:'tab', strings:[67,60,64,69], frets:12, minF:200, maxF:1600, transpose:0, octaveOk:true, reentrant:true },
     piano:  { id:'piano', name:'Klaver', view:'roll', minF:60, maxF:2100, transpose:0, octaveOk:true },

@@ -20,6 +20,7 @@ window.simRun = async function (o) {
     for (let n = 0; n < L; n++) x[n] *= 0.3; return (lcache[m] = x); };
   evs.forEach((x, i) => {
     const e = x.e, prev = i ? evs[i - 1].e : null;
+    if (o.silentBars && o.silentBars.includes(Math.floor(e.b / 4))) return;
     if (o.wrong === 'silent') return;
     if (o.wrong === 'norepeat' && prev && (e.c ? prev.c === e.c : prev.m === e.m)) return;   // lad den forrige klinge videre
     const nxt = evs[i + 1] ? evs[i + 1].t : x.t + 2.5;

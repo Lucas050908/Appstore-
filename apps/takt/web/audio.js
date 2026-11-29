@@ -190,16 +190,17 @@ const A = (() => {
       if (r && r.clarity > 0.75 && r.f >= minF * 0.95 && r.f <= maxF) { pitch = 69 + 12 * Math.log2(r.f / 440); clarity = r.clarity; }
     }
     // Tonen i det nye anslag: spektrum nu minus spektrum lige før anslaget (eller for 0,3 s siden)
-    let npitch = null, nconf = 0;
+    let npitch = null, nconf = 0, nOn = null;
     if (anS) {
       anS.getFloatFrequencyData(sbuf);
       const K = Math.min(sbuf.length, Math.ceil(5200 / (sr / anS.fftSize)));
       sHist.push({ t: now, s: sbuf.slice(0, K) }); while (sHist.length && sHist[0].t < now - 0.7) sHist.shift();
       if (rms > gate && !(opts && opts.chroma)) {
-        const ref = lastOnset >= 0 && now - lastOnset < 0.3 ? lastOnset - 0.008 : now - 0.3;
-        let bg = null; for (let i = sHist.length - 1; i >= 0; i--) if (sHist[i].t <= ref) { bg = sHist[i].s; break; }
-        const r2 = specPitch(sHist[sHist.length - 1].s, bg, sr / anS.fftSize, (opts && opts.minF) || 60, (opts && opts.maxF) || 1500);
-        if (r2 && r2.conf >= 0.4) { npitch = r2.m; nconf = r2.conf; }
+        // kun lige efter et anslag – ellers kunne en tidligere tone blive regnet for ny
+        const ref = lastOnset >= 0 && now - lastOnset < 0.45 ? lastOnset - 0.008 : null;
+        let bg = null; if (ref != null) for (let i = sHist.length - 1; i >= 0; i--) if (sHist[i].t <= ref) { bg = sHist[i].s; break; }
+        const r2 = ref == null ? null : specPitch(sHist[sHist.length - 1].s, bg, sr / anS.fftSize, (opts && opts.minF) || 60, (opts && opts.maxF) || 1500);
+        if (r2 && r2.conf >= 0.4) { npitch = r2.m; nconf = r2.conf; nOn = lastOnset; }
       }
     }
     let chroma = null;
@@ -224,7 +225,7 @@ const A = (() => {
       let mx = 0; for (let i = 0; i < 12; i++) mx = Math.max(mx, chroma[i]);
       if (mx > 0) for (let i = 0; i < 12; i++) chroma[i] /= mx; else chroma = null;
     }
-    return { t: now, rms, gate, pitch, clarity, onsets, chroma, npitch, nconf };
+    return { t: now, rms, gate, pitch, clarity, onsets, chroma, npitch, nconf, nOn };
   }
 
   // Akkord-match: krævede toner (pcs) mod kroma
