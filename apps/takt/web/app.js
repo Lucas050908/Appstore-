@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -84,7 +84,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['Nyt design i Palisander-stil – sort lak, krom, perlemor og palisander, inspireret af Yamaha Revstar. Også nyt ikon og nye widgets',
+const NEWS = ['1.5.1: Kort vejledning første gang du spiller, klaver i det nye design, og Takt opdager bedre, når du slår den samme streng an igen',
+  'Nyt design i Palisander-stil – sort lak, krom, perlemor og palisander, inspireret af Yamaha Revstar. Også nyt ikon og nye widgets',
   'Ny spilskærm: strenge og bånd som på en rigtig guitar, gnister når du rammer, og serier giver op til ×4 point. Drej telefonen for at spille på langs',
   'Takt siger nu, hvilken streng du ramte, hvis du ramte forkert – fx "Du ramte A-strengen – spil e-strengen"',
   'Din rejse: 9 trin fra de første toner til rock, blues og klassisk – med tips og næste lektion klar på forsiden',
@@ -426,7 +427,7 @@ async function needMic(lowF) {
     return false;
   }
 }
-const analyzeOpts = (instr, chroma) => { const x = M.INSTR[instr]; return { minF: x.minF, maxF: x.maxF, chroma, sens: S.sens, electric: !!x.electric }; };
+const analyzeOpts = (instr, chroma) => { const x = M.INSTR[instr]; return { minF: x.minF, maxF: x.maxF, chroma, sens: S.sens, electric: !!x.electric, pluck: x.view === 'tab' }; };
 
 // ---------------- Værktøj: stemmeapparat + metronom ----------------
 function viewTool(v) {
@@ -1109,23 +1110,23 @@ const Game = {
     const Y = m => bot - (m - lo + 0.5) * rowH;
     for (let m = lo; m <= hi; m++) {
       const blk = [1,3,6,8,10].includes(((m % 12) + 12) % 12);
-      c.fillStyle = blk ? 'rgba(0,0,0,.28)' : 'rgba(239,234,224,.025)'; c.fillRect(0, Y(m) - rowH / 2, W, rowH);
-      if (!blk && rowH > 9 * d) { c.fillStyle = 'rgba(239,234,224,.4)'; c.font = `600 ${Math.min(12 * d, rowH * 0.7)}px system-ui`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(M.name(m), 6 * d, Y(m)); }
+      c.fillStyle = blk ? 'rgba(0,0,0,.45)' : 'rgba(220,224,230,.035)'; c.fillRect(0, Y(m) - rowH / 2, W, rowH);
+      if (!blk && rowH > 9 * d) { c.fillStyle = 'rgba(201,204,209,.6)'; c.font = `700 ${Math.min(13 * d, rowH * 0.7)}px Barlow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(M.name(m), 6 * d, Y(m)); }
     }
-    const colOf = m => ['#f3d867','#f3c08c','#f1b3c4','#cbbaf0','#accbef','#b7e0a6'][((m % 12) + 12) % 12 % 6];
+    const cur = st.ev.find(e => e.state === 'pending'); const colOf = () => '#e6e1d8';
     for (const e of st.ev) {
       const x = X(e.b), x2 = X(e.b + e.d); if (x2 < 0 || x > W) continue;
       const notes = e.c ? M.pianoChordNotes(e.c) : [e.m];
       for (const m of notes) {
-        const col = this.noteColor(e, colOf(m));
+        const col = this.noteColor(e, e === cur ? '#ffb23e' : colOf(m));
         c.fillStyle = col; this.rr(c, x, Y(m) - rowH * 0.42, Math.max(6 * d, x2 - x - 4 * d), rowH * 0.84, Math.min(8 * d, rowH * 0.4)); c.fill();
-        if (rowH > 13 * d && !e.c) { c.fillStyle = '#1d1b17'; c.font = `700 ${Math.min(13 * d, rowH * 0.6)}px system-ui`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(M.name(m).replace(/-?\d+$/, ''), x + 5 * d, Y(m)); }
+        if (rowH > 13 * d && !e.c) { c.fillStyle = '#0a0a0b'; c.font = `800 ${Math.min(13 * d, rowH * 0.6)}px Inter, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(M.name(m).replace(/-?\d+$/, ''), x + 5 * d, Y(m)); }
       }
       if (e.c) { c.fillStyle = '#eef0f3'; c.font = `700 ${24 * d}px Barlow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(M.chordLabel(e.c), x + 2 * d, Y(Math.max(...notes)) - rowH * 0.5); }
     }
     // spor af det man synger/spiller
     if (!st.listen && st.trail.length) {
-      c.strokeStyle = '#efeae0'; c.lineWidth = 3 * d; c.lineJoin = 'round'; c.beginPath();
+      c.strokeStyle = '#ffb23e'; c.lineWidth = 3 * d; c.lineJoin = 'round'; c.beginPath();
       let prev = null;
       for (const p of st.trail) {
         if (p.b < st.beat - (nowX / pxB)) continue;
@@ -1136,7 +1137,7 @@ const Game = {
         prev = { b: p.b, m };
       }
       c.stroke();
-      if (st.heard != null && prev) { c.fillStyle = '#efeae0'; c.beginPath(); c.arc(nowX, Y(prev.m), 6 * d, 0, Math.PI * 2); c.fill(); }
+      if (st.heard != null && prev) { c.fillStyle = '#ffb23e'; c.beginPath(); c.arc(nowX, Y(prev.m), 6 * d, 0, Math.PI * 2); c.fill(); }
     }
   },
   rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); },

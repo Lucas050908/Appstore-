@@ -147,7 +147,7 @@ const A = (() => {
     const B = 128;
     let start = N - newN;
     carry = newN % B;
-    const el = !!(opts && opts.electric);
+    const el = !!(opts && (opts.electric || opts.pluck)); // anslag kan også ses på plektrets lyse smæld
     for (; start + B <= N; start += B) {
       let e = 0, h = 0;
       for (let i = start; i < start + B; i++) { const x = tbuf[i]; e += x * x; if (el) { const dx = x - (i ? tbuf[i - 1] : prevS); h += dx * dx; } }
