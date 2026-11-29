@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -84,13 +84,14 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['Nyt design i Palisander-stil – sort lak, krom, perlemor og palisander, inspireret af Yamaha Revstar',
-  'Ny spilskærm: strenge og bånd som på en rigtig guitar, den næste tone lyser ravgult, og serier giver op til ×4 point. Virker også med telefonen på langs',
+const NEWS = ['Nyt design i Palisander-stil – sort lak, krom, perlemor og palisander, inspireret af Yamaha Revstar. Også nyt ikon og nye widgets',
+  'Ny spilskærm: strenge og bånd som på en rigtig guitar, gnister når du rammer, og serier giver op til ×4 point. Drej telefonen for at spille på langs',
+  'Takt siger nu, hvilken streng du ramte, hvis du ramte forkert – fx "Du ramte A-strengen – spil e-strengen"',
   'Din rejse: 9 trin fra de første toner til rock, blues og klassisk – med tips og næste lektion klar på forsiden',
-  'Sange: 33 sange og riffs – rock, pop og viser, blues, klassisk og folkemelodier – med sværhedsgrad',
-  'Resultat takt for takt og "Øv det svære stykke" i 70 % tempo',
-  'Skarpere genkendelse på guitar: en tone spillet på den forkerte streng en oktav forkert tæller ikke længere',
-  'Akkorderne ligger nu under Værktøj'];
+  'Sange: 46 sange og riffs – rock, pop og viser, blues, klassisk og folkemelodier – med sværhedsgrad',
+  'Gribebræt før hver øvelse, der viser præcis hvilke strenge og bånd du skal bruge',
+  'Tempotræner, resultat takt for takt og "Øv det svære stykke" i 70 % tempo',
+  'Skarpere genkendelse: en tone på den forkerte streng en oktav forkert tæller ikke længere. Akkorderne ligger under Værktøj'];
 function showNews() {
   openSheet(`<div class="serif" style="font-size:24px;font-weight:600">Nyt i Takt ${VERSION}</div>
     <ul style="margin:12px 0 18px;padding-left:20px;line-height:1.45">${NEWS.map(t => `<li style="margin:7px 0">${esc(t)}</li>`).join('')}</ul>
@@ -174,7 +175,7 @@ function closeSheet() { $('#sheetWrap').classList.remove('show'); if (sheetClose
 $('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap') closeSheet(); });
 
 // ---------------- Rejse (forside) ----------------
-const courseProg = (instr, c) => { const n = c.items.filter(e => (bestOf(instr, e.id) || {}).stars >= 1).length; return { n, tot: c.items.length, done: n >= Math.ceil(c.items.length * 0.7) }; };
+const courseProg = (instr, c) => { const n = c.items.filter(e => (bestOf(instr, e.id) || {}).stars >= 1).length; return { n, tot: c.items.length, need: Math.min(6, Math.ceil(c.items.length * 0.7)), done: n >= Math.min(6, Math.ceil(c.items.length * 0.7)) }; };
 function journey(instr = S.instr) {
   const cs = M.COURSES[instr]; let cur = cs.findIndex(c => !courseProg(instr, c).done); if (cur < 0) cur = cs.length - 1;
   return { cs, cur };
@@ -222,7 +223,7 @@ function viewOv(v) {
 }
 function openCourse(c) {
   const p = courseProg(S.instr, c), first = c.items.find(e => !((bestOf(S.instr, e.id) || {}).stars >= 1)) || c.items[0];
-  let h = `<div class="disp" style="font-size:30px;line-height:1">${esc(c.title)}</div><div class="mut small" style="margin:4px 0 12px">${p.n}/${p.tot} klaret · trinnet er klaret ved ${Math.ceil(p.tot * 0.7)}</div>`;
+  let h = `<div class="disp" style="font-size:30px;line-height:1">${esc(c.title)}</div><div class="mut small" style="margin:4px 0 12px">${p.n}/${p.tot} klaret · trinnet er klaret ved ${p.need}</div>`;
   if (c.tip) h += `<div class="card" style="padding:14px;margin-bottom:14px;display:flex;gap:12px"><span class="kick" style="flex:none">Tip</span><div class="small" style="line-height:1.5">${esc(c.tip)}</div></div>`;
   h += '<div class="card list">';
   c.items.forEach((e, i) => {
@@ -252,7 +253,7 @@ function viewSongs(v) {
   for (const e of shown) {
     const b = bestOf(S.instr, e.id);
     h += `<div class="item" data-ex="${e.id}"><div style="width:44px;height:44px;flex:none;border-radius:50%;background:${b && b.stars >= 1 ? 'var(--pearl)' : '#0e0f11'};border:1.5px solid var(--line);display:grid;place-items:center;color:${b && b.stars >= 1 ? '#2b1a12' : 'var(--mut)'}">${(e.kind === 'chords' ? I.tabChord : I.tabOv).replace('<svg', '<svg width="20" height="20"')}</div>
-      <div style="flex:1;min-width:0"><div class="tt">${esc(e.title)}</div><div class="st">${esc(e.sub)} · ${gl(e.g)}</div></div>
+      <div style="flex:1;min-width:0"><div class="tt">${esc(e.title)}</div><div class="st">${esc(/^Takt/.test(e.sub) ? 'Takt-original' : e.sub)} · ${gl(e.g)}</div></div>
       <div style="text-align:right">${lvlBars(e.lvl || 1)}<div style="margin-top:4px">${b ? starsHtml(b.stars) : ''}</div></div></div>`;
   }
   h += '</div><div style="height:8px"></div>';
@@ -308,22 +309,49 @@ function openPre(e) {
   let built; try { built = M.build(e, S.instr, S.voiceLow ? -12 : 0); } catch (err) { toast(err.message); return; }
   const n = built.events.length, secs = Math.round(built.beats * 60 / e.bpm);
   const chordList = e.kind === 'chords' ? [...new Set(built.events.map(x => x.c))] : [];
-  const html = `<div class="row"><div style="flex:1"><div class="serif" style="font-size:24px;font-weight:600;line-height:1.15">${esc(e.title)}</div>
+  const html = `<div class="row"><div style="flex:1"><div class="disp" style="font-size:30px;line-height:1">${esc(e.title)}</div>
       <div class="mut small">${esc(e.sub)} · ${ins.name} · ${e.bpm} BPM · ${n} ${e.kind === 'chords' ? 'anslag' : 'toner'} · ca. ${secs} sek</div></div>${b ? starsHtml(b.stars) : ''}</div>
     ${b ? `<div class="mut small" style="margin-top:6px">Bedste: ${b.score} point · ${Math.round(b.acc * 100)} % ramt</div>` : ''}
+    ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) : ''}
     ${chordList.length && (M.INSTR[S.instr].view === 'tab' ? S.instr !== 'bass' : S.instr === 'piano') ? `<div style="display:flex;gap:12px;overflow-x:auto;margin:14px -4px 0;padding:4px">${chordList.map(c => `<div style="flex:none;text-align:center">${chordSvg(c, S.instr, 92)}</div>`).join('')}</div>` : ''}
     <div style="margin:18px 0 8px;font-weight:600">Tempo</div>
-    <div class="chips" id="spd">${[[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']].map(([v, l]) => `<button class="chip ${S.speed === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="chips" id="spd">${[[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']].map(([v, l]) => `<button class="chip ${!S.trainer && S.speed === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}<button class="chip ${S.trainer ? 'on' : ''}" data-v="tr">Træner ${Math.round(((S.trSp || {})[e.id] || 0.7) * 100)} %</button></div>
+    <div class="mut small" style="margin-top:6px">Træneren starter i 70 % og går 10 % op, hver gang du rammer 90 %.</div>
     <div class="row" style="margin-top:16px"><div style="flex:1"><div style="font-weight:600">Vent på mig</div><div class="mut small">Pauser ved hver tone til du rammer den</div></div><button class="toggle ${S.wait ? 'on' : ''}" id="tWait"></button></div>
     <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Metronom</div><div class="mut small">Klik på hvert slag (bedst med høretelefoner)</div></div><button class="toggle ${S.metro ? 'on' : ''}" id="tMet"></button></div>
     <p class="mut small" style="margin:14px 0 0">Fulde 3 stjerner kræver 100 % tempo uden "Vent på mig".</p>
     <div class="row" style="margin-top:16px"><button class="btn" id="bListen">${I.ear}Lyt først</button><button class="btn pri" style="flex:1" id="bStart">${I.play}Start</button></div>`;
   openSheet(html);
-  $('#spd').querySelectorAll('button').forEach(x => x.onclick = () => { S.speed = parseFloat(x.dataset.v); save(); $('#spd').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); });
+  $('#spd').querySelectorAll('button').forEach(x => x.onclick = () => { if (x.dataset.v === 'tr') S.trainer = true; else { S.trainer = false; S.speed = parseFloat(x.dataset.v); } save(); $('#spd').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); });
   $('#tWait').onclick = ev => { S.wait = !S.wait; ev.currentTarget.classList.toggle('on', S.wait); save(); };
   $('#tMet').onclick = ev => { S.metro = !S.metro; ev.currentTarget.classList.toggle('on', S.metro); save(); };
   $('#bListen').onclick = () => { closeSheet(); Game.start(e, { listen: true }); };
   $('#bStart').onclick = () => { closeSheet(); Game.start(e, {}); };
+}
+
+// Gribebræt med de toner en øvelse bruger (lys streng øverst, som i spillet)
+function fretMap(built, instr) {
+  const ins = M.INSTR[instr], ns = ins.strings.length;
+  const pos = new Map(); for (const e of built.events) if (!e.c && e.s != null) { const k = e.s + ':' + e.f; pos.set(k, (pos.get(k) || 0) + 1); }
+  if (!pos.size) return '';
+  const fs = [...pos.keys()].map(k => +k.split(':')[1]), fx = fs.filter(f => f > 0);
+  const f0 = fx.length && Math.min(...fx) > 4 ? Math.min(...fx) - 1 : 0, f1 = Math.max(f0 + 4, ...fs);
+  const W = 340, L = 26, R = 8, T = 12, B = 22, H = T + B + (ns - 1) * 22, fw = (W - L - R) / (f1 - f0 + (f0 ? 1 : 0.6));
+  const X = f => f === 0 ? L - 12 : L + (f - f0 - (f0 ? 0.5 : 0) + (f0 ? 0 : 0.4)) * fw - fw * 0.5 + (f0 ? fw * 0.5 : 0);
+  const fretX = n => L + (n - f0 + (f0 ? 0 : -0.6) + (f0 ? 0 : 0.6)) * fw; // båndtråd efter bånd n
+  const Y = si => T + (ns - 1 - si) * 22;
+  let g = `<rect x="${L}" y="${T - 8}" width="${W - L - R}" height="${(ns - 1) * 22 + 16}" rx="6" fill="#2b1a12"/>`;
+  for (const m of [3, 5, 7, 9, 15, 17, 19, 21]) if (m > f0 && m <= f1) g += `<circle cx="${fretX(m) - fw / 2}" cy="${T + (ns - 1) * 11}" r="4" fill="#d9d4cb" opacity=".8"/>`;
+  if (12 > f0 && 12 <= f1) { g += `<circle cx="${fretX(12) - fw / 2}" cy="${T + (ns - 1) * 5.5}" r="4" fill="#d9d4cb" opacity=".8"/><circle cx="${fretX(12) - fw / 2}" cy="${T + (ns - 1) * 16.5}" r="4" fill="#d9d4cb" opacity=".8"/>`; }
+  g += `<rect x="${L - 3}" y="${T - 8}" width="${f0 ? 2 : 5}" height="${(ns - 1) * 22 + 16}" fill="#eef0f3"/>`;
+  for (let n = f0 + 1; n <= f1; n++) g += `<rect x="${fretX(n) - 1}" y="${T - 8}" width="2" height="${(ns - 1) * 22 + 16}" fill="#a9adb4"/><text x="${fretX(n) - fw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" fill="#5f646c">${n}</text>`;
+  for (let si = 0; si < ns; si++) g += `<rect x="${L}" y="${Y(si) - 0.5 - (ns - 1 - si) * 0.15}" width="${W - L - R}" height="${1 + (si < 3 ? (3 - si) * 0.5 : 0)}" fill="#dfe2e6"/><text x="6" y="${Y(si) + 4}" font-size="12" font-weight="700" fill="#c9ccd1" font-family="Barlow, sans-serif">${ns === 6 && si === 5 ? 'e' : esc(M.name(ins.strings[si]).replace(/-?\d+$/, ''))}</text>`;
+  for (const k of pos.keys()) {
+    const [si, f] = k.split(':').map(Number), m = ins.strings[si] + f, x = f === 0 ? L - 11 : fretX(f) - fw / 2, nm = esc(M.name(m).replace(/-?\d+$/, ''));
+    g += f === 0 ? `<circle cx="${x}" cy="${Y(si)}" r="8" fill="#070707" stroke="#ffb23e" stroke-width="2"/><text x="${x}" y="${Y(si) + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#ffb23e">${nm}</text>`
+                 : `<circle cx="${x}" cy="${Y(si)}" r="9.5" fill="#ffb23e"/><text x="${x}" y="${Y(si) + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0a0a0b">${nm}</text>`;
+  }
+  return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Tonerne på gribebrættet</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:420px" font-family="Inter, sans-serif">${g}</svg></div>`;
 }
 
 // ---------------- Akkorddiagrammer ----------------
@@ -660,13 +688,13 @@ const Game = {
     }
     A.ensureCtx();
     if (!listen && !(await needMic())) return;
-    const speed = practice ? practice.speed : S.speed, spb = 60 / (built.bpm * speed);
+    const trainer = !practice && !listen && !!S.trainer, speed = practice ? practice.speed : trainer ? ((S.trSp || {})[def.id] || 0.7) : S.speed, spb = 60 / (built.bpm * speed);
     const st = this.st = {
-      def, instr, built, listen, practice, speed, spb, wait: !listen && S.wait, metro: S.metro && !listen, ts: built.ts,
+      def, instr, built, listen, practice, trainer, speed, spb, wait: !listen && S.wait, metro: S.metro && !listen, ts: built.ts,
       ev: built.events.map(e => Object.assign({ state: 'pending', mf: 0, tot: 0, good: 0, heard: null, run: 0 }, e)),
       origin: 0, beat: -built.ts, paused: false, done: false, score: 0, mult: 1, hits: 0, perfect: 0, good: 0, ok: 0, miss: 0, combo: 0, bestCombo: 0,
       onsets: [], trail: [], clickNext: 0, firstBeat: 0, lastRealT: 0, activeSec: 0, fbText: '', fbColor: '', fbT: 0, heard: null, rms: 0, gate: 0.01,
-      chordPcs: {}, barHit: {}, barTot: {},
+      chordPcs: {}, barHit: {}, barTot: {}, sparks: [], banner: null,
     };
     for (const e of st.ev) { e.bar = Math.floor(e.b / st.ts); st.barTot[e.bar] = (st.barTot[e.bar] || 0) + 1; }
     for (const e of st.ev) if (e.c) st.chordPcs[e.c] = [...new Set(M.shapeNotes(e.c, instr).map(m => ((m % 12) + 12) % 12))];
@@ -675,7 +703,7 @@ const Game = {
     if (listen) this.scheduleListen(0);
     this.nextKey = null; this.starsShown = -1; $('#nextBox').innerHTML = '';
     $('#pTitle').textContent = def.title + (practice ? ' · øv' : ''); $('#pSub').textContent = Math.round(built.bpm * speed) + ' BPM · ' + M.INSTR[instr].name + (listen ? ' · lyt' : '');
-    $('#pTempo').textContent = Math.round(speed * 100) + ' %' + (st.wait ? ' · vent' : ''); $('#pStars').innerHTML = '';
+    $('#pTempo').textContent = (trainer ? 'Træner ' : '') + Math.round(speed * 100) + ' %' + (st.wait ? ' · vent' : ''); $('#pStars').innerHTML = '';
     $('#play').classList.add('show'); $('#pauseL').classList.remove('show');
     $('#pBtn').innerHTML = listen ? I.close : I.pause;
     $('#pBtn').onclick = () => listen ? this.stop() : this.pause();
@@ -734,7 +762,9 @@ const Game = {
     st.combo++; st.bestCombo = Math.max(st.bestCombo, st.combo);
     const m0 = st.mult; st.mult = Math.min(4, 1 + Math.floor(st.combo / 8));
     st.score += pts * st.mult; st.hits++; st[rating === 'perfekt' ? 'perfect' : rating === 'god' ? 'good' : 'ok']++;
-    if (st.mult > m0) haptic(25);
+    if (st.mult > m0) { haptic(25); st.banner = { text: 'Point ×' + st.mult, t: performance.now() }; }
+    else if (st.combo % 25 === 0) st.banner = { text: st.combo + ' i træk!', t: performance.now() };
+    st.sparks.push({ s: e.s, chord: !!e.c, t: performance.now(), col: rating === 'perfekt' ? '#ffd27a' : '#eef0f3', n: rating === 'perfekt' ? 14 : 8 });
     (e.bar != null) && (st.barHit[e.bar] = (st.barHit[e.bar] || 0) + 1);
     const late = offset != null && Math.abs(offset) > 0.08 && rating !== 'perfekt' ? (offset > 0 ? ' · lidt sent' : ' · lidt tidligt') : '';
     this.feedback((rating === 'perfekt' ? 'Perfekt' : rating === 'god' ? 'Godt' : 'OK') + late, rating === 'perfekt' ? '#8fd694' : rating === 'god' ? '#c9e58f' : '#ffd27a');
@@ -742,7 +772,15 @@ const Game = {
   missed(e) {
     const st = this.st; e.state = 'miss'; e.hitT = performance.now(); st.miss++; st.combo = 0; st.mult = 1;
     if (e.c) this.feedback('Missede ' + M.chordLabel(e.c), '#ff8a7a');
-    else if (e.heard != null && Math.round(e.heard) !== e.m) this.feedback('Du spillede ' + M.name(Math.round(e.heard)), '#ff8a7a');
+    else if (e.heard != null && Math.round(e.heard) !== e.m) {
+      const ins = M.INSTR[st.instr], h = Math.round(e.heard), pc = m => M.name(m).replace(/-?\d+$/, '');
+      const sn = si => (ins.strings.length === 6 && si === ins.strings.length - 1) ? 'e' : pc(ins.strings[si]);
+      const open = ins.view === 'tab' ? ins.strings.indexOf(h) : -1;
+      const want = ins.view === 'tab' && e.s != null ? sn(e.s) + '-strengen' + (e.f ? ' ' + e.f + '. bånd' : ' løs') : pc(e.m);
+      if (open >= 0 && open !== e.s) this.feedback('Du ramte ' + sn(open) + '-strengen – spil ' + want, '#ff8a7a');
+      else if (h % 12 === e.m % 12) this.feedback('Rigtig tone, forkert oktav – spil ' + want, '#ff8a7a');
+      else this.feedback('Du spillede ' + pc(h) + ' – spil ' + want, '#ff8a7a');
+    }
     else this.feedback('Missede ' + M.name(e.m), '#ff8a7a');
   },
   pitchOk(p, m) {
@@ -861,6 +899,13 @@ const Game = {
       $('#rS').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
       return;
     }
+    let trMsg = '';
+    if (st.trainer) {
+      if (!S.trSp) S.trSp = {};
+      const sp = st.speed, up = acc >= 0.9 && sp < 1;
+      if (up) S.trSp[def.id] = Math.min(1, Math.round((sp + 0.1) * 10) / 10);
+      trMsg = up ? `Tempotræner: flot! Næste runde i ${Math.round(S.trSp[def.id] * 100)} %` : sp >= 1 && acc >= 0.9 ? 'Tempotræner: du spiller i fuldt tempo!' : `Tempotræner: ram 90 % for at gå op fra ${Math.round(sp * 100)} %`;
+    }
     let stars = acc >= 0.95 ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0;
     const capped = (st.speed < 1 || st.wait) && stars > 2; if (capped) stars = 2;
     const key = instr + ':' + def.id, prev = S.best[key];
@@ -883,11 +928,12 @@ const Game = {
     openSheet(`<div style="text-align:center"><div class="disp" style="font-size:44px;line-height:1">${msg}</div>
       <div style="display:flex;justify-content:center;gap:8px;margin:12px 0 4px">${[0,1,2].map(i => `<span style="width:54px;height:54px;display:inline-block;${i === 1 ? 'transform:translateY(-6px)' : ''}">${I.star(i < stars ? '#ffb23e' : '#2a2d32')}</span>`).join('')}</div>
       ${capped ? '<div class="mut small">Spil i 100 % tempo uden "Vent på mig" for 3 stjerner</div>' : ''}
-      ${dBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--amber);color:var(--amber);font-weight:700;font-size:13px">Dagens øvelse klaret · +${DAILY_XP} XP</div>` : ''}</div>
+      ${dBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--amber);color:var(--amber);font-weight:700;font-size:13px">Dagens øvelse klaret · +${DAILY_XP} XP</div>` : ''}
+      ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
       ${barsHtml}${prHtml}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
-      <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}Igen</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">Næste ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
+      <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">Næste ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
     if ($('#rN')) $('#rN').onclick = () => { sheetClose = null; closeSheet(); render(); openPre(nxt); };
     if ($('#rD')) $('#rD').onclick = closeSheet;
@@ -940,7 +986,7 @@ const Game = {
     const i = st.ev.findIndex(e => e.state === 'pending' && e.b + e.d > st.beat - 0.01);
     const key = i + ':' + st.combo + ':' + st.mult;
     if (key === this.nextKey) return; this.nextKey = key;
-    const cmb = `<div class="cmb"><div id="pCombo">${st.combo >= 2 ? '×' + st.combo : ''}</div><div class="lbl">${st.combo >= 2 ? 'i træk' + (st.mult > 1 ? ' · point ×' + st.mult : '') : ''}</div></div>`;
+    const cmb = `<div class="cmb"><div id="pCombo">${st.combo >= 2 ? '×' + st.combo : ''}</div><div class="lbl" style="${st.mult > 1 ? 'color:var(--amber)' : ''}">${st.combo >= 2 ? (st.mult > 1 ? 'point ×' + st.mult : 'i træk') : ''}</div></div>`;
     if (i < 0) { box.innerHTML = cmb; return; }
     const e = st.ev[i], ins = M.INSTR[st.instr];
     const pc = m => M.name(m).replace(/-?\d+$/, '');
@@ -1014,6 +1060,21 @@ const Game = {
       } else { c.fillStyle = this.noteColor(e, '#eef0f3'); c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
       c.fillStyle = e.state === 'miss' ? '#9aa0a8' : '#0a0a0b'; c.font = `800 ${R * 1.0}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(e.f), x, y + 1 * d);
+    }
+    // gnister ved nu-linjen
+    const tnow = performance.now();
+    st.sparks = st.sparks.filter(k => tnow - k.t < 480);
+    for (const k of st.sparks) {
+      const age = (tnow - k.t) / 480, a = 1 - age;
+      if (k.chord) { c.fillStyle = `rgba(255,210,122,${0.35 * a})`; c.fillRect(nowX - 18 * d * (1 + age), wt, 36 * d * (1 + age), wb - wt); continue; }
+      const y = laneY(k.s), rad = R * (1 + age * 1.6);
+      c.strokeStyle = k.col; c.globalAlpha = a; c.lineWidth = 2.5 * d; c.beginPath(); c.arc(nowX, y, rad, 0, Math.PI * 2); c.stroke();
+      for (let j = 0; j < k.n; j++) { const an = j / k.n * Math.PI * 2 + k.t, r1 = R * (1.1 + age * 2.4), r2 = r1 + 7 * d * a; c.beginPath(); c.moveTo(nowX + Math.cos(an) * r1, y + Math.sin(an) * r1); c.lineTo(nowX + Math.cos(an) * r2, y + Math.sin(an) * r2); c.stroke(); }
+      c.globalAlpha = 1;
+    }
+    if (st.banner && tnow - st.banner.t < 1200) {
+      const age = (tnow - st.banner.t) / 1200; c.save(); c.globalAlpha = Math.min(1, (1 - age) * 3); c.fillStyle = '#ffb23e'; c.shadowColor = 'rgba(255,178,62,.8)'; c.shadowBlur = 16 * d;
+      c.font = `700 ${(34 + 10 * (1 - Math.min(1, age * 4))) * d}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(st.banner.text.toUpperCase(), W * 0.6, wt - 34 * d > 20 * d ? wt - 34 * d : mid); c.restore();
     }
     // venstre kant med strengenavne (noderne glider ind under den)
     const lw = 30 * d, eg = c.createLinearGradient(lw, 0, lw + 14 * d, 0); eg.addColorStop(0, 'rgba(12,12,13,.9)'); eg.addColorStop(1, 'rgba(12,12,13,0)');
@@ -1092,17 +1153,21 @@ function onboarding() {
     cancelAnimationFrame(raf);
     if (step === 0) {
       ov.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;justify-content:center">
-        <div class="postit tape tilt-l" style="background:var(--orange);align-self:flex-start;padding:26px 26px 22px;margin-bottom:28px"><div class="hand" style="font-size:64px;line-height:.9">Takt.</div></div>
-        <div class="serif" style="font-size:30px;font-weight:600;line-height:1.15">Lær at spille – appen lytter med</div>
+        <div class="hero" style="height:200px;margin-bottom:28px">${[18,34,50,66,82].map((t, i) => `<div class="str" style="top:${t}%;height:${1 + (i > 2 ? 1 : 0)}px"></div>`).join('')}
+          <div style="position:absolute;top:0;bottom:0;left:62%;width:3px;background:var(--chrome)"></div><div style="position:absolute;top:0;bottom:0;left:84%;width:3px;background:var(--chrome)"></div>
+          <div style="position:absolute;left:calc(73% - 9px);top:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:var(--pearl)"></div>
+          <div style="position:absolute;left:22%;top:0;bottom:0;width:4px;background:var(--amber);box-shadow:0 0 18px rgba(255,178,62,.8)"></div>
+          <div class="disp" style="position:absolute;left:20px;bottom:14px;font-size:76px;line-height:.85;letter-spacing:.06em;text-shadow:0 4px 16px rgba(0,0,0,.6)">Takt</div></div>
+        <div class="disp" style="font-size:34px;line-height:1.02">Lær at spille – appen lytter med</div>
         <p class="mut" style="font-size:16px">Spil på din rigtige guitar, elguitar, bas, ukulele, klaver eller stemme. Takt hører hver tone og akkord og giver dig feedback med det samme.</p></div>
         <button class="btn pri block" id="o1">Kom i gang</button>`;
       $('#o1').onclick = () => { step = 1; show(); };
     } else if (step === 1) {
-      ov.innerHTML = `<div class="serif" style="font-size:28px;font-weight:600;margin-bottom:6px">Hvad vil du spille?</div><p class="mut" style="margin-top:0">Du kan altid skifte senere.</p>
+      ov.innerHTML = `<div class="disp" style="font-size:32px;margin-bottom:6px">Hvad vil du spille?</div><p class="mut" style="margin-top:0">Du kan altid skifte senere.</p>
         <div class="grid2" style="margin-top:8px">${Object.values(M.INSTR).map((x, i) => `<button class="postit ${i % 2 ? 'tilt-r' : 'tilt-l'}" data-i="${x.id}" style="background:var(--${['yellow','orange','pink','green','blue','lilac'][i]});text-align:left"><div style="width:44px;height:44px">${I.instr[x.id]}</div><div class="pt" style="margin-top:6px">${x.name}</div></button>`).join('')}</div>`;
       ov.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { S.instr = b.dataset.i; save(); step = 2; show(); });
     } else if (step === 2) {
-      ov.innerHTML = `<div class="serif" style="font-size:28px;font-weight:600;margin-bottom:6px">Dagligt mål</div><p class="mut" style="margin-top:0">Lidt hver dag slår meget en gang imellem.</p>
+      ov.innerHTML = `<div class="disp" style="font-size:32px;margin-bottom:6px">Dagligt mål</div><p class="mut" style="margin-top:0">Lidt hver dag slår meget en gang imellem.</p>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${[[5,'Afslappet'],[10,'Fast vane'],[15,'Seriøs'],[20,'Ambitiøs'],[30,'Fuld fart']].map(([m, l]) => `<button class="card" data-g="${m}" style="padding:16px;text-align:left;display:flex;align-items:center"><span class="serif" style="font-size:18px;font-weight:600;flex:1">${l}</span><span class="mut">${m} min/dag</span></button>`).join('')}</div>`;
       ov.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.goal = +b.dataset.g; save(); step = 3; show(); });
     } else {

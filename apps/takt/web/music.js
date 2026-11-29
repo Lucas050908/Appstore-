@@ -154,6 +154,15 @@ const M = (() => {
     canon:   { t:'Kanon i D', by:'J. Pachelbel', bpm:72, g:'klassisk', lvl:2, s:'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2' },
     mountain:{ t:'I Bjergkongens hal', by:'E. Grieg', bpm:96, g:'klassisk', lvl:3, s:'A3:.5 B3:.5 C4:.5 D4:.5 E4:.5 C4:.5 E4 D#4:.5 B3:.5 D#4 D4:.5 A#3:.5 D4 A3:.5 B3:.5 C4:.5 D4:.5 E4:.5 C4:.5 E4:.5 A4:.5 G4:.5 E4:.5 C4:.5 E4:.5 G4:2' },
   });
+  Object.assign(SONGS, {
+    mary:    { t:'Mary Had a Little Lamb', by:'Traditionel', bpm:100, g:'folk', lvl:1, s:'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4' },
+    wheels:  { t:'Hjulene på bussen', by:'Traditionel', bpm:104, g:'folk', lvl:1, s:'C4 F4 F4:.5 F4:.5 F4 A4 C5 A4 F4:2 G4 E4 C4:2 C5 A4 F4:2 C4 F4 F4:.5 F4:.5 F4 A4 C5 A4 F4:2 G4:2 C4 C4 F4:3' },
+    spider:  { t:'Lille Peter Edderkop', by:'Traditionel', bpm:100, g:'folk', lvl:2, s:'G3 C4 C4 C4 D4 E4 E4:2 E4 D4 C4 D4 E4 C4:3 E4 E4 F4 G4:2 G4 F4 E4 F4 G4 E4:3 C4 C4 D4 E4:2 E4 D4 C4 D4 E4 C4:4' },
+    cucaracha:{ t:'La Cucaracha', by:'Traditionel', bpm:120, g:'folk', lvl:2, s:'C4:.5 C4:.5 C4:.5 F4:1.5 A4 C4:.5 C4:.5 C4:.5 F4:1.5 A4 F4 F4:.5 E4:.5 E4:.5 D4:.5 D4:.5 C4:2.5' },
+    sailor:  { t:'Drunken Sailor', by:'Traditionel', bpm:112, g:'folk', lvl:2, s:'A4 A4:.5 A4:.5 A4 A4:.5 A4:.5 A4 D4 F4 A4 G4 G4:.5 G4:.5 G4 G4:.5 G4:.5 G4 C4 E4 G4 A4 A4:.5 A4:.5 A4 A4:.5 A4:.5 A4 B4 C5 D5 C5 A4 G4 E4 D4:2 D4:2' },
+    korob:   { t:'Korobeiniki', by:'Russisk folkemelodi', bpm:120, g:'klassisk', lvl:3, s:'E5 B4:.5 C5:.5 D5 C5:.5 B4:.5 A4 A4:.5 C5:.5 E5 D5:.5 C5:.5 B4:1.5 C5:.5 D5 E5 C5 A4 A4:2 r:.5 D5 F5:.5 A5 G5:.5 F5:.5 E5:1.5 C5:.5 E5 D5:.5 C5:.5 B4 B4:.5 C5:.5 D5 E5 C5 A4 A4:2' },
+    entert:  { t:'The Entertainer', by:'S. Joplin', bpm:84, g:'klassisk', lvl:4, s:'D4:.5 D#4:.5 E4:.5 C5 E4:.5 C5 E4:.5 C5:2.5 C5:.5 D5:.5 D#5:.5 E5:.5 C5:.5 D5:.5 E5 B4:.5 D5 C5:3' },
+  });
   for (const k of ['ode','twinkle','jakob','jingle','saints','susanna','green','grace']) Object.assign(SONGS[k], { g: k === 'ode' || k === 'green' ? 'klassisk' : 'folk', lvl: ['twinkle','jakob','ode'].includes(k) ? 1 : 2 });
 
   // Egne riffs og sange til guitar (skrevet til Takt)
@@ -169,6 +178,10 @@ const M = (() => {
     arp:     { t:'Am-arpeggio', by:'Takt · fingerspil', g:'klassisk', lvl:2, bpm:70, s:'A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 C3:.5 G3:.5 C4:.5 E4:.5 G4:.5 E4:.5 C4:.5 G3:.5 D3:.5 A3:.5 D4:.5 F4:.5 A4:.5 F4:.5 D4:.5 A3:.5 E2:.5 B2:.5 E3:.5 G#3:.5 B3:.5 G#3:.5 E3:.5 B2:.5 A2:4' },
     vugge:   { t:'Vuggevise', by:'Takt · fingerspil', g:'klassisk', lvl:1, bpm:66, ts:3, s:'G2 D3 G3 B3:3 C3 G3 C4 E4:3 D3 A3 D4 F#4:3 G2 D3 G3 B3:3' },
   };
+  Object.assign(RIFFS, {
+    stempel: { t:'Stempelslag', by:'Takt · rock', g:'rock', lvl:2, bpm:108, s:'E2:.5 E2:.5 B2:.5 E2:.5 D3:.5 E2:.5 C#3:.5 B2:.5 E2:.5 E2:.5 B2:.5 E2:.5 G2:.5 A2:.5 B2 E2:.5 E2:.5 B2:.5 E2:.5 D3:.5 E2:.5 C#3:.5 B2:.5 A2 G2 F#2 E2' },
+    morgen:  { t:'Morgenblues i E', by:'Takt · blues', g:'blues', lvl:2, bpm:84, s:'E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 A2:.67 C#3:.33 E3:.67 F#3:.33 G3:.67 F#3:.33 E3:.67 C#3:.33 E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 B2:.67 D#3:.33 F#3:.67 D#3:.33 A2:.67 C#3:.33 E3:.67 C#3:.33 E2:4' },
+  });
   // Akkordsange (egne progressioner) – pop/viser
   const CSONGS = {
     lejrbaal: { t:'Lejrbål', by:'Takt · vise', g:'pop', lvl:1, bpm:76, src:'G:4 D:4 Em:4 C:4 G:4 D:4 C:4 G:4' },
@@ -176,6 +189,10 @@ const M = (() => {
     regn:     { t:'Regnvejr', by:'Takt · pop', g:'pop', lvl:2, bpm:84, src:'Am:4 F:4 C:4 G:4 Am:4 F:4 C:2 G:2 Am:4' },
     vejhjem:  { t:'Vejen hjem', by:'Takt · pop', g:'pop', lvl:3, bpm:88, src:'D:2 D:2 A:2 A:2 Bm:2 Bm:2 G:2 G:2 D:2 A:2 G:4 D:4' },
     rising:   { t:'Mol-vals i Am', by:'Traditionel progression', g:'folk', lvl:3, bpm:100, ts:3, src:'Am:3 C:3 D:3 F:3 Am:3 C:3 E:6 Am:3 C:3 D:3 F:3 Am:3 E:3 Am:6' },
+    kystvej:  { t:'Kystvej', by:'Takt · pop', g:'pop', lvl:1, bpm:84, src:'G:4 C:4 Em:4 D:4 G:4 C:4 D:4 G:4' },
+    stjerne:  { t:'Stjernenat', by:'Takt · vise', g:'pop', lvl:2, bpm:76, src:'Am:4 G:4 F:4 E:4 Am:4 G:4 F:2 E:2 Am:4' },
+    byenslys: { t:'Byens lys', by:'Takt · pop', g:'pop', lvl:2, bpm:92, src:'Em:2 Em:2 C:2 C:2 G:2 G:2 D:2 D:2 Em:2 C:2 G:2 D:2 Em:4' },
+    tank:     { t:'Tankstation', by:'Takt · rock', g:'rock', lvl:2, bpm:104, src:'A5:2 A5:2 C5:2 D5:2 A5:2 A5:2 G5:2 D5:2 A5:2 C5:2 D5:2 G5:2 A5:4' },
     rock12:   { t:'12-takters rock', by:'Takt · rock', g:'rock', lvl:2, bpm:96, src:'A5:4 A5:4 A5:4 A5:4 D5:4 D5:4 A5:4 A5:4 E5:4 D5:4 A5:4 E5:4' },
     blues12:  { t:'12-takters blues i E', by:'Takt · blues', g:'blues', lvl:3, bpm:84, src:'E7:4 E7:4 E7:4 E7:4 A7:4 A7:4 E7:4 E7:4 B7:4 A7:4 E7:4 B7:4' },
   };
@@ -311,12 +328,12 @@ const M = (() => {
 
   // ---------- Din rejse: guitar og elguitar ----------
   const gItems = id => COURSES.guitar.find(c => c.id === id).items;
-  const folkSongs = tr => [songEx('ode', tr), songEx('twinkle', tr), songEx('jakob', tr), songEx('birthday', tr), songEx('oldmac', tr), songEx('jingle', tr), songEx('saints', tr), songEx('susanna', tr), songEx('yankee', tr), songEx('auld', tr), songEx('grace', tr)];
-  const classics = () => [riffEx('vugge'), riffEx('arp'), songEx('canon', -12), songEx('minuet', -12), songEx('mountain'), songEx('elise', -12), songEx('green')];
-  const popCourse = id => ({ id, title:'Pop og viser', color:'#9cc0ea', tip:'Slå akkorden an på det første slag i hver takt. Skift i god tid – det er helt i orden at løfte fingrene lidt før.', items:[csEx('lejrbaal'), csEx('sommer'), csEx('regn'), csEx('vejhjem'), csEx('rising')] });
-  const bluesCourse = (id, eg) => ({ id, title:'Blues', color:'#9cc0ea', tip:'Blues swinger: den første ottendedel er lang, den anden kort – "dum-da dum-da". Hold 1. finger i 5. bånd til licksene.', items:[riffEx('shuffle'), csEx('blues12'), riffEx('bluelick'), riffEx('turn')].concat(eg ? [gById('g-c-blues')].filter(x => !COURSES.eguitar.some(c => c.id === 'e5')) : []) });
+  const folkSongs = tr => [songEx('ode', tr), songEx('mary', tr), songEx('twinkle', tr), songEx('jakob', tr), songEx('birthday', tr), songEx('wheels', tr), songEx('oldmac', tr), songEx('jingle', tr), songEx('spider', tr), songEx('saints', tr), songEx('cucaracha', tr), songEx('susanna', tr), songEx('yankee', tr), songEx('sailor', -12), songEx('auld', tr), songEx('grace', tr)];
+  const classics = () => [riffEx('vugge'), riffEx('arp'), songEx('canon', -12), songEx('minuet', -12), songEx('mountain'), songEx('elise', -12), songEx('green'), songEx('korob', -12), songEx('entert', -12)];
+  const popCourse = id => ({ id, title:'Pop og viser', color:'#9cc0ea', tip:'Slå akkorden an på det første slag i hver takt. Skift i god tid – det er helt i orden at løfte fingrene lidt før.', items:[csEx('lejrbaal'), csEx('kystvej'), csEx('sommer'), csEx('stjerne'), csEx('regn'), csEx('byenslys'), csEx('vejhjem'), csEx('rising')] });
+  const bluesCourse = (id, eg) => ({ id, title:'Blues', color:'#9cc0ea', tip:'Blues swinger: den første ottendedel er lang, den anden kort – "dum-da dum-da". Hold 1. finger i 5. bånd til licksene.', items:[riffEx('shuffle'), riffEx('morgen'), csEx('blues12'), riffEx('bluelick'), riffEx('turn')].concat(eg ? [gById('g-c-blues')].filter(x => !COURSES.eguitar.some(c => c.id === 'e5')) : []) });
   const classCourse = id => ({ id, title:'Fingerspil og klassisk', color:'#c1b3ec', tip:'Brug tommelfingeren på de tre dybe strenge og pege-, lang- og ringfinger på de tre lyse. Spil langsomt – det er klangen, der tæller.', items: classics() });
-  const rockCourse = id => ({ id, title:'Rocksange', color:'#f0a868', tip:'Dæmp strengene let med håndkanten ved stolen (palm mute) for den stramme rocklyd. Hold anslagshånden i gang hele tiden.', items:[riffEx('garage'), riffEx('racer'), csEx('rock12'), riffEx('natkorsel'), riffEx('sortlak'), riffEx('galop')] });
+  const rockCourse = id => ({ id, title:'Rocksange', color:'#f0a868', tip:'Dæmp strengene let med håndkanten ved stolen (palm mute) for den stramme rocklyd. Hold anslagshånden i gang hele tiden.', items:[riffEx('garage'), riffEx('racer'), csEx('rock12'), riffEx('stempel'), csEx('tank'), riffEx('natkorsel'), riffEx('sortlak'), riffEx('galop')] });
   const TIPS = {
     g1:'Hold guitaren tæt på kroppen og slå an med et plektrum. Tryk strengen ned lige bag båndet – ikke oven på det – så klinger tonen rent.',
     g2:'Kig på næste tone i god tid. Tallet i cirklen er båndet, og linjen er strengen – den nederste er den tykke E-streng.',

@@ -614,7 +614,7 @@
     {
       "id": "takt",
       "name": "Takt",
-      "tagline": "Lær at spille guitar, elguitar, bas, ukulele, klaver og sang",
+      "tagline": "Lær guitar med en app, der lytter med",
       "category": "Musik",
       "icon": "icons/takt.png",
       "color": "#E0564A",
@@ -624,13 +624,13 @@
       "desc": "Takt lytter med og bedømmer hver tone og akkord, mens du spiller – som Yousician. Nu også til elguitar: via kabel (USB-lydkort eller iRig), ved forstærkeren eller helt uden strøm, og den følger med, selv når du spiller med forvrængning. 106 øvelser fordelt på 6 instrumenter, rullende gribebræt, stemmeapparat, metronom og akkordbibliotek.",
       "features": [
         "Spilskærm med strenge og bånd – stående og liggende",
+        "Siger hvilken streng du ramte, hvis du ramte forkert",
         "Din rejse: 9 trin fra første toner til blues og klassisk",
-        "33 sange og riffs: rock, pop og viser, blues, klassisk",
-        "Hører hvilken streng du slår an – også når de andre klinger",
-        "Resultat takt for takt og \"Øv det svære stykke\"",
+        "46 sange og riffs: rock, pop og viser, blues, klassisk, folkemelodier",
+        "Gribebræt før hver øvelse, tempotræner og \"Øv det svære stykke\"",
         "Stemmeapparat, metronom og akkorder"
       ],
-      "whatsNew": "Helt nyt design i Palisander-stil, ny spilskærm med strenge og bånd (også liggende), Din rejse i 9 trin, 33 sange og riffs, resultat takt for takt med \"Øv det svære stykke\" og skarpere genkendelse af strengene.",
+      "whatsNew": "Nyt Palisander-design med nyt ikon og nye widgets, spilskærm med gnister og ×4-point (også liggende), Takt siger hvilken streng du ramte, Din rejse i 9 trin, 46 sange og riffs, gribebræt før hver øvelse, tempotræner og \"Øv det svære stykke\".",
       "version": "1.4.0",
       "build": "6",
       "size": 371787,
@@ -640,7 +640,14 @@
         "MODIFY_AUDIO_SETTINGS",
         "RECORD_AUDIO"
       ],
-      "updated": "2026-11-29"
+      "updated": "2026-11-29",
+      "shots": [
+        "shots/takt-1.webp",
+        "shots/takt-2.webp",
+        "shots/takt-3.webp",
+        "shots/takt-4.webp",
+        "shots/takt-5.webp"
+      ]
     },
     {
       "id": "gambit",
