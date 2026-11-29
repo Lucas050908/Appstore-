@@ -619,7 +619,7 @@
       "icon": "icons/takt.png",
       "color": "#E0564A",
       "platform": "Android",
-      "download": "https://raw.githubusercontent.com/Lucas050908/Appstore-/main/apks/Takt-1.4.0.apk",
+      "download": "https://raw.githubusercontent.com/Lucas050908/Appstore-/main/apks/Takt-1.5.0.apk",
       "added": "2026-11-12",
       "desc": "Takt lytter med og bedømmer hver tone og akkord, mens du spiller – som Yousician. Nu også til elguitar: via kabel (USB-lydkort eller iRig), ved forstærkeren eller helt uden strøm, og den følger med, selv når du spiller med forvrængning. 106 øvelser fordelt på 6 instrumenter, rullende gribebræt, stemmeapparat, metronom og akkordbibliotek.",
       "features": [
@@ -631,9 +631,9 @@
         "Stemmeapparat, metronom og akkorder"
       ],
       "whatsNew": "Nyt Palisander-design med nyt ikon og nye widgets, spilskærm med gnister og ×4-point (også liggende), Takt siger hvilken streng du ramte, Din rejse i 9 trin, 46 sange og riffs, gribebræt før hver øvelse, tempotræner og \"Øv det svære stykke\".",
-      "version": "1.4.0",
-      "build": "6",
-      "size": 371787,
+      "version": "1.5.0",
+      "build": "7",
+      "size": 302155,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
       "perms": [
