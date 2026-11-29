@@ -3,7 +3,7 @@
 const A = (() => {
   let ctx = null, master = null;
   let stream = null, srcNode = null, hp = null, anT = null, anF = null, testSrc = null;
-  let tbuf = null, fbuf = null, yinD = null, dec = null;
+  let tbuf = null, fbuf = null, yinD = null, dec = null, spD = null, anS = null, sbuf = null, sHist = [];
   let lastCtxT = 0, env = [], envH = [], noise = 0.002, lastOnset = -1, carry = 0, prevS = 0;
   // Lydindgang: valgt enhed (USB-lydkort, iRig, headset …) og brumfilter til elguitar/elbas
   const input = { deviceId: null, hum: false, lowCut: 0, label: '' };
@@ -30,8 +30,9 @@ const A = (() => {
       if (input.lowCut > 0) for (let i = 0; i < 2; i++) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = input.lowCut; f.Q.value = i ? 1.3 : 0.54; nodes.push(f); }
     }
     for (const n of nodes) { head.connect(n); head = n; }
-    head.connect(hp); hp.connect(anT); hp.connect(anF);
-    tbuf = new Float32Array(anT.fftSize); fbuf = new Float32Array(anF.frequencyBinCount);
+    anS = ctx.createAnalyser(); anS.fftSize = 8192; anS.smoothingTimeConstant = 0; // til tonen i det nye anslag
+    head.connect(hp); hp.connect(anT); hp.connect(anF); hp.connect(anS);
+    tbuf = new Float32Array(anT.fftSize); fbuf = new Float32Array(anF.frequencyBinCount); sbuf = new Float32Array(anS.frequencyBinCount); sHist = [];
     lastCtxT = ctx.currentTime; env = []; envH = []; lastOnset = -1; prevS = 0;
   }
   function setInput(o) { Object.assign(input, o); }
@@ -59,7 +60,7 @@ const A = (() => {
   function stopMic() {
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null;
-    try { srcNode && srcNode.disconnect(); hp && hp.disconnect(); nodes.forEach(n => n.disconnect()); } catch (e) {}
+    try { srcNode && srcNode.disconnect(); hp && hp.disconnect(); anS = null; nodes.forEach(n => n.disconnect()); } catch (e) {}
     nodes = [];
     srcNode = null; hp = null; anT = null; anF = null;
     if (testSrc) { try { testSrc.stop(); } catch (e) {} testSrc = null; }
@@ -104,6 +105,32 @@ const A = (() => {
       if (den !== 0) bt = tau + (a - c) / (2 * den);
     }
     return { f: sr / bt, clarity: 1 - d[tau] };
+  }
+
+  // Tonen i det NYE lyd: spektrum nu minus spektrum lige før anslaget, så strenge der stadig klinger
+  // (eller svinger med) ikke forvirrer. Harmonisk sum over halvtoner. s/bg: dB-spektre (bg må være null).
+  function specPitch(s, bg, binHz, minF, maxF) {
+    const K = Math.min(s.length - 2, Math.floor(5000 / binHz));
+    if (!spD || spD.length < K + 2) spD = new Float32Array(K + 2);
+    const D = spD; let mx = 0;
+    for (let k = 1; k <= K; k++) {
+      const a = Math.pow(10, s[k] / 20), b = bg ? Math.pow(10, bg[k] / 20) : 0;
+      const v = a - 1.15 * b; D[k] = v > 0 ? v : 0; if (D[k] > mx) mx = D[k];
+    }
+    if (mx <= 0) return null;
+    const fl = mx * 0.03; let tot = 0; // kun tydelige toppe tæller med i "alt det nye"
+    for (let k = 2; k < K; k++) if (D[k] > fl && D[k] >= D[k - 1] && D[k] > D[k + 1]) tot += D[k];
+    if (tot <= 0) return null;
+    const peak = f => { const c = f / binHz; if (c + 2 > K) return 0; const w = Math.max(1, c * 0.012); let p = 0; for (let k = Math.max(1, Math.floor(c - w)); k <= Math.ceil(c + w); k++) if (D[k] > p) p = D[k]; return p; };
+    const m0 = Math.ceil(69 + 12 * Math.log2(minF / 440)), m1 = Math.floor(69 + 12 * Math.log2(maxF / 440));
+    let best = null;
+    for (let m = m0; m <= m1; m++) {
+      const f0 = 440 * Math.pow(2, (m - 69) / 12); let sc = 0, got = 0;
+      for (let h = 1; h <= 10 && h * f0 < 5000; h++) { const p = peak(h * f0); sc += p / Math.sqrt(h); got += p; }
+      if (!best || sc > best.sc) best = { m, sc, got };
+    }
+    if (!best) return null;
+    return { m: best.m, conf: Math.min(1, best.got / tot) };
   }
 
   // ---------- Analyse af én frame ----------
@@ -162,6 +189,19 @@ const A = (() => {
       }
       if (r && r.clarity > 0.75 && r.f >= minF * 0.95 && r.f <= maxF) { pitch = 69 + 12 * Math.log2(r.f / 440); clarity = r.clarity; }
     }
+    // Tonen i det nye anslag: spektrum nu minus spektrum lige før anslaget (eller for 0,3 s siden)
+    let npitch = null, nconf = 0;
+    if (anS) {
+      anS.getFloatFrequencyData(sbuf);
+      const K = Math.min(sbuf.length, Math.ceil(5200 / (sr / anS.fftSize)));
+      sHist.push({ t: now, s: sbuf.slice(0, K) }); while (sHist.length && sHist[0].t < now - 0.7) sHist.shift();
+      if (rms > gate && !(opts && opts.chroma)) {
+        const ref = lastOnset >= 0 && now - lastOnset < 0.3 ? lastOnset - 0.008 : now - 0.3;
+        let bg = null; for (let i = sHist.length - 1; i >= 0; i--) if (sHist[i].t <= ref) { bg = sHist[i].s; break; }
+        const r2 = specPitch(sHist[sHist.length - 1].s, bg, sr / anS.fftSize, (opts && opts.minF) || 60, (opts && opts.maxF) || 1500);
+        if (r2 && r2.conf >= 0.4) { npitch = r2.m; nconf = r2.conf; }
+      }
+    }
     let chroma = null;
     if (opts && opts.chroma && rms > gate) {
       anF.getFloatFrequencyData(fbuf);
@@ -184,7 +224,7 @@ const A = (() => {
       let mx = 0; for (let i = 0; i < 12; i++) mx = Math.max(mx, chroma[i]);
       if (mx > 0) for (let i = 0; i < 12; i++) chroma[i] /= mx; else chroma = null;
     }
-    return { t: now, rms, gate, pitch, clarity, onsets, chroma };
+    return { t: now, rms, gate, pitch, clarity, onsets, chroma, npitch, nconf };
   }
 
   // Akkord-match: krævede toner (pcs) mod kroma

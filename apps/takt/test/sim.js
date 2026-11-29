@@ -13,17 +13,23 @@ window.simRun = async function (o) {
   let seed = o.seed || 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const evs = st.ev.map(e => ({ e, t: Math.max(0, e.b * spb + (rnd() - 0.5) * 2 * jit) }));
   const lvl = o.level == null ? 1 : o.level;
+  // elguitar-agtig tone med lang sustain og overtoner (svag grundtone hvis o.thin – som en telefonmikrofon)
+  const lcache = {}; const longTone = m => { if (lcache[m]) return lcache[m]; const f = M.freq(m), L = Math.floor(4 * sr), x = new Float32Array(L);
+    for (let h = 1; h <= 10 && f * h < sr / 2.2; h++) { const amp = (o.thin && h === 1 ? 0.3 : 1) / h, ph = rnd() * 6.28, w = 2 * Math.PI * f * h / sr, dc = (0.5 + 0.25 * h) / sr;
+      for (let n = 0; n < L; n++) x[n] += amp * Math.sin(w * n + ph) * Math.exp(-n * dc) * Math.min(1, n / 48); }
+    for (let n = 0; n < L; n++) x[n] *= 0.3; return (lcache[m] = x); };
   evs.forEach((x, i) => {
     const e = x.e, prev = i ? evs[i - 1].e : null;
     if (o.wrong === 'silent') return;
     if (o.wrong === 'norepeat' && prev && (e.c ? prev.c === e.c : prev.m === e.m)) return;   // lad den forrige klinge videre
-    let end = evs[i + 1] ? evs[i + 1].t : x.t + 2.5;
+    const nxt = evs[i + 1] ? evs[i + 1].t : x.t + 2.5;
+    let end = o.ring ? x.t + (o.long ? 4 : 2.5) : nxt; // ring: strengen klinger videre (svagere) når den næste slås an
     if (o.wrong === 'norepeat') { let j = i + 1; while (evs[j] && (e.c ? evs[j].e.c === e.c : evs[j].e.m === e.m)) j++; end = evs[j] ? evs[j].t : x.t + 2.5; }
     const notes = e.c ? M.shapeNotes((o.swap && o.swap[e.c]) || e.c, o.instr) : [e.m + (o.wrong === 'shift' ? 2 : 0) + (o.octave || 0)];
     notes.forEach((m, k) => {
-      const src = A.ksBuffer(Math.round(m), kind).getChannelData(0), t0 = x.t + k * 0.016;
+      const src = (o.long ? longTone(Math.round(m)) : A.ksBuffer(Math.round(m), kind).getChannelData(0)), t0 = x.t + k * 0.016;
       const a = Math.floor(t0 * sr), len = Math.min(src.length, Math.floor((end - t0) * sr)), g = lvl * (e.c ? 0.6 : 1);
-      for (let n = 0; n < len && a + n < N; n++) { const fade = Math.min(1, (len - n) / (0.012 * sr)); d[a + n] += src[n] * g * fade; }
+      for (let n = 0; n < len && a + n < N; n++) { const fade = Math.min(1, (len - n) / (0.012 * sr)); d[a + n] += src[n] * g * fade * (o.ring && a + n >= nxt * sr ? o.ring : 1); }
     });
   });
   if (o.dist) for (let n = 0; n < N; n++) d[n] = Math.tanh(d[n] * o.dist) * 0.35;                 // forvrængning + kompression

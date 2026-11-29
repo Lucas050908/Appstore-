@@ -526,5 +526,93 @@
   },
   "min": 0.9,
   "max": 1
+ },
+ {
+  "n": "ringende: guitar løse strenge",
+  "o": {
+   "instr": "guitar",
+   "ex": "g-open-all",
+   "ring": 0.8,
+   "long": true,
+   "thin": true
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "ringende: guitar e- og B-streng",
+  "o": {
+   "instr": "guitar",
+   "ex": "g-open-hi",
+   "ring": 0.8,
+   "long": true,
+   "thin": true
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "ringende: guitar ode",
+  "o": {
+   "instr": "guitar",
+   "ex": "song-ode",
+   "ring": 0.8,
+   "long": true,
+   "thin": true
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "ringende: el dist30 løse strenge",
+  "o": {
+   "instr": "eguitar",
+   "ex": "g-open-all",
+   "ring": 0.8,
+   "dist": 30,
+   "long": true,
+   "thin": true
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "ringende: el ren rock-riff",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "ring": 0.7,
+   "long": true,
+   "thin": true
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "ringende: guitar forkerte toner",
+  "o": {
+   "instr": "guitar",
+   "ex": "g-open-all",
+   "ring": 0.8,
+   "wrong": "shift",
+   "long": true,
+   "thin": true
+  },
+  "min": 0,
+  "max": 0.2
+ },
+ {
+  "n": "ringende: el dist30 forkerte toner",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "ring": 0.8,
+   "dist": 30,
+   "wrong": "shift",
+   "long": true,
+   "thin": true
+  },
+  "min": 0,
+  "max": 0.2
  }
 ]

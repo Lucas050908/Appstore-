@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -84,7 +84,7 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['Strengene hedder nu E A D G B e – international B i stedet for H, i sange, tabs, akkorder og stemmeapparat', 'Alle sange og øvelser er sat op til standardstemning E A D G B E',
+const NEWS = ['Hører nu hvilken streng du slår an – også når de andre strenge stadig klinger (fx A og e)', 'Strengene hedder nu E A D G B e – international B i stedet for H, i sange, tabs, akkorder og stemmeapparat', 'Alle sange og øvelser er sat op til standardstemning E A D G B E',
   'Elguitar: alle 8 sange og hele gribebrættet op til 22. bånd – passer til fx Yamaha Pacifica', 'Vil du hellere have dansk H, kan du skifte under Indstillinger → Tonenavne'];
 function showNews() {
   openSheet(`<div class="serif" style="font-size:24px;font-weight:600">Nyt i Takt ${VERSION}</div>
@@ -718,8 +718,8 @@ const Game = {
         const tb = t => st.wait ? beat : (t - lat - st.origin) / spb;
         for (const o of r.onsets) st.onsets.push(tb(o)); if (st.onsets.length > 40) st.onsets.splice(0, st.onsets.length - 40);
         const db = tb(r.t);
-        st.heard = r.pitch;
-        if (r.pitch != null && st.built.kind === 'notes') { st.trail.push({ b: beat, p: r.pitch }); }
+        st.heard = r.npitch != null ? r.npitch : r.pitch;
+        if (st.heard != null && st.built.kind === 'notes') { st.trail.push({ b: beat, p: st.heard }); }
         if (st.trail.length > 400) st.trail.shift();
         this.evaluate(r, db, beat);
       }
@@ -755,11 +755,15 @@ const Game = {
       if (inWin) {
         let match;
         if (e.c) { match = A.chordMatch(r.chroma, e.c, st.instr).ok; }
-        else { match = r.pitch != null && this.pitchOk(r.pitch, e.m); if (r.pitch != null) e.heard = r.pitch; }
+        else {
+          // tonen i det nye anslag (npitch) går forud – strenge der stadig klinger, må ikke snyde
+          match = (r.npitch != null && this.pitchOk(r.npitch, e.m)) || (r.pitch != null && this.pitchOk(r.pitch, e.m));
+          const hp = r.npitch != null ? r.npitch : r.pitch; if (hp != null) e.heard = hp;
+        }
         const same = prev && (e.c ? prev.c === e.c : prev.m === e.m) && (e.b - (prev.b + prev.d)) < 1.01;
         const ons = st.onsets.filter(o => o >= e.b - eB - 0.05 / spb && o <= db + 0.02);
         // ved gentaget tone tæller kun frames efter et nyt anslag, og de rigtige skal være i overtal
-        if (same && ons.length && (e.c ? r.chroma : r.pitch != null)) { if (match) e.after = (e.after || 0) + 1; else e.other = (e.other || 0) + 1; }
+        if (same && ons.length && (e.c ? r.chroma : (r.pitch != null || r.npitch != null))) { if (match) e.after = (e.after || 0) + 1; else e.other = (e.other || 0) + 1; }
         if (match) {
           e.mf++; if (e.first == null) e.first = db;
           const ok = e.mf >= 2 && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) > (e.other || 0)));
