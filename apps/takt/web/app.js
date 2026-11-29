@@ -2,16 +2,17 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
-const DEF = { instr:'guitar', onboarded:false, goal:10, useH:true, latency:100, sens:1, voiceLow:false, metro:true, speed:1, wait:false,
+const DEF = { instr:'guitar', onboarded:false, goal:10, useH:false, latency:100, sens:1, voiceLow:false, metro:true, speed:1, wait:false,
               best:{}, xp:0, days:{}, last:{}, latencyMeasured:false, inputId:null, inputLabel:'', hum:null, egIntro:false, tuning:{},
               daily:null, dailyN:0, fav:{}, ver:'', accent:true };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} pushWidgets(); }
+if (!S.bStd) { S.useH = false; S.bStd = true; } // 1.3.0: alle får E A D G B E én gang
 M.setH(S.useH);
 
 const pad = n => (n < 10 ? '0' : '') + n;
@@ -83,7 +84,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['Dagens øvelse – en ny hver dag med 50 bonus-XP', 'Favoritakkorder og filtre: dur, mol, 7\'ere og power-akkorder', 'Sikkerhedskopi af stjerner, XP og streak – flyt dem til en ny telefon', 'Metronomen kan fremhæve 1-slaget og skrue tempoet op af sig selv'];
+const NEWS = ['Strengene hedder nu E A D G B e – international B i stedet for H, i sange, tabs, akkorder og stemmeapparat', 'Alle sange og øvelser er sat op til standardstemning E A D G B E',
+  'Elguitar: alle 8 sange og hele gribebrættet op til 22. bånd – passer til fx Yamaha Pacifica', 'Vil du hellere have dansk H, kan du skifte under Indstillinger → Tonenavne'];
 function showNews() {
   openSheet(`<div class="serif" style="font-size:24px;font-weight:600">Nyt i Takt ${VERSION}</div>
     <ul style="margin:12px 0 18px;padding-left:20px;line-height:1.45">${NEWS.map(t => `<li style="margin:7px 0">${esc(t)}</li>`).join('')}</ul>

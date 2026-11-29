@@ -3,7 +3,7 @@
 const M = (() => {
   const SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
   const FLAT_OK = { Db:'C#', Eb:'D#', Gb:'F#', Ab:'G#', Bb:'A#', Hb:'A#' };
-  let useH = true; // dansk: H i stedet for B
+  let useH = false; // B som standard (E A D G B E) – H kan vælges i indstillinger
 
   function parse(n) {
     const m = /^([A-H])([#b]?)(-?\d)$/.exec(n);
@@ -27,7 +27,7 @@ const M = (() => {
   // Instrumenter. strings: fra dybeste til lyseste
   const INSTR = {
     guitar: { id:'guitar', name:'Guitar', view:'tab', strings:[40,45,50,55,59,64], frets:12, minF:70, maxF:1400, transpose:0, octaveOk:true },
-    eguitar:{ id:'eguitar', name:'Elguitar', view:'tab', strings:[40,45,50,55,59,64], frets:15, minF:70, maxF:1400, transpose:0, octaveOk:true, shape:'guitar', electric:true },
+    eguitar:{ id:'eguitar', name:'Elguitar', view:'tab', strings:[40,45,50,55,59,64], frets:22, minF:70, maxF:1400, transpose:0, octaveOk:true, shape:'guitar', electric:true },
     bass:   { id:'bass', name:'Bas', view:'tab', strings:[28,33,38,43], frets:12, minF:38, maxF:500, transpose:-24, octaveOk:true },
     ukulele:{ id:'ukulele', name:'Ukulele', view:'tab', strings:[67,60,64,69], frets:12, minF:200, maxF:1600, transpose:0, octaveOk:true, reentrant:true },
     piano:  { id:'piano', name:'Klaver', view:'roll', minF:60, maxF:2100, transpose:0, octaveOk:true },
@@ -143,17 +143,23 @@ const M = (() => {
   };
 
   // ---------- Kurser ----------
-  function ex(id, title, sub, o) { return Object.assign({ id, title, sub, ts:4, bpm:80 }, o); }
+  const txt = s => useH ? String(s).replace(/\bB(?=[\s,\-]|$)/g, 'H') : s; // øvelsestekster følger H/B-indstillingen
+  function ex(id, title, sub, o) {
+    const e = Object.assign({ id, ts:4, bpm:80 }, o);
+    Object.defineProperty(e, 'title', { get: () => txt(title), enumerable: true });
+    Object.defineProperty(e, 'sub', { get: () => txt(sub), enumerable: true });
+    return e;
+  }
   const songEx = (key, tr = 0, bpmF = 1) => { const S = SONGS[key]; return ex('song-' + key, S.t, S.by, { kind:'notes', bpm:Math.round(S.bpm * bpmF), ts:S.ts || 4, src:S.s, tr }); };
 
   const COURSES = {
     guitar: [
       { id:'g1', title:'Første skridt', color:'#f3d867', items:[
-        ex('g-open-hi','De to tynde strenge','Løse e- og H-strenge', { kind:'notes', bpm:60, src:'E4:2 E4:2 B3:2 B3:2 E4 E4 B3 B3 E4:2 B3:2 E4:4' }),
+        ex('g-open-hi','De to tynde strenge','Løse e- og B-strenge', { kind:'notes', bpm:60, src:'E4:2 E4:2 B3:2 B3:2 E4 E4 B3 B3 E4:2 B3:2 E4:4' }),
         ex('g-open-all','Alle seks strenge','Løse strenge, ned og op', { kind:'notes', bpm:60, src:'E2:2 A2:2 D3:2 G3:2 B3:2 E4:2 B3:2 G3:2 D3:2 A2:2 E2:4' }),
-        ex('g-bstr','Toner på H-strengen','H, C og D', { kind:'notes', bpm:66, src:'B3:2 C4:2 D4:2 C4:2 B3 C4 D4 C4 B3:4' }),
+        ex('g-bstr','Toner på B-strengen','B, C og D', { kind:'notes', bpm:66, src:'B3:2 C4:2 D4:2 C4:2 B3 C4 D4 C4 B3:4' }),
         ex('g-estr','Toner på e-strengen','E, F og G', { kind:'notes', bpm:66, src:'E4:2 F4:2 G4:2 F4:2 E4 F4 G4 F4 E4:4' }),
-        ex('g-mix','Hop mellem strengene','H, C, D, E, F, G', { kind:'notes', bpm:70, src:'B3 C4 D4 E4 F4 G4:2 r:1 G4 F4 E4 D4 C4 B3:3' }),
+        ex('g-mix','Hop mellem strengene','B, C, D, E, F, G', { kind:'notes', bpm:70, src:'B3 C4 D4 E4 F4 G4:2 r:1 G4 F4 E4 D4 C4 B3:3' }),
         ex('g-scale','C-dur-skalaen','Første position', { kind:'notes', bpm:72, src:'C3 D3 E3 F3 G3 A3 B3 C4:2 r:2 C4 B3 A3 G3 F3 E3 D3 C3:2' }),
       ]},
       { id:'g2', title:'Melodier', color:'#f1b3c4', items:[
@@ -176,7 +182,7 @@ const M = (() => {
       { id:'b1', title:'Første skridt', color:'#f3d867', items:[
         ex('b-open','De fire strenge','E, A, D og G', { kind:'notes', bpm:60, src:'E1:2 A1:2 D2:2 G2:2 D2:2 A1:2 E1:4' }),
         ex('b-estr','Toner på E-strengen','E, F og G', { kind:'notes', bpm:66, src:'E1:2 F1:2 G1:2 F1:2 E1 F1 G1 F1 E1:4' }),
-        ex('b-astr','Toner på A-strengen','A, H og C', { kind:'notes', bpm:66, src:'A1:2 B1:2 C2:2 B1:2 A1 B1 C2 B1 A1:4' }),
+        ex('b-astr','Toner på A-strengen','A, B og C', { kind:'notes', bpm:66, src:'A1:2 B1:2 C2:2 B1:2 A1 B1 C2 B1 A1:4' }),
         ex('b-roots','Grundtoner: C – G – Am – F','Spil bunden i pop-progressionen', { kind:'notes', bpm:72, src:'C2 C2 C2 C2 G1 G1 G1 G1 A1 A1 A1 A1 F1 F1 F1 F1 C2:4' }),
         ex('b-walk','Gå-bas i G','Fire toner pr. takt', { kind:'notes', bpm:80, src:'G1 A1 B1 D2 C2 B1 A1 G1 G1 A1 B1 D2 C2 A1 D2:2 G1:4' }),
         ex('b-scale','C-dur-skalaen','Første position', { kind:'notes', bpm:72, src:'C2 D2 E2 F2 G2 A2 B2 C3:2 r:2 C3 B2 A2 G2 F2 E2 D2 C2:2' }),
@@ -188,8 +194,8 @@ const M = (() => {
     ukulele: [
       { id:'u1', title:'Første skridt', color:'#f3d867', items:[
         ex('u-open','De fire strenge','G, C, E og A', { kind:'notes', bpm:60, src:'G4:2 C4:2 E4:2 A4:2 E4:2 C4:2 G4:4' }),
-        ex('u-astr','Toner på A-strengen','A, H og C', { kind:'notes', bpm:66, src:'A4:2 B4:2 C5:2 B4:2 A4 B4 C5 B4 A4:4' }),
-        ex('u-scale','C-dur-skalaen','C, D, E, F, G, A, H, C', { kind:'notes', bpm:70, src:'C4 D4 E4 F4 G4 A4 B4 C5:2 r:2 C5 B4 A4 G4 F4 E4 D4 C4:2' }),
+        ex('u-astr','Toner på A-strengen','A, B og C', { kind:'notes', bpm:66, src:'A4:2 B4:2 C5:2 B4:2 A4 B4 C5 B4 A4:4' }),
+        ex('u-scale','C-dur-skalaen','C, D, E, F, G, A, B, C', { kind:'notes', bpm:70, src:'C4 D4 E4 F4 G4 A4 B4 C5:2 r:2 C5 B4 A4 G4 F4 E4 D4 C4:2' }),
       ]},
       { id:'u2', title:'Akkorder', color:'#b7e0a6', items:[
         ex('u-c','C','Én finger', { kind:'chords', bpm:60, src:'C:4 C:4 C:2 C:2 C:4' }),
@@ -238,7 +244,7 @@ const M = (() => {
       ex('e-low3','De tre dybe strenge','E, A og D – her bor rocken', { kind:'notes', bpm:60, src:'E2:2 A2:2 D3:2 A2:2 E2 E2 A2 A2 D3 D3 A2 A2 E2:4' }),
       gById('g-open-all'),
       ex('e-estr','Toner på den dybe E-streng','E, F og G', { kind:'notes', bpm:66, src:'E2:2 F2:2 G2:2 F2:2 E2 F2 G2 F2 E2:4' }),
-      ex('e-astr','Toner på A-strengen','A, H og C', { kind:'notes', bpm:66, src:'A2:2 B2:2 C3:2 B2:2 A2 B2 C3 B2 A2:4' }),
+      ex('e-astr','Toner på A-strengen','A, B og C', { kind:'notes', bpm:66, src:'A2:2 B2:2 C3:2 B2:2 A2 B2 C3 B2 A2:4' }),
       ex('e-alt','Skiftevis anslag','Ned–op i ottendedele', { kind:'notes', bpm:66, src:'E2:.5 E2:.5 E2:.5 E2:.5 G2:.5 G2:.5 G2:.5 G2:.5 A2:.5 A2:.5 A2:.5 A2:.5 G2:.5 G2:.5 G2:.5 G2:.5 E2:4' }),
       gById('g-scale'),
     ]},
@@ -259,7 +265,7 @@ const M = (() => {
       ex('e-p-rock','Rock: E5 – G5 – A5','Tre akkorder er nok', { kind:'chords', bpm:88, src:'E5:2 E5:2 G5:2 A5:2 E5:2 E5:2 G5:2 A5:2 E5:2 G5:2 A5:2 G5:2 E5:4' }),
       ex('e-p-punk','Punk: A5 – D5 – E5','Hurtige skift', { kind:'chords', bpm:96, src:'A5:2 A5:2 D5:2 D5:2 E5:2 E5:2 D5:2 D5:2 A5:2 A5:2 D5:2 E5:2 A5:4' }),
     ]},
-    { id:'e4', title:'Melodier', color:'#f1b3c4', items:[ songEx('ode'), songEx('jakob'), songEx('saints'), songEx('green'), songEx('grace') ]},
+    { id:'e4', title:'Melodier', color:'#f1b3c4', items:[ songEx('ode'), songEx('twinkle'), songEx('jakob'), songEx('jingle'), songEx('saints'), songEx('susanna'), songEx('green'), songEx('grace') ]},
     { id:'e5', title:'Åbne akkorder', color:'#b7e0a6', items: COURSES.guitar[2].items },
   ];
 

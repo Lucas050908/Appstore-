@@ -623,17 +623,17 @@
       "added": "2026-11-12",
       "desc": "Takt lytter med og bedømmer hver tone og akkord, mens du spiller – som Yousician. Nu også til elguitar: via kabel (USB-lydkort eller iRig), ved forstærkeren eller helt uden strøm, og den følger med, selv når du spiller med forvrængning. 106 øvelser fordelt på 6 instrumenter, rullende gribebræt, stemmeapparat, metronom og akkordbibliotek.",
       "features": [
+        "Standardstemning E A D G B E i alle sange og øvelser",
+        "Elguitar: alle 8 sange og gribebræt op til 22. bånd",
         "Dagens øvelse med 50 bonus-XP",
         "Favoritakkorder og filtre",
         "Tempotræner i metronomen",
         "Lytter og giver Perfekt/Godt/OK/Misset, point, stjerner og XP",
         "Elguitar: riffs, pentatonisk, blues-skala, solo-lick og powerakkorder – 34 øvelser",
         "Virker med kabel, forstærker og forvrængning – med brumfilter mod 50 Hz",
-        "Guitar, bas, ukulele, klaver og sang – 106 øvelser i alt",
-        "Stemmeapparat med Drop D, Eb, DADGAD m.fl., metronom og 26 akkorder med greb",
-        "\"Vent på mig\", \"Lyt først\" og tempo 50–100 %"
+        "Guitar, bas, ukulele, klaver og sang – 106 øvelser i alt"
       ],
-      "whatsNew": "Dagens øvelse med bonus-XP, favoritakkorder og filtre, sikkerhedskopi af fremskridt samt tempotræner og betoning i metronomen.",
+      "whatsNew": "Strengene hedder nu E A D G B e (B i stedet for H), og alle sange er sat op til standardstemning. Elguitar har fået alle 8 sange og hele gribebrættet op til 22. bånd – passer til fx Yamaha Pacifica.",
       "version": "1.2.0",
       "build": "3",
       "size": 392199,
@@ -643,7 +643,7 @@
         "MODIFY_AUDIO_SETTINGS",
         "RECORD_AUDIO"
       ],
-      "updated": "2026-11-13"
+      "updated": "2026-11-29"
     },
     {
       "id": "gambit",
