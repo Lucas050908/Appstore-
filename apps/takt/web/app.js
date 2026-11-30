@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.26.2';
+const VERSION = '1.27.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.26.2: Minut-spillene passer på skærmen, også når telefonen ligger ned',
+const NEWS = ['1.27.0: Ny jam: Metal i E – tunge powerakkorder i 126 BPM med E frygisk skala på halsen',
+  '1.26.2: Minut-spillene passer på skærmen, også når telefonen ligger ned',
   '1.26.1: Sange kan sorteres efter sværhed, senest spillet eller navn',
   '1.26.0: Skarpere powerakkorder: Takt lytter også efter den dybeste tone, så D5 ikke forveksles med A5',
   'Akkorder kræver lidt længere klang, før de tæller – færre tilfældige træffere',
@@ -652,6 +653,7 @@ function viewTool(v) {
 const JAMS = [
   { id: 'bluesA', t: 'Blues i A', bpm: 88, ch: ['A7','A7','A7','A7','D7','D7','A7','A7','E7','D7','A7','E7'], sc: [9, 0, 2, 3, 4, 7], sn: 'A-mol pentatonisk + blå tone' },
   { id: 'rockE', t: 'Rock i E', bpm: 112, ch: ['E5','E5','G5','A5','E5','E5','D5','A5'], sc: [4, 7, 9, 11, 2], sn: 'E-mol pentatonisk' },
+  { id: 'metalE', t: 'Metal i E', bpm: 126, ch: ['E5','E5','F5','E5','E5','E5','G5','F5'], sc: [4, 5, 7, 9, 11, 0, 2], sn: 'E frygisk (E F G A B C D) – mørkt og tungt' },
   { id: 'popG', t: 'Pop i G', bpm: 96, ch: ['G','D','Em','C'], sc: [7, 9, 11, 2, 4], sn: 'G-dur pentatonisk' },
   { id: 'balladeAm', t: 'Ballade i Am', bpm: 70, ch: ['Am','F','C','G'], sc: [9, 0, 2, 4, 7], sn: 'A-mol pentatonisk' },
 ];
