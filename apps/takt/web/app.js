@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.29.0';
+const VERSION = '1.29.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.29.0: Ny indstilling på Mig: Tonernes afstand – mere plads mellem tonerne på scenen',
+const NEWS = ['1.29.1: Overrask mig: terningen i Sange vælger en tilfældig sang, du ikke har styr på endnu',
+  'Søgefeltet i Sange har fået sin egen linje',
+  '1.29.0: Ny indstilling på Mig: Tonernes afstand – mere plads mellem tonerne på scenen',
   '1.28.2: Lektionerne har en Lyt-knap ved figurerne',
   'Løs lys streng vises som e på gribebrættet',
   'Nulstil fremskridt rydder også statistik og rekorder',
@@ -410,8 +412,8 @@ function viewSongs(v) {
   const gl = k => (M.GENRES.find(g => g[0] === k) || [0, ''])[1];
   let h = `<div class="row" style="margin-bottom:6px"><h1 class="title">Sange</h1><span class="sp"></span><button class="chip" id="instrBtn">${M.INSTR[S.instr].name} ▾</button></div>
     <p class="mut small" style="margin:0 0 14px">${all.length} sange og riffs · frie melodier og Takts egne numre</p>
-    ${M.INSTR[S.instr].view === 'tab' ? `<button class="hero" id="jamCard" style="display:block;width:100%;text-align:left;margin:0 0 14px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Jam</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">Improvisér til et band</div><div class="small" style="color:#c9ccd1">Blues, rock, pop eller ballade – skalaen vises på halsen</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
-    <div class="row" style="margin-bottom:10px"><input id="sQ" type="search" placeholder="Søg i sange" value="${esc(songQ)}" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text"><button class="chip ${songNew ? 'on' : ''}" id="sNew">Ikke spillet</button><button class="chip" id="sSort" title="Sortér" style="flex:none">${['Let → svær', 'Senest', 'A–Å'][songSort]}</button></div>
+    ${M.INSTR[S.instr].view === 'tab' ? `<button class="hero" id="jamCard" style="display:block;width:100%;text-align:left;margin:0 0 14px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Jam</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">Improvisér til et band</div><div class="small" style="color:#c9ccd1">Blues, rock, metal, pop eller ballade – skalaen vises på halsen</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
+    <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><input id="sQ" type="search" placeholder="Søg i sange" value="${esc(songQ)}" style="flex:1 1 100%;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text"><button class="chip ${songNew ? 'on' : ''}" id="sNew">Ikke spillet</button><button class="chip" id="sSort" title="Sortér" style="flex:none">${['Let → svær', 'Senest', 'A–Å'][songSort]}</button><button class="chip" id="sRnd" title="Overrask mig" aria-label="Overrask mig" style="flex:none">🎲</button></div>
     <div class="filt" id="gFil">${gs.map(([k, l]) => `<button class="chip ${songGenre === k ? 'on' : ''}" data-g="${k}">${l}</button>`).join('')}</div>
     <div class="card list" style="margin-top:14px">`;
   for (const e of shown) {
@@ -427,6 +429,8 @@ function viewSongs(v) {
   v.querySelectorAll('#gFil button').forEach(b => b.onclick = () => { songGenre = b.dataset.g; render(); });
   $('#sNew').onclick = () => { songNew = !songNew; render(); };
   $('#sSort').onclick = () => { songSort = (songSort + 1) % 3; render(); };
+  // overrask mig: en tilfældig sang blandt de viste, helst en der ikke sidder endnu
+  $('#sRnd').onclick = () => { const pool = shown.filter(e => !((bestOf(S.instr, e.id) || {}).stars >= 3)), p = pool.length ? pool : shown; if (p.length) { haptic(10); openPre(M.findEx(S.instr, p[Math.floor(Math.random() * p.length)].id)); } };
   if ($('#jamCard')) $('#jamCard').onclick = () => { tab = 'tool'; toolSeg = 'fret'; renderTabs(); render(); setTimeout(() => { const j = $('#jSel'); if (j) j.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); };
   $('#sQ').oninput = ev => { songQ = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $('#sQ'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} } };
   v.querySelectorAll('[data-ex]').forEach(el => el.onclick = () => openPre(M.findEx(S.instr, el.dataset.ex)));

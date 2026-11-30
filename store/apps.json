@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil: 1-minuts skift og Find tonen – plus Jam, stemmeapparat og metronom"
       ],
-      "whatsNew": "Indstilling for tonernes afstand på scenen. (1.28: Lyt i lektioner, fejring af klarede trin.)",
-      "version": "1.29.0",
-      "build": "47",
+      "whatsNew": "Terning der vælger en tilfældig sang. (1.29: indstilling for tonernes afstand.)",
+      "version": "1.29.1",
+      "build": "48",
       "size": 339019,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
