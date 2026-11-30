@@ -7,7 +7,7 @@ window.simRun = async function (o) {
   A.startMic = async () => true;
   let res = null; const fin = Game.finish.bind(Game); const fbs = new Set(); const fb0 = Game.feedback.bind(Game); Game.feedback = function (t, c) { fbs.add(t); return fb0(t, c); };
   Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; res.fb = [...fbs].join(' | '); res.lat = !!document.querySelector('#rLat'); res.sensCard = !!document.querySelector('#rSens'); res.late = Math.round(lateBy * 1000); const tc = document.querySelector('#rTune'); res.tune = tc ? tc.parentElement.textContent.trim().slice(0, 90) : ''; };
-  await Game.start(def, {});
+  await Game.start(def, o.concert ? { concert: true } : {});
   const st = Game.st, ctx = A.ctx, sr = ctx.sampleRate, spb = st.spb;
   const dur = st.built.beats * spb + 3, N = Math.ceil(dur * sr);
   const buf = ctx.createBuffer(1, N, sr), d = buf.getChannelData(0);

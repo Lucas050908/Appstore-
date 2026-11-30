@@ -1532,5 +1532,40 @@
   "min": 0.9,
   "max": 1,
   "rmax": 90
+ },
+ {
+  "n": "nyt nummer: Torden dist30",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-torden",
+   "dist": 30,
+   "jitter": 20
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "nyt nummer: Natbus med dæmpede slag",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-natbus",
+   "strum": true,
+   "strumJit": 20,
+   "dist": 8
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 75
+ },
+ {
+  "n": "nyt nummer: Galop med palm mute",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-galop",
+   "dist": 30,
+   "jitter": 15
+  },
+  "min": 0.85,
+  "max": 1
  }
 ]
