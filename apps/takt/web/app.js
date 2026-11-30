@@ -56,6 +56,21 @@ function dailyState() {
 }
 // Dagens træning: opvarmning + næste lektion + en sang (fast for dagen)
 const WO_XP = 100;
+// Ugens udfordring: én sang pr. uge (mandag–søndag), der passer til dit niveau – 2 stjerner giver bonus
+const WEEK_XP = 250;
+function weekKey(d = new Date()) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + '-U' + Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function weekly(instr = S.instr) {
+  if (!S.week) S.week = {}; const k = weekKey(), cur = S.week[instr];
+  if (cur && cur.k === k && M.findEx(instr, cur.id)) return cur;
+  const songs = M.songs(instr); if (!songs.length) return null;
+  const n3 = songs.filter(e => ((bestOf(instr, e.id) || {}).stars || 0) >= 3).length, maxLvl = n3 >= 8 ? 3 : 2;
+  const din = new Set((M.COURSES[instr].find(c => c.title === 'Din musik') || { items: [] }).items.map(e => e.id)); // helst et nummer i din stil
+  let pool = songs.filter(e => din.has(e.id) && (e.lvl || 1) <= maxLvl && ((bestOf(instr, e.id) || {}).stars || 0) < 2);
+  if (!pool.length) pool = songs.filter(e => (e.lvl || 1) <= maxLvl && ((bestOf(instr, e.id) || {}).stars || 0) < 2);
+  if (!pool.length) pool = songs.filter(e => ((bestOf(instr, e.id) || {}).stars || 0) < 3); if (!pool.length) pool = songs;
+  let h = 0; for (const ch of k + instr) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  S.week[instr] = { k, id: pool[h % pool.length].id, done: false }; save(); return S.week[instr];
+}
 // Dagens minut-spil: skifter mellem akkordskift og Find tonen fra dag til dag
 function dailyGame(instr) {
   const gs = instr === 'bass' ? [['hunt', 'low'], ['hunt', 'all']] : instr === 'eguitar' ? [['chg', 'E5-A5'], ['hunt', 'low'], ['chg', 'Em-G'], ['hunt', 'all'], ['chg', 'G-C'], ['chg', 'A5-D5'], ['chg', 'C-D'], ['hunt', 'low'], ['chg', 'Am-C']]
@@ -354,6 +369,8 @@ function viewOv(v) {
   h += `</div>${wN < W.ids.length ? `<button class="btn block" id="woGo" style="margin-top:10px">${I.play}${wN ? 'Fortsæt dagens træning' : 'Start dagens træning'}</button>` : ''}`;
   { const g = dailyGame(S.instr), dg = ((dailyState().game || {})[S.instr]); if (g) { const rec = g[0] === 'chg' ? (S.chg || {})[S.instr + ':' + g[1]] : (S.hunt || {})[S.instr + ':' + g[1]], tt = g[0] === 'chg' ? 'Skift ' + g[1].split('-').map(M.chordLabel).join(' ↔ ') : 'Find tonen · ' + HUNT.find(x => x[0] === g[1])[1];
     h += `<button class="card" id="dGame" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;text-align:left;color:var(--ink)"><span class="kick" style="flex:none">1 min</span><span style="flex:1;min-width:0"><span class="tt" style="display:block;font-weight:600">${esc(tt)}</span><span class="small mut">Dagens minut-spil${dg != null ? ' · i dag ' + dg : ''}${rec ? ' · rekord ' + rec.best : ''}</span></span><span style="width:22px;height:22px;color:${dg != null ? 'var(--ok)' : 'var(--mut)'}">${dg != null ? I.check.replace('<svg', '<svg width="20" height="20"') : I.play.replace('<svg', '<svg width="20" height="20"')}</span></button>`; } }
+  { const wk = weekly(S.instr), we = wk && M.findEx(S.instr, wk.id); if (we) { const left = 7 - ((new Date().getDay() + 6) % 7);
+    h += `<button class="card" id="wkGo" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;text-align:left;color:var(--ink)"><span class="kick" style="flex:none">Ugen</span><span style="flex:1;min-width:0"><span class="tt" style="display:block;font-weight:600">${esc(we.title)}</span><span class="small mut">${wk.done ? 'Ugens udfordring er klaret – ny på mandag' : `Ugens udfordring · 2 stjerner · +${WEEK_XP} XP · ${left === 1 ? 'sidste dag' : left + ' dage'}`}</span></span><span style="width:22px;height:22px;color:${wk.done ? 'var(--ok)' : 'var(--mut)'}">${(wk.done ? I.check : I.play).replace('<svg', '<svg width="20" height="20"')}</span></button>`; } }
   h += `<div class="section-t">Din rejse</div><div class="jour"><div class="rail"><i style="height:${cs.length > 1 ? Math.round(cur / (cs.length - 1) * 100) : 0}%"></i></div>`;
   cs.forEach((c, i) => {
     const p = courseProg(S.instr, c), cls = p.done ? 'done' : i === cur ? 'cur' : i > cur + 1 ? 'lock' : '';
@@ -369,6 +386,7 @@ function viewOv(v) {
   $('#contBtn').onclick = () => openPre(n);
   v.querySelectorAll('[data-wo]').forEach(el => el.onclick = () => openPre(M.findEx(S.instr, el.dataset.wo)));
   if ($('#woGo')) $('#woGo').onclick = () => openPre(M.findEx(S.instr, W.ids.find(id => !W.done[id])));
+  if ($('#wkGo')) $('#wkGo').onclick = () => { const wk = weekly(S.instr); if (wk) openPre(M.findEx(S.instr, wk.id)); };
   if ($('#dGame')) $('#dGame').onclick = () => { const g = dailyGame(S.instr); if (g[0] === 'chg') changeTrainer(g[1].split('-'), S.instr); else noteHunt(S.instr, g[1]); };
   v.querySelectorAll('.jstep').forEach(el => el.onclick = () => openCourse(cs.find(c => c.id === el.dataset.c)));
 }
@@ -497,7 +515,7 @@ function openPre(e) {
     ${(() => { const lb = (S.lastBars || {})[S.instr + ':' + e.id]; if (!lb || !lb.some(x => x[1] < 80)) return ''; return `<div style="margin-top:12px"><div class="lbl" style="margin-bottom:4px">Sidste forsøg takt for takt – tryk på en takt for at øve den</div><div style="display:flex;gap:3px" id="lbars">${lb.map(([bn, v]) => `<button data-bar="${bn}" title="Takt ${bn + 1}: ${v} %" style="flex:1;height:26px;border-radius:4px;border:0;padding:0;background:${v >= 90 ? 'var(--ok)' : v >= 60 ? 'var(--amber)' : 'var(--bad)'};opacity:${v >= 80 ? 0.45 : 1}"></button>`).join('')}</div></div>`; })()}
     ${ins.view === 'tab' && (!S.lastTune || Date.now() - S.lastTune > 12 * 3600e3) ? `<div class="card" style="margin-top:12px;padding:10px 12px;display:flex;gap:10px;align-items:center"><div style="flex:1" class="small"><b>Stem guitaren først</b><div class="mut">En stemt guitar giver meget bedre genkendelse</div></div><button class="chip" id="bTune">Stem</button></div>` : ''}
     ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) + techLegend(built) : ''}
-    ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
+    ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : ch === 'X' ? 'var(--mut)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : ch === 'X' ? '✕' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op${pt.includes('X') ? ' · ✕ dæmpet slag: læg håndfladen let på strengene og slå ned, så det siger "tjak"' : ''} · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
     ${chordList.length && (M.INSTR[S.instr].view === 'tab' ? S.instr !== 'bass' : S.instr === 'piano') ? `<div style="display:flex;gap:12px;overflow-x:auto;margin:14px -4px 0;padding:4px">${chordList.map(c => `<div style="flex:none;text-align:center">${chordSvg(c, S.instr, 92)}</div>`).join('')}</div>` : ''}
     ${e.kind === 'chords' ? chordChart(built) : ''}
     ${chordList.length >= 2 && ['guitar', 'eguitar', 'ukulele'].includes(S.instr) && chordList.slice(0, 2).every(c => M.chordNames(S.instr).includes(c)) ? `<button class="btn block" id="bChg" style="margin-top:12px;background:transparent">${I.restart}Øv skiftet ${chordList.slice(0, 2).map(M.chordLabel).join(' ↔ ')} i 1 minut</button>` : ''}
@@ -1068,6 +1086,7 @@ function badges() {
     { t: 'Din musik', d: 'Klar trinnet Din musik', ok: cd('Din musik') },
     { t: 'Rocker', d: 'Klar trinnet Rocksange', ok: cd('Rocksange') },
     { t: 'Første bend', d: '2 stjerner på Bends', ok: ((bestOf(S.instr, 'tk-b') || {}).stars || 0) >= 2 },
+    { t: 'Ugens helt', d: 'Klar en ugens udfordring', ok: (S.weekDone || 0) >= 1 },
     { t: 'Skift-mester', d: '30 akkordskift på et minut', ok: Object.entries(S.chg || {}).some(([k, o]) => k.startsWith(S.instr + ':') && o.best >= 30) },
     { t: 'Halskender', d: '20 toner i Find tonen', ok: Object.entries(S.hunt || {}).some(([k, o]) => k.startsWith(S.instr + ':') && o.best >= 20) },
     { t: 'Teknikker', d: 'Klar trinnet Teknik', ok: cd('Teknik') },
@@ -1268,9 +1287,10 @@ const Game = {
       if (e.c && pat && st.instr !== 'piano') {
         // lyt først: spil slagmønstret – nedslag fra dyb til lys, opslag fra lys til dyb og lidt svagere
         const notes = M.shapeNotes(e.c, st.instr), strokes = [];
-        for (let b = e.b; b < e.b + e.d - 1e-6; b += 0.5) { const ch = pat[Math.round(((b % ts) + ts) % ts * 2) % pat.length]; if (ch === 'D' || ch === 'U') strokes.push({ b, up: ch === 'U' }); }
+        for (let b = e.b; b < e.b + e.d - 1e-6; b += 0.5) { const ch = pat[Math.round(((b % ts) + ts) % ts * 2) % pat.length]; if (ch === 'D' || ch === 'U' || ch === 'X') strokes.push({ b, up: ch === 'U', mute: ch === 'X' }); }
         if (!strokes.length) strokes.push({ b: e.b, up: false });
-        strokes.forEach((x, i) => { const nb = i + 1 < strokes.length ? strokes[i + 1].b : e.b + e.d, dur = Math.min(2.5, (nb - x.b) * st.spb * 0.98);
+        strokes.forEach((x, i) => { const nb = i + 1 < strokes.length ? strokes[i + 1].b : e.b + e.d, dur = x.mute ? 0.05 : Math.min(2.5, (nb - x.b) * st.spb * 0.98);
+          if (x.mute) { st.listenSrc.push(...A.strum(notes, st.origin + x.b * st.spb, dur, k, 0.45)); A.drum && A.drum('hat', st.origin + x.b * st.spb, 0.5); return; }
           st.listenSrc.push(...A.strum(x.up ? notes.slice().reverse().slice(0, Math.max(3, notes.length - 2)) : notes, st.origin + x.b * st.spb, dur, k, x.up ? 0.55 : 0.8)); });
       } else if (e.c) st.listenSrc.push(...A.strum(M.shapeNotes(e.c, st.instr), t, Math.min(d, 2.5), k));
       else st.listenSrc.push(this.playNote(e, t, Math.min(d, 2), k, 0.9));
@@ -1534,6 +1554,7 @@ const Game = {
     if (dBonus) { dailyState().done[instr] = 1; S.dailyN = (S.dailyN || 0) + 1; xp += DAILY_XP; }
     const WO = workout(instr); let woBonus = false;
     if (stars >= 1 && WO.ids.includes(def.id) && !WO.done[def.id]) { WO.done[def.id] = 1; if (WO.ids.every(id => WO.done[id])) { woBonus = true; xp += WO_XP; } }
+    const WK = weekly(instr); let wkBonus = false; if (WK && !WK.done && WK.id === def.id && stars >= 2) { WK.done = true; wkBonus = true; xp += WEEK_XP; S.weekDone = (S.weekDone || 0) + 1; }
     const woNext = WO.ids.find(id => !WO.done[id] && id !== def.id);
     const lv0 = level().l; S.xp += xp; S.last[instr] = def.id; const lv = level();
     const bBefore = new Set(this.badgeSnap || []);
@@ -1560,12 +1581,12 @@ const Game = {
       if (pat && st.allOns.length) { const ts = st.ts, tol = 0.13 / st.spb; let exp = 0, got = 0;
         // hører mikrofonen metronomens klik? (anslag på slagene under indtællingen) – så kan slagene ikke bruges
         const clickHeard = st.metro && st.allOns.filter(o => o < -0.3 && Math.abs(o - Math.round(o)) < tol).length >= 2;
-        for (let k = 0; k < st.built.beats * 2; k++) { const t = k / 2, ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch !== 'D' && ch !== 'U') continue;
+        for (let k = 0; k < st.built.beats * 2; k++) { const t = k / 2, ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch !== 'D' && ch !== 'U' && ch !== 'X') continue;
           if (clickHeard && k % 2 === 0) continue; // metronomens klik ligger på slagene – tæl kun opslagene imellem
           if (!st.ev.some(e => e.c && e.b <= t + 1e-6 && t < e.b + e.d - 1e-6)) continue; exp++; if (st.allOns.some(o => Math.abs(o - t) <= tol)) got++; }
         // ekstra anslag uden for mønstret trækker ned (ellers kunne man bare slå hele tiden)
         // kun anslag, der ligger på en ottendedel med pause i mønstret, tæller som ekstra – tilfældige knas imellem ignoreres
-        let extra = 0; const onRest = o => { const k = Math.round(o * 2), t = k / 2; if (Math.abs(o - t) > tol * 0.7) return false; const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; return ch !== 'D' && ch !== 'U' && !(clickHeard && k % 2 === 0); };
+        let extra = 0; const onRest = o => { const k = Math.round(o * 2), t = k / 2; if (Math.abs(o - t) > tol * 0.7) return false; const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; return ch !== 'D' && ch !== 'U' && ch !== 'X' && !(clickHeard && k % 2 === 0); };
         for (let i = 0; i < st.allOns.length; i++) { const o = st.allOns[i]; if (o < 0 || o > st.built.beats || (i && o - st.allOns[i - 1] < 0.18 / st.spb)) continue; if (onRest(o) && st.ev.some(e => e.c && e.b <= o && o < e.b + e.d)) extra++; }
         if (exp >= 8) { const ra = got / (exp + extra); if (!S.rhy) S.rhy = {}; S.rhy[instr + ':' + def.id] = Math.round(ra * 100);
           rhyHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Rytme</span><div class="small"><b style="color:${ra >= 0.8 ? 'var(--ok)' : ra >= 0.55 ? 'var(--amber)' : 'var(--bad)'}">${Math.round(ra * 100)} %</b> af slagene i mønstret kom i takt.${ra < 0.8 ? ' Hold anslagshånden i gang hele tiden – ned på slaget, op imellem – også når du ikke rammer strengene.' : ' Flot, stram rytme!'}</div></div>`; } } }
@@ -1615,6 +1636,7 @@ const Game = {
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
       ${(() => { const nd = inCourses.filter(c => !doneBefore.includes(c.id) && courseProg(instr, c).done); if (!nd.length) return ''; const cs = M.COURSES[instr], nx = cs.find(c => !courseProg(instr, c).done);
         return `<div class="lvlglow" style="margin-top:10px;font-weight:700;color:var(--amber)">Trinnet «${esc(nd[0].title)}» er klaret!${nx ? ` <span class="mut" style="font-weight:500">Næste: ${esc(nx.title)}</span>` : ''}</div>`; })()}
+      ${wkBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Ugens udfordring klaret · +${WEEK_XP} XP</div><br>` : ''}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
       ${barsHtml}${sensHtml}${tuneHtml}${latHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
@@ -1819,10 +1841,11 @@ const Game = {
       const ys = wt > 34 * d ? wt - 17 * d : H - wb > 34 * d ? wb + 17 * d : top + gap * 1.5, ts = st.ts, A2 = 7 * d;
       for (let b = Math.floor(beat - nowX / pxB); b < beat + (W - nowX) / pxB + 1; b++) for (let k = 0; k < 2; k++) {
         const t = b + k * 0.5; if (t < 0 || t >= st.built.beats) continue;
-        const ch = pat[Math.round((((t % ts) + ts) % ts) * 2) % pat.length]; if (ch !== 'D' && ch !== 'U') continue;
+        const ch = pat[Math.round((((t % ts) + ts) % ts) * 2) % pat.length]; if (ch !== 'D' && ch !== 'U' && ch !== 'X') continue;
         const x = X(t); if (x < 34 * d) continue;
-        const near = Math.abs(t - beat) < 0.25, dn = ch === 'D', sz = (k ? 0.8 : 1) * A2;
+        const near = Math.abs(t - beat) < 0.25, dn = ch !== 'U', sz = (k ? 0.8 : 1) * A2;
         c.strokeStyle = c.fillStyle = near ? '#ffb23e' : t < beat ? 'rgba(201,204,209,.35)' : '#c9ccd1'; c.lineWidth = 2.2 * d;
+        if (ch === 'X') { const q = sz * 0.75; c.beginPath(); c.moveTo(x - q, ys - q); c.lineTo(x + q, ys + q); c.moveTo(x + q, ys - q); c.lineTo(x - q, ys + q); c.stroke(); continue; } // dæmpet slag
         c.beginPath(); c.moveTo(x, ys - sz * (dn ? 1 : -1)); c.lineTo(x, ys + sz * (dn ? 1 : -1) * 0.4); c.stroke();
         c.beginPath(); const ty = ys + sz * (dn ? 1 : -1); c.moveTo(x - sz * 0.7, ty - sz * 0.75 * (dn ? 1 : -1)); c.lineTo(x + sz * 0.7, ty - sz * 0.75 * (dn ? 1 : -1)); c.lineTo(x, ty); c.closePath(); c.fill();
       }

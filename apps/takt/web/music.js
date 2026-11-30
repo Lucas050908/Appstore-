@@ -469,6 +469,7 @@ const M = (() => {
       ex('sp-rock', 'Rock-mønstret', 'Ned, ned, ned-op-ned-op', { kind:'chords', bpm:88, lvl:2, src:'A:4 A:4 D:4 D:4 A:4 E:4 D:4 A:4', strum:'D.D.DUDU' }),
       ex('sp-vals', 'Vals', '3/4: ned, ned-op, ned-op', { kind:'chords', bpm:96, ts:3, lvl:2, src:'G:3 G:3 D:3 D:3 Em:3 Em:3 C:3 D:3 G:6', strum:'D.DUDU' }),
       ex('sp-sync', 'Synkoper', 'Ned, ned-op, op-op – til pop og rock', { kind:'chords', bpm:84, lvl:3, src:'C:4 C:4 Am:4 Am:4 F:4 G:4 C:4 C:4', strum:'D.DU.U.U' }),
+      ex('sp-chuck', 'Dæmpede slag', 'Ned, ned-op, tjak-op-ned-op – pop og funk', { kind:'chords', bpm:80, lvl:3, src:'Am:4 Am:4 F:4 F:4 C:4 C:4 G:4 G:4 Am:4 F:4 C:4 G:4 Am:4', strum:'D.DUXUDU' }),
       ex('sp-332', 'Tre-tre-to', 'Ned-ned-op, ned-ned-op, ned-op – det skæve groove', { kind:'chords', bpm:76, lvl:3, src:'D:4 D:4 G:4 G:4 A:4 G:4 D:4 D:4', strum:'DDUDDUDU' }),
     ] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e5') + 1, 0, strumCourse('e13'));

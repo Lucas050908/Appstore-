@@ -1,5 +1,7 @@
 // Testværktøj: syntetisk instrumentlyd føres ind ad samme vej som mikrofonen (A.useTestBuffer)
 window.simRun = async function (o) {
+  // fast frø: Karplus-Strong-strengene bruger tilfældig støj – med samme frø lyder de ens hver gang, så testene er gentagelige (o.seed skifter lyden)
+  { let sx = (o.seed || 4242) % 2147483647; Math.random = () => ((sx = (sx * 16807) % 2147483647) - 1) / 2147483646; }
   Object.assign(S, { instr: o.instr, latency: 0, speed: o.speed || 1, wait: false, metro: false, sens: o.sens || 1, onboarded: true }, o.set || {});
   const def = M.findEx(o.instr, o.ex); if (!def) throw new Error('ukendt øvelse ' + o.ex);
   A.startMic = async () => true;
@@ -21,7 +23,7 @@ window.simRun = async function (o) {
   // o.strum: slå akkorden an efter slagmønstret (ned- og opslag) i stedet for kun én gang pr. akkord
   if (o.strum && st.built.kind === 'chords') {
     const pat = o.strumPat || M.strumOf(st.def) || 'D.D.D.D.', ts = st.ts, extra = [];
-    for (const x of evs) { const e = x.e; for (let t = e.b + 0.5; t < e.b + e.d - 1e-6; t += 0.5) { const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch === 'D' || ch === 'U') extra.push({ e: Object.assign({}, e, { b: t, d: 0.5, up: ch === 'U' }), t: t * spb + (o.strumJit ? (rnd() - 0.5) * 2 * o.strumJit / 1000 : 0) }); } }
+    for (const x of evs) { const e = x.e; for (let t = e.b + 0.5; t < e.b + e.d - 1e-6; t += 0.5) { const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch === 'D' || ch === 'U' || ch === 'X') extra.push({ e: Object.assign({}, e, { b: t, d: 0.5, up: ch === 'U', mute: ch === 'X' }), t: t * spb + (o.strumJit ? (rnd() - 0.5) * 2 * o.strumJit / 1000 : 0) }); } }
     evs.push(...extra); evs.sort((a, b) => a.t - b.t);
   }
   evs.forEach((x, i) => {
@@ -31,6 +33,7 @@ window.simRun = async function (o) {
     if (o.wrong === 'norepeat' && prev && (e.c ? prev.c === e.c : prev.m === e.m)) return;   // lad den forrige klinge videre
     const nxt = evs[i + 1] ? evs[i + 1].t : x.t + 2.5;
     let end = o.ring ? x.t + (o.long ? 4 : 2.5) : nxt; // ring: strengen klinger videre (svagere) når den næste slås an
+    if (e.mute) { end = Math.min(end, x.t + 0.05); const a0 = Math.floor(x.t * sr); for (let n = 0; n < 0.03 * sr && a0 + n < N; n++) d[a0 + n] += (rnd() - 0.5) * 0.3 * Math.exp(-n / (0.006 * sr)); } // dæmpet slag: kort "tjak"
     if (o.wrong === 'norepeat') { let j = i + 1; while (evs[j] && (e.c ? evs[j].e.c === e.c : evs[j].e.m === e.m)) j++; end = evs[j] ? evs[j].t : x.t + 2.5; }
     const notes = e.c && o.muteStr ? M.CH[e.c][M.shapeKey(o.instr)].map((f, si) => f < 0 || o.muteStr.includes(si) ? null : M.INSTR[o.instr].strings[si] + f).filter(x => x != null) : e.c ? M.shapeNotes((o.swap && o.swap[e.c]) || e.c, o.instr) : [e.m + (o.wrong === 'shift' ? 2 : 0) + (o.wrong === 'fret1' && e.f > 0 ? 1 : 0) + (o.octave || 0)];
     // teknikker: legato (h/p/s) uden nyt anslag – tonen fortsætter svagere; bend glider op fra grebet
