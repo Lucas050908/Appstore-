@@ -1045,7 +1045,8 @@ const Game = {
     // takter: træfprocent pr. takt
     const bars = Object.keys(st.barTot).map(Number).sort((a, b) => a - b).map(b => ({ b, acc: (st.barHit[b] || 0) / st.barTot[b] }));
     let hard = null;
-    for (let i = 0; i < bars.length; i++) { const a = bars[i], b = bars[i + 1]; const m = b ? (a.acc + b.acc) / 2 : a.acc; if (m < 0.8 && (!hard || m < hard.m)) hard = { from: a.b, to: (b || a).b, m }; }
+    { let wi = -1; bars.forEach((x, i) => { if (x.acc < 0.8 && (wi < 0 || x.acc < bars[wi].acc)) wi = i; });
+      if (wi >= 0) { let f = wi, t = wi; if (bars[wi + 1] && bars[wi + 1].acc < 0.8) t = wi + 1; else if (bars[wi - 1] && bars[wi - 1].acc < 0.8) f = wi - 1; hard = { from: bars[f].b, to: bars[t].b, m: bars[wi].acc }; } }
     if (practice) {
       this.addTime(st); this.stop(true);
       openSheet(`<div style="text-align:center"><div class="disp" style="font-size:40px;line-height:1">${acc >= 0.9 ? 'Det sidder!' : acc >= 0.6 ? 'Tæt på' : 'Bliv ved'}</div>
@@ -1085,7 +1086,14 @@ const Game = {
     const msg = stars === 3 ? 'Fantastisk!' : stars === 2 ? 'Rigtig godt!' : stars === 1 ? 'Godt gået!' : 'Øvelse gør mester';
     const barsHtml = bars.length > 1 ? `<div class="card" style="padding:14px;margin-top:12px"><div style="font-weight:600;font-size:15px;margin-bottom:10px">Sådan gik det, takt for takt</div>
         <div style="display:flex;gap:3px;align-items:flex-end;height:56px">${bars.map(x => `<div style="flex:1;border-radius:3px;height:${Math.max(12, Math.round(x.acc * 100))}%;background:${x.acc >= 0.9 ? 'var(--ok)' : x.acc >= 0.6 ? 'var(--amber)' : 'var(--bad)'}"></div>`).join('')}</div>
-        <div class="mut small" style="margin-top:8px">${hard ? `Takt ${hard.from + 1}${hard.to !== hard.from ? '–' + (hard.to + 1) : ''} var svære` : 'Jævnt hele vejen – flot!'}</div></div>` : '';
+        <div class="mut small" style="margin-top:8px">${hard ? `Takt ${hard.from + 1}${hard.to !== hard.from ? '–' + (hard.to + 1) + ' var svære' : ' var svær'}` : 'Jævnt hele vejen – flot!'}</div></div>` : '';
+    let strHtml = '';
+    { const ins = M.INSTR[instr]; if (ins.view === 'tab' && st.built.kind !== 'chords') {
+      const tot = {}, miss = {}; for (const e of st.ev) if (e.s != null) { tot[e.s] = (tot[e.s] || 0) + 1; if (e.state === 'miss') miss[e.s] = (miss[e.s] || 0) + 1; }
+      const worst = Object.keys(miss).map(Number).sort((a, b) => miss[b] / tot[b] - miss[a] / tot[a])[0];
+      if (worst != null && miss[worst] >= 2) { const sn = (ins.strings.length === 6 && worst === 5) ? 'e' : M.name(ins.strings[worst]).replace(/-?\d+$/, '');
+        strHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Streng</span><div class="small">Flest fejl på <b>${sn}-strengen</b> (${miss[worst]} af ${tot[worst]}). Kig på strengenavnet til venstre på scenen, før du slår an.</div></div>`; }
+    } }
     const prHtml = hard ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center;background:var(--paper2)"><div style="flex:1"><div style="font-weight:600;font-size:15px">Øv det svære stykke</div>
         <div class="mut small">Takt ${hard.from + 1}${hard.to !== hard.from ? '–' + (hard.to + 1) : ''} i 70 % tempo, tre gange i træk</div></div><button class="btn" id="rP" style="padding:10px 16px">Øv</button></div>` : '';
     openSheet(`<div style="text-align:center"><div class="disp" style="font-size:44px;line-height:1">${msg}</div>
@@ -1095,7 +1103,7 @@ const Game = {
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
-      ${barsHtml}${prHtml}
+      ${barsHtml}${strHtml}${prHtml}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
       <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Næste i træningen' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
