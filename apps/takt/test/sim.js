@@ -45,7 +45,7 @@ window.simRun = async function (o) {
         const fade = Math.min(1, (len - n) / (0.012 * sr)), i0 = Math.floor(pos); if (i0 + 1 >= src.length) break;
         const v = src[i0] + (src[i0 + 1] - src[i0]) * (pos - i0);
         d[a + n] += v * g * fade * (o.ring && a + n >= nxt * sr ? o.ring : 1);
-        pos += R0 * (bend ? 1 + (R2 - 1) * Math.min(1, Math.max(0, (n / sr - 0.05) / 0.14)) : 1);
+        pos += R0 * (bend ? 1 + (R2 - 1) * Math.min(1, Math.max(0, (n / sr - 0.05) / (o.bendTime || 0.14))) : 1);
       }
     });
   });

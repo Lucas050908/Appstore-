@@ -1374,5 +1374,26 @@
   },
   "min": 0.9,
   "max": 1
+ },
+ {
+  "n": "teknik: langsom bend (0,35 s)",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-b",
+   "bendTime": 0.35
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: langsom bend i blues-lick dist",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-blues",
+   "bendTime": 0.3,
+   "dist": 20
+  },
+  "min": 0.85,
+  "max": 1
  }
 ]
