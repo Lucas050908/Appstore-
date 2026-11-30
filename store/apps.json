@@ -627,10 +627,10 @@
         "Siger hvilken streng du ramte, hvis du ramte forkert",
         "Din rejse i 11 trin med lektioner – også Gehør og \"Din musik\"",
         "61 sange og riffs: rock, metal, pop og viser, blues, klassisk",
-        "Dagens træning, trommer og bas, slagmønstre, \"Øv et stykke\"",
+        "Jam med band, Dagens træning, trommer og bas, \"Øv et stykke\"",
         "Stemmeapparat, metronom med trommer, akkorder og gribebræt"
       ],
-      "whatsNew": "Gehør (spil det, du hører), lektioner med greb og gribebræt i hvert trin, hjælp ved lydproblemer og \"Din stil\" i Sange.",
+      "whatsNew": "Jam: improvisér til trommer, bas og akkorder med skalaen vist på gribebrættet. Start-knappen sidder altid nederst. (1.10: Gehør, lektioner, hjælp.)",
       "version": "1.10.0",
       "build": "17",
       "size": 318539,

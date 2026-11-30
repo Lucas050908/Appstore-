@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.10.0: Nyt trin – Gehør: Takt spiller en lille figur, og du spiller den bagefter',
+const NEWS = ['1.11.0: Jam (under Værktøj → Gribebræt): Takt spiller trommer, bas og akkorder – blues, rock, pop eller ballade – og viser skalaen, du kan improvisere i',
+  'Start-knappen sidder nu altid nederst i arket, så du ikke skal rulle efter den',
+  '1.10.0: Nyt trin – Gehør: Takt spiller en lille figur, og du spiller den bagefter',
   'Lektioner i hvert trin på rejsen – korte forklaringer med greb og gribebræt (fx powerakkorder, palm mute, pentatonik)',
   'Hjælp på Mig-skærmen: hvad du gør, hvis Takt ikke hører dig eller tager den forkerte streng',
   '"Din stil" i Sange viser numrene lavet ud fra din Spotify, og stjernerne popper ind, når du klarer en sang',
@@ -526,6 +528,37 @@ function viewTool(v) {
   if (toolSeg === 'chords') viewChords($('#tbody'), true); else if (toolSeg === 'fret') fretTool($('#tbody')); else (toolSeg === 'tuner' ? tuner : metronome)($('#tbody'));
 }
 
+// Jam: et lille band (trommer, bas og akkorder) i en løkke + skalaen på gribebrættet
+const JAMS = [
+  { id: 'bluesA', t: 'Blues i A', bpm: 88, ch: ['A7','A7','A7','A7','D7','D7','A7','A7','E7','D7','A7','E7'], sc: [9, 0, 2, 3, 4, 7], sn: 'A-mol pentatonisk + blå tone' },
+  { id: 'rockE', t: 'Rock i E', bpm: 112, ch: ['E5','E5','G5','A5','E5','E5','D5','A5'], sc: [4, 7, 9, 11, 2], sn: 'E-mol pentatonisk' },
+  { id: 'popG', t: 'Pop i G', bpm: 96, ch: ['G','D','Em','C'], sc: [7, 9, 11, 2, 4], sn: 'G-dur pentatonisk' },
+  { id: 'balladeAm', t: 'Ballade i Am', bpm: 70, ch: ['Am','F','C','G'], sc: [9, 0, 2, 4, 7], sn: 'A-mol pentatonisk' },
+];
+const Jam = {
+  on: false, timer: null, next: 0, k: 0, jam: null,
+  start(j, instr) {
+    A.ensureCtx(); this.stop(); this.jam = j; this.on = true; this.k = 0; this.next = A.ctx.currentTime + 0.15;
+    const spb = 60 / j.bpm, kind = A.synthKind(instr);
+    const tick = () => {
+      while (this.on && this.next < A.ctx.currentTime + 0.2) {
+        const k8 = this.k, t = this.next, beatIn = (k8 >> 1) % 4, bar = Math.floor(k8 / 8) % j.ch.length, c = j.ch[bar];
+        A.drum('hat', t, k8 % 2 ? 0.55 : 0.9);
+        if (k8 % 2 === 0) {
+          if (beatIn === 0 || beatIn === 2) A.drum('kick', t); else A.drum('snare', t);
+          const r = c.match(/^[A-G][#b]?/); let m = M.parse(r[0] + '2'); while (m < 40) m += 12; while (m > 51) m -= 12;
+          A.play(beatIn === 2 ? m + 7 : m, t, spb * 0.9, 'bass', 0.5);
+          if (beatIn === 0 || beatIn === 2) { try { A.strum(M.shapeNotes(c, 'guitar'), t, spb * 1.6, kind, 0.32); } catch (err) {} }
+        }
+        this.k++; this.next += spb / 2;
+      }
+    };
+    tick(); this.timer = setInterval(tick, 25);
+  },
+  chordNow() { if (!this.on) return null; const j = this.jam, k8 = Math.max(0, this.k - Math.round((this.next - A.ctx.currentTime) / (30 / j.bpm))); return j.ch[Math.floor(k8 / 8) % j.ch.length]; },
+  stop() { this.on = false; if (this.timer) clearInterval(this.timer); this.timer = null; },
+};
+
 // Gribebræt: spil en tone – se navnet og alle steder den ligger. Tryk på halsen for at høre en tone.
 function fretTool(el) {
   const instr = S.instr, ins = M.INSTR[instr];
@@ -543,7 +576,17 @@ function fretTool(el) {
       <div><div style="font-weight:600" id="fInfo">Spil en tone</div><div class="mut small" id="fSub">Takt viser, hvad den hedder, og hvor den ligger på halsen</div></div></div>
     <div style="overflow-x:auto;margin:16px -18px 0;padding:0 18px"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block" font-family="Inter, sans-serif">${g}<g id="fDots"></g><g id="fHit">${hits}</g></svg></div>
     <div class="mut small" style="margin-top:10px"><span style="color:var(--amber);font-weight:700">●</span> præcis den tone &nbsp; <span style="color:#e6e1d8;font-weight:700">○</span> samme tone i en anden oktav · tryk på halsen for at høre en tone</div>
+    <div class="section-t">Jam</div>
+    <div class="card" style="padding:14px"><div class="small" style="color:#c9ccd1;line-height:1.5;margin-bottom:10px">Takt spiller trommer, bas og akkorder. Improvisér med tonerne fra skalaen – de vises som ringe på halsen. Brug høretelefoner, så Takt kan høre dig.</div>
+      <div class="chips" id="jSel">${JAMS.map(j => `<button class="chip" data-j="${j.id}">${esc(j.t)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:600" id="jName">Vælg et band</div><div class="mut small" id="jInfo">&nbsp;</div></div><button class="btn" id="jGo" style="padding:10px 16px">${I.play}Start</button></div></div>
     <p class="mut small" id="fMic" style="margin-top:14px"></p>`;
+  let jamSel = null, scaleG = '';
+  const drawScale = () => {
+    scaleG = '';
+    if (jamSel) for (let si = 0; si < ns; si++) for (let f = 0; f <= F; f++) { const mm = ins.strings[si] + f; if (jamSel.sc.includes(((mm % 12) + 12) % 12)) scaleG += `<circle cx="${CX(f)}" cy="${Y(si)}" r="9" fill="none" stroke="${((mm % 12) + 12) % 12 === jamSel.sc[0] ? '#ffb23e' : 'rgba(230,225,216,.55)'}" stroke-width="2"/>`; }
+    $('#fDots').innerHTML = scaleG;
+  };
   const show = (m, src) => {
     $('#fNote').textContent = pc(m); $('#fInfo').textContent = M.name(m) + (src ? ' · ' + src : '');
     const pos = []; let d = '';
@@ -552,11 +595,13 @@ function fretTool(el) {
       if (mm === m) { pos.push((ns === 6 && si === 5 ? 'e' : pc(ins.strings[si])) + (f ? ' ' + f : ' løs')); d += `<circle cx="${x}" cy="${y}" r="11" fill="#ffb23e"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0a0a0b">${esc(pc(m))}</text>`; }
       else if ((mm - m) % 12 === 0) d += `<circle cx="${x}" cy="${y}" r="8" fill="#070707" stroke="#e6e1d8" stroke-width="2"/>`;
     }
-    $('#fDots').innerHTML = d; $('#fSub').textContent = pos.length ? 'Ligger på: ' + pos.join(' · ') : 'Uden for halsen her';
+    $('#fDots').innerHTML = scaleG + d; $('#fSub').textContent = jamSel ? (jamSel.sc.includes(((m % 12) + 12) % 12) ? 'I skalaen ✓' : 'Uden for skalaen – prøv en ring') + (Jam.on && Jam.chordNow() ? ' · akkord: ' + M.chordLabel(Jam.chordNow()) : '') : pos.length ? 'Ligger på: ' + pos.join(' · ') : 'Uden for halsen her';
   };
+  el.querySelectorAll('#jSel button').forEach(b => b.onclick = () => { jamSel = JAMS.find(j => j.id === b.dataset.j); el.querySelectorAll('#jSel button').forEach(x => x.classList.toggle('on', x === b)); $('#jName').textContent = jamSel.t + ' · ' + jamSel.bpm + ' BPM'; $('#jInfo').textContent = 'Skala: ' + jamSel.sn + ' · akkorder: ' + [...new Set(jamSel.ch)].map(M.chordLabel).join(' ') + ' · ringene på halsen er skalaen, den ravgule er grundtonen'; drawScale(); if (Jam.on) Jam.start(jamSel, instr); });
+  $('#jGo').onclick = () => { if (Jam.on) { Jam.stop(); $('#jGo').innerHTML = I.play + 'Start'; return; } if (!jamSel) { toast('Vælg et band først'); return; } Jam.start(jamSel, instr); $('#jGo').innerHTML = I.pause + 'Stop'; };
   el.querySelectorAll('#fHit rect').forEach(r => r.onclick = () => { const m = +r.dataset.m; A.play(m, 0, 1.4, A.synthKind(instr)); show(m, 'trykket'); hold = performance.now() + 1500; });
   let raf = 0, alive = true, last = null, same = 0, hold = 0;
-  leaveView = () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); };
+  leaveView = () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); Jam.stop(); };
   (async () => {
     if (!(await needMic(ins.minF)) || !alive) { $('#fMic').textContent = 'Mikrofonen er ikke tilgængelig – tryk på halsen for at høre tonerne.'; return; }
     keepAwake(true);
