@@ -367,6 +367,43 @@ const M = (() => {
     e5:'Placér alle fingre før du slår an, og tjek at hver streng klinger. Øv skiftene langsomt med "Vent på mig".',
   };
   for (const c of COURSES.guitar.concat(COURSES.eguitar)) if (TIPS[c.id]) c.tip = TIPS[c.id];
+  // Lektioner: 2–3 korte trin med en figur (notes = toner på gribebrættet, chord = akkordgreb)
+  const LESSONS = {
+    g1: [{ t:'Strengenes navne', d:'Fra den tykkeste til den tyndeste: E, A, D, G, B og e. Den tykke E-streng ligger nærmest dig, når du holder guitaren.', notes:'E2 A2 D3 G3 B3 E4' },
+         { t:'Plektret', d:'Hold plektret mellem tommelfingeren og siden af pegefingeren, så kun en lille spids stikker ud. Slå an med en lille bevægelse fra håndleddet.' },
+         { t:'Tryk rigtigt', d:'Tryk strengen ned med fingerspidsen lige bag båndet – ikke oven på det. Så klinger tonen rent og uden at summe.' }],
+    g2: [{ t:'Én finger pr. bånd', d:'1. finger tager 1. bånd, 2. finger 2. bånd og så videre. Så slipper hånden for at flytte sig hele tiden.', notes:'C3 D3 E3 F3 G3' },
+         { t:'Kig frem', d:'Se på den næste tone, mens du spiller den nuværende. Den ravgule linje er "nu" – det, der kommer, ligger til højre.' }],
+    g3: [{ t:'E-mol', d:'Den letteste akkord: to fingre på A- og D-strengen i 2. bånd. Slå alle seks strenge an.', chord:'Em' },
+         { t:'G-dur', d:'Tre fingre – placér dem samtidig, ikke én ad gangen. Øv skiftet Em → G langsomt.', chord:'G' },
+         { t:'Skift i tide', d:'Begynd at flytte fingrene lidt før slaget. Det er helt i orden, at den sidste ottendedel klinger lidt åbent.' }],
+    e1: [{ t:'Strengenes navne', d:'Fra den tykkeste til den tyndeste: E, A, D, G, B og e. I spillet ligger den tykke E-streng nederst.', notes:'E2 A2 D3 G3 B3 E4' },
+         { t:'Let anslag', d:'Elguitaren forstærker meget, så et let anslag er nok. Dæmp de strenge, du ikke spiller, med håndfladen.' },
+         { t:'Tryk rigtigt', d:'Tryk lige bag båndet med fingerspidsen. Tryk ikke hårdere end nødvendigt – så bliver tonen ren og du bliver ikke træt.' }],
+    e4: [{ t:'Én finger pr. bånd', d:'1. finger tager 1. bånd, 2. finger 2. bånd osv. Melodierne ligger mest på A- og D-strengen.', notes:'C3 D3 E3 F3 G3' },
+         { t:'Kig frem', d:'Se på den næste tone, mens du spiller den nuværende. Den ravgule linje er "nu".' }],
+    e2: [{ t:'Palm mute', d:'Hvil kanten af anslagshånden let på strengene lige ved stolen. Så bliver tonerne korte og "chuggy" – lyden fra rock og metal.', notes:'E2 G2 A2' },
+         { t:'Ned og op', d:'Ved hurtige ottendedele: slå ned på slaget og op imellem. Hånden bevæger sig hele tiden i takt.' }],
+    e3: [{ t:'E5', d:'Grundtone, kvint og oktav: løs E-streng og 2. bånd på A- og D-strengen. Kun de tre dybe strenge slås an.', chord:'E5' },
+         { t:'A5', d:'Samme form flyttet én streng op: løs A-streng og 2. bånd på D- og G-strengen.', chord:'A5' },
+         { t:'Flyt formen', d:'Med 1. og 3. finger kan du lave en powerakkord på alle bånd. Formen er den samme – kun stedet ændrer sig.' }],
+    e6: [{ t:'Tæl med', d:'Tæl "1-og-2-og-3-og-4-og" inde i hovedet. Rock handler om at holde rytmen stram, mere end om at spille hurtigt.' },
+         { t:'Stilhed er også musik', d:'Løft fingrene en anelse mellem akkorderne, så strengene stopper. Så lyder riffet tight.' }],
+    e10: [{ t:'Tunge riffs', d:'Palm mute på den dybe E-streng og stram rytme. Spil hellere langsomt og præcist end hurtigt og sjusket – brug træneren.', notes:'E2 F2 G2 A#2' },
+          { t:'Stille numre', d:'Ved brydninger: hold akkorden og lad tonerne klinge ind i hinanden. Slå let an.' }],
+    e5: [{ t:'E-mol', d:'To fingre i 2. bånd på A- og D-strengen. Slå alle seks strenge an.', chord:'Em' },
+         { t:'G-dur', d:'Tre fingre. Placér dem samtidig, og øv skiftet Em → G langsomt.', chord:'G' },
+         { t:'Skift i tide', d:'Begynd at flytte fingrene lidt før slaget. Brug "Vent på mig", til skiftene sidder.' }],
+    e7: [{ t:'Slagmønstret', d:'Det mest brugte pop-mønster: ned, ned-op, op-ned-op. Pilene over scenen viser det, og den næste lyser ravgult.' },
+         { t:'Hånden i gang', d:'Hold anslagshånden i bevægelse hele tiden – også når du ikke rammer strengene. Så bliver rytmen jævn.' }],
+    e8: [{ t:'12 takter', d:'Blues følger næsten altid samme form: 4 takter på I, 2 på IV, 2 på I, så V, IV, I og V. I A: A, D og E.' },
+         { t:'Shuffle', d:'Den første ottendedel er lang og den anden kort – "dum-da dum-da". Det giver blues sit swing.' },
+         { t:'Pentatonisk skala', d:'Fem toner, der altid lyder rigtigt i blues. Her i 5. position i A – hold 1. finger i 5. bånd.', notes:'A3 C4 D4 E4 G4 A4', pos:5 }],
+    e9: [{ t:'Tommel og fingre', d:'Tommelfingeren tager de tre dybe strenge. Pege-, lang- og ringfinger tager G-, B- og e-strengen.' },
+         { t:'Lad det klinge', d:'Hold akkorden med venstre hånd, mens du bryder den. Tonerne skal klinge ind i hinanden.', notes:'A2 E3 A3 C4 E4' }],
+  };
+  LESSONS.g4 = LESSONS.e7; LESSONS.g5 = LESSONS.e9; LESSONS.g6 = LESSONS.e8; LESSONS.g7 = LESSONS.e6; LESSONS.g8 = LESSONS.e10;
+  for (const c of COURSES.guitar.concat(COURSES.eguitar)) if (LESSONS[c.id]) c.lesson = LESSONS[c.id];
   COURSES.guitar.find(c => c.id === 'g2').items = folkSongs();
   COURSES.guitar.push(popCourse('g4'), classCourse('g5'), bluesCourse('g6'), rockCourse('g7'));
   COURSES.eguitar.find(c => c.id === 'e4').items = folkSongs();
@@ -379,6 +416,7 @@ const M = (() => {
     items:[csEx('natlys'), riffEx('knust'), csEx('ballade'), riffEx('graa'), csEx('moerkt'), riffEx('hoejsp'), riffEx('motorvej'), riffEx('gadelys'), csEx('regnbyen'), csEx('hvisken'), riffEx('droem'), csEx('stadion'), riffEx('brudt'), riffEx('staal'), riffEx('jernnat')] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e6') + 1, 0, yourMusic('e10'));
   COURSES.guitar.push(yourMusic('g8'));
+  for (const c of COURSES.guitar.concat(COURSES.eguitar)) if (LESSONS[c.id]) c.lesson = LESSONS[c.id];
 
   // Sangbibliotek: alle sange/riffs på tværs af instrumentets kurser
   function songs(instr) {

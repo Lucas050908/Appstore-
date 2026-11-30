@@ -266,7 +266,18 @@ function viewOv(v) {
 function openCourse(c) {
   const p = courseProg(S.instr, c), first = c.items.find(e => !((bestOf(S.instr, e.id) || {}).stars >= 1)) || c.items[0];
   let h = `<div class="disp" style="font-size:30px;line-height:1">${esc(c.title)}</div><div class="mut small" style="margin:4px 0 12px">${p.n}/${p.tot} klaret · trinnet er klaret ved ${p.need}</div>`;
-  if (c.tip) h += `<div class="card" style="padding:14px;margin-bottom:14px;display:flex;gap:12px"><span class="kick" style="flex:none">Tip</span><div class="small" style="line-height:1.5">${esc(c.tip)}</div></div>`;
+  if (c.lesson && c.lesson.length) {
+    h += `<details class="card" style="padding:14px;margin-bottom:14px" ${p.n ? '' : 'open'}><summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px"><span class="kick">Lektion</span><span style="font-weight:600">${c.lesson.length} korte trin</span><span class="mut small" style="margin-left:auto">${p.n ? 'vis' : ''}</span></summary>`;
+    c.lesson.forEach((L, i) => {
+      let fig = '';
+      try {
+        if (L.chord) fig = `<div style="margin-top:8px">${chordSvg(L.chord, S.instr, 110)}</div>`;
+        else if (L.notes && M.INSTR[S.instr].view === 'tab') fig = fretMap(M.build({ id: 'lesson', kind: 'notes', src: L.notes, bpm: 60, ts: 4, pos: L.pos }, S.instr), S.instr).replace('Tonerne på gribebrættet', 'På gribebrættet');
+      } catch (err) { fig = ''; }
+      h += `<div style="margin-top:14px;display:flex;gap:12px"><span class="num done" style="width:28px;height:28px;font-size:12px">${i + 1}</span><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(L.t)}</div><div class="small" style="line-height:1.5;color:#c9ccd1">${esc(L.d)}</div>${fig}</div></div>`;
+    });
+    h += '</details>';
+  } else if (c.tip) h += `<div class="card" style="padding:14px;margin-bottom:14px;display:flex;gap:12px"><span class="kick" style="flex:none">Tip</span><div class="small" style="line-height:1.5">${esc(c.tip)}</div></div>`;
   h += '<div class="card list">';
   c.items.forEach((e, i) => {
     const b = bestOf(S.instr, e.id);
