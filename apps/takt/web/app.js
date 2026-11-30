@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.9.1';
+const VERSION = '1.10.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,11 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.9.1: Trommebeat i metronomen – jam dine riffs til et rockbeat. Akkorddiagrammer og metronom i de nye farver',
+const NEWS = ['1.10.0: Nyt trin – Gehør: Takt spiller en lille figur, og du spiller den bagefter',
+  'Lektioner i hvert trin på rejsen – korte forklaringer med greb og gribebræt (fx powerakkorder, palm mute, pentatonik)',
+  'Hjælp på Mig-skærmen: hvad du gør, hvis Takt ikke hører dig eller tager den forkerte streng',
+  '"Din stil" i Sange viser numrene lavet ud fra din Spotify, og stjernerne popper ind, når du klarer en sang',
+  '1.9.1: Trommebeat i metronomen – jam dine riffs til et rockbeat. Akkorddiagrammer og metronom i de nye farver',
   '1.9.0: Trommer og bas – spil med et lille band (slå til før du starter, brug høretelefoner)',
   'Lyt først og gribebrættet lyder nu som en elguitar med let forvrængning, når du spiller elguitar',
   'Kortere "Nyt i Takt" – ældre nyheder ligger foldet sammen',
@@ -122,7 +126,7 @@ const NEWS = ['1.9.1: Trommebeat i metronomen – jam dine riffs til et rockbeat
   'Nyt design i Palisander-stil – sort lak, krom, perlemor og palisander, inspireret af Yamaha Revstar. Også nyt ikon og nye widgets',
   'Ny spilskærm: strenge og bånd som på en rigtig guitar, gnister når du rammer, og serier giver op til ×4 point. Drej telefonen for at spille på langs',
   'Takt siger nu, hvilken streng du ramte, hvis du ramte forkert – fx "Du ramte A-strengen – spil e-strengen"',
-  'Din rejse: 10 trin fra de første toner til rock, blues og klassisk – med tips og næste lektion klar på forsiden',
+  'Din rejse: 11 trin fra de første toner til rock, blues og klassisk – med tips og næste lektion klar på forsiden',
   'Sange: 61 sange og riffs – rock, pop og viser, blues, klassisk og folkemelodier – med sværhedsgrad',
   'Gribebræt før hver øvelse, der viser præcis hvilke strenge og bånd du skal bruge',
   'Tempotræner, resultat takt for takt og "Øv det svære stykke" i 70 % tempo',
@@ -879,6 +883,7 @@ const Game = {
     const trainer = !practice && !listen && !!S.trainer, speed = practice ? practice.speed : trainer ? ((S.trSp || {})[def.id] || 0.7) : S.speed, spb = 60 / (built.bpm * speed);
     const st = this.st = {
       def, instr, built, listen, practice, trainer, speed, spb, wait: !listen && S.wait, metro: S.metro && !listen, ts: built.ts, band: !!S.band && !(S.wait && !listen), drumNext: 0,
+      demoEv: def.demo && !practice ? M.build(Object.assign({}, def, { src: def.demo, demo: undefined }), instr).events : null, demoNext: 0,
       ev: built.events.map(e => Object.assign({ state: 'pending', mf: 0, tot: 0, good: 0, heard: null, run: 0 }, e)),
       origin: 0, beat: -built.ts, paused: false, done: false, score: 0, mult: 1, hits: 0, perfect: 0, good: 0, ok: 0, miss: 0, combo: 0, bestCombo: 0,
       onsets: [], trail: [], clickNext: 0, firstBeat: 0, lastRealT: 0, activeSec: 0, fbText: '', fbColor: '', fbT: 0, heard: null, rms: 0, gate: 0.01,
@@ -995,6 +1000,14 @@ const Game = {
       const k = st.clickNext, t = st.origin + k * spb;
       if (t > now - 0.02) A.click(t, ((k % st.ts) + st.ts) % st.ts === 0, k < st.firstBeat ? 0.6 : 0.35);
       st.clickNext++;
+    }
+    // gehør: Takt spiller figuren, før det er din tur
+    if (st.demoEv) {
+      while (st.demoNext < st.demoEv.length && st.demoEv[st.demoNext].b < beat + 0.35 / spb + 0.5) {
+        const e = st.demoEv[st.demoNext], t = st.origin + e.b * spb;
+        if (t > now - 0.02) A.play(e.m, t, e.d * spb * 0.9, A.synthKind(st.instr), 0.9);
+        st.demoNext++;
+      }
     }
     // trommer og bas (valgfrit, kun med høretelefoner)
     if (st.band) {
@@ -1211,6 +1224,13 @@ const Game = {
     if (i < 0) { box.innerHTML = cmb; return; }
     const e = st.ev[i], ins = M.INSTR[st.instr];
     const pc = m => M.name(m).replace(/-?\d+$/, '');
+    if (st.demoEv) {
+      const dm = st.demoEv.find(x => x.b + x.d > st.beat - 0.01);
+      if (dm && dm.b < e.b) {
+        if (this.nextKey === 'demo:' + dm.b) return; this.nextKey = 'demo:' + dm.b;
+        box.innerHTML = `<div class="pearlN" style="background:transparent;border:3px solid #e6e1d8;color:#e6e1d8">♪</div><div style="min-width:0"><div class="w1">Lyt til Takt</div><div class="w2">spil det samme bagefter</div></div>` + cmb; return;
+      }
+    }
     if (e.c) {
       const up = []; for (let j = i + 1; j < st.ev.length && up.length < 3; j++) if (st.ev[j].c && st.ev[j].c !== e.c && !up.includes(st.ev[j].c)) up.push(st.ev[j].c);
       box.innerHTML = `<div class="chordN">${esc(M.chordLabel(e.c))}</div><div style="min-width:0"><div class="w1">${st.beat < e.b ? 'Næste akkord' : 'Slå an nu'}</div><div class="w2">${up.length ? 'derefter ' + up.map(c => esc(M.chordLabel(c))).join(' · ') : '&nbsp;'}</div></div>` + cmb;
@@ -1218,7 +1238,7 @@ const Game = {
     }
     const nxt = st.ev.slice(i + 1, i + 4).filter(x => !x.c);
     const sName = si => (ins.strings.length === 6 && si === 5) ? 'e' : pc(ins.strings[si]);
-    const where = ins.view === 'tab' ? `${sName(e.s)}-strengen · ${e.f === 0 ? 'løs' : e.f + '. bånd'}` : (st.beat < e.b ? 'Næste tone' : 'Spil nu');
+    const where = st.demoEv ? 'Din tur' + (ins.view === 'tab' ? ` · ${sName(e.s)}-strengen ${e.f === 0 ? 'løs' : e.f + '. bånd'}` : '') : ins.view === 'tab' ? `${sName(e.s)}-strengen · ${e.f === 0 ? 'løs' : e.f + '. bånd'}` : (st.beat < e.b ? 'Næste tone' : 'Spil nu');
     box.innerHTML = `<div class="pearlN">${pc(e.m)}</div><div style="min-width:0"><div class="w1">${esc(where)}</div><div class="w2">${nxt.length ? 'derefter ' + nxt.map(x => pc(x.m)).join(' · ') : '&nbsp;'}</div></div>` + cmb;
   },
   tabCache(W, H, d, ns, wt, wb, laneY, gap) {
@@ -1311,6 +1331,13 @@ const Game = {
         c.beginPath(); c.moveTo(x, ys - sz * (dn ? 1 : -1)); c.lineTo(x, ys + sz * (dn ? 1 : -1) * 0.4); c.stroke();
         c.beginPath(); const ty = ys + sz * (dn ? 1 : -1); c.moveTo(x - sz * 0.7, ty - sz * 0.75 * (dn ? 1 : -1)); c.lineTo(x + sz * 0.7, ty - sz * 0.75 * (dn ? 1 : -1)); c.lineTo(x, ty); c.closePath(); c.fill();
       }
+    }
+    // gehør: Takts toner som hule ringe
+    if (st.demoEv) for (const e of st.demoEv) {
+      const x = X(e.b); if (x < 30 * d || x > W + 40 * d || e.s == null) continue;
+      const y = laneY(e.s), played = e.b < beat;
+      c.strokeStyle = played ? 'rgba(230,225,216,.35)' : 'rgba(230,225,216,.9)'; c.lineWidth = 2.5 * d; c.beginPath(); c.arc(x, y, R * 0.92, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = played ? 'rgba(230,225,216,.4)' : '#e6e1d8'; c.font = `700 ${R * 0.95}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(e.f), x, y + 1 * d);
     }
     // gnister ved nu-linjen
     const tnow = performance.now();

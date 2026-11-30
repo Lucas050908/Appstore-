@@ -625,12 +625,12 @@
       "features": [
         "Spilskærm med strenge og bånd – stående og liggende",
         "Siger hvilken streng du ramte, hvis du ramte forkert",
-        "Dagens træning og Din rejse i 10 trin – også \"Din musik\"",
+        "Din rejse i 11 trin med lektioner – også Gehør og \"Din musik\"",
         "61 sange og riffs: rock, metal, pop og viser, blues, klassisk",
-        "Trommer og bas, slagmønstre, \"Øv et stykke\" og tempotræner",
-        "Stemmeapparat, metronom, akkorder og interaktivt gribebræt"
+        "Dagens træning, trommer og bas, slagmønstre, \"Øv et stykke\"",
+        "Stemmeapparat, metronom med trommer, akkorder og gribebræt"
       ],
-      "whatsNew": "Trommebeat i metronomen og akkorddiagrammer i de nye farver. (1.9.0: trommer og bas i spillet, elguitar-lyd i \"Lyt først\".)",
+      "whatsNew": "Gehør (spil det, du hører), lektioner med greb og gribebræt i hvert trin, hjælp ved lydproblemer og \"Din stil\" i Sange.",
       "version": "1.9.1",
       "build": "16",
       "size": 314443,

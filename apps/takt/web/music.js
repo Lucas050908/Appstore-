@@ -418,6 +418,27 @@ const M = (() => {
   COURSES.guitar.push(yourMusic('g8'));
   for (const c of COURSES.guitar.concat(COURSES.eguitar)) if (LESSONS[c.id]) c.lesson = LESSONS[c.id];
 
+  // Gehør: Takt spiller en figur (demo), du spiller den bagefter. src = dine toner (med pauser mens Takt spiller), demo = Takts toner
+  const echoEx = (id, title, sub, phrases, bpm, lvl) => {
+    let src = [], demo = [];
+    for (const ph of phrases) {
+      const toks = ph.split(/\s+/), len = toks.reduce((a, t) => a + (parseFloat(t.split(':')[1]) || 1), 0), pad = Math.ceil(len / 4) * 4;
+      demo.push(ph, 'r:' + (pad - len + pad)); src.push('r:' + pad, ph, 'r:' + (pad - len));
+    }
+    return ex(id, title, sub, { kind:'notes', bpm, ts:4, src: src.join(' '), demo: demo.join(' '), echo:true, lvl });
+  };
+  const earCourse = id => ({ id, title:'Gehør', color:'#9cc0ea', tip:'Takt spiller en lille figur – lyt, og spil den bagefter. Det træner øret og lærer dig at finde tonerne selv.',
+    lesson:[{ t:'Lyt først', d:'Når Takt spiller, vises tonerne som hule ringe. Lyt til, om tonerne går op eller ned, og hvor store springene er.' }, { t:'Spil bagefter', d:'Så kommer de samme toner som fyldte perler – nu er det din tur. Start altid fra den første tone, som Takt viser.' }],
+    items:[
+      echoEx('ear-1', 'To toner', 'Løs E og A – lyt og spil efter', ['E2 A2', 'A2 E2', 'E2 E2 A2', 'A2 A2 E2'], 80, 1),
+      echoEx('ear-2', 'Tre strenge', 'E, A og D', ['E2 A2 D3', 'D3 A2 E2', 'A2 D3 A2', 'E2 D3 E2'], 80, 1),
+      echoEx('ear-3', 'Op og ned', 'Små skridt på A-strengen', ['A2 B2 C3', 'C3 B2 A2', 'A2 C3 B2', 'B2 A2 B2 C3'], 84, 2),
+      echoEx('ear-4', 'Riff-stumper', 'Korte rockfigurer', ['E2:.5 E2:.5 G2', 'E2:.5 E2:.5 A2', 'G2 A2 E2', 'E2:.5 G2:.5 A2:.5 G2:.5 E2'], 92, 2),
+      echoEx('ear-5', 'Blå toner', 'Pentatonisk i E', ['E2 G2 A2', 'A2 G2 E2', 'D3 B2 A2 G2', 'E2 G2 A2 A#2 B2'], 88, 3),
+    ] });
+  COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e2'), 0, earCourse('e11'));
+  COURSES.guitar.splice(COURSES.guitar.findIndex(c => c.id === 'g3'), 0, earCourse('g9'));
+
   // Sangbibliotek: alle sange/riffs på tværs af instrumentets kurser
   function songs(instr) {
     const seen = new Set(), out = [];
