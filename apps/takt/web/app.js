@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.21.0';
+const VERSION = '1.21.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.21.0: Akkordark på sangens side – hele sangen som takter med akkorder',
+const NEWS = ['1.21.1: Stemnings-tjekket tager ikke længere fejl af et forkert bånd og en forstemt guitar',
+  'Små rettelser i minut-spillene, når du starter forfra',
+  '1.21.0: Akkordark på sangens side – hele sangen som takter med akkorder',
   'To nye akkordsange i Din musik: Neonnat og Sidste tog',
   'Efter en opdatering viser Nyt i Takt de største nyheder siden sidst',
   '1.20.0: Nyt trin: Slagmønstre – otte øvelser for anslagshånden fra Fire ned til Synkoper og Tre-tre-to',
@@ -757,7 +759,7 @@ function noteHunt(instr, mode) {
   $('#hGo').onclick = async () => {
     if (phase === 'count' || phase === 'run') return;
     if (!(await needMic(ins.minF)) || !alive) return;
-    keepAwake(true); count = 0; tgt = null; $('#hC').textContent = '0'; $('#hT').textContent = '60'; $('#hMsg').textContent = ''; $('#hGo').disabled = true; phase = 'count';
+    keepAwake(true); count = 0; tgt = null; run = 0; $('#hC').textContent = '0'; $('#hT').textContent = '60'; $('#hMsg').textContent = ''; $('#hGo').disabled = true; phase = 'count';
     for (const n of [3, 2, 1]) { if (!alive) return; $('#hN').textContent = n; $('#hS').textContent = 'Gør dig klar'; A.ensureCtx(); A.click(A.ctx.currentTime + 0.02, n === 1, 0.5); await new Promise(r => setTimeout(r, 700)); }
     if (!alive) return; phase = 'run'; t0 = performance.now(); pick(); loop();
   };
@@ -919,7 +921,7 @@ function changeTrainer(pair, instr) {
   $('#chGo').onclick = async () => {
     if (phase === 'count' || phase === 'run') return;
     if (!(await needMic()) || !alive) return;
-    keepAwake(true); count = 0; tgt = 0; $('#chN').textContent = '0'; $('#chT').textContent = '60'; $('#chGo').disabled = true; phase = 'count';
+    keepAwake(true); count = 0; tgt = 0; okSince = 0; $('#chN').textContent = '0'; $('#chT').textContent = '60'; $('#chGo').disabled = true; phase = 'count';
     for (const n of [3, 2, 1]) { if (!alive) return; $('#chMsg').textContent = n + ' …'; A.ensureCtx(); A.click(A.ctx.currentTime + 0.02, n === 1, 0.5); await new Promise(r => setTimeout(r, 700)); }
     if (!alive) return; phase = 'run'; t0 = performance.now(); lastFlip = 0; $('#chMsg').textContent = 'Slå ' + M.chordLabel(pair[0]) + ' an!'; mark(); loop();
   };
@@ -1485,7 +1487,10 @@ const Game = {
     if (M.INSTR[instr].view === 'tab' && st.built.kind !== 'chords') {
       const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
       const all = [], byS = {}; for (const e of st.ev) if (e.devs && e.devs.length >= 2) { const dv = med(e.devs); all.push(dv); (byS[e.s] || (byS[e.s] = [])).push(dv); }
-      const semi = st.ev.filter(e => e.state === 'miss' && e.heard != null && !e.t).map(e => e.heard - e.m), dn = semi.filter(d => Math.abs(d + 1) < 0.35).length, up = semi.filter(d => Math.abs(d - 1) < 0.35).length;
+      // en halv tone ved siden af på løse strenge kan ikke være et forkert bånd – så er det stemningen
+      const sm = st.ev.filter(e => e.state === 'miss' && e.heard != null && !e.t), hasOpen = st.ev.some(e => e.f === 0);
+      const side = sgn => { const xs = sm.filter(e => Math.abs(e.heard - e.m - sgn) < 0.35); return xs.length >= 5 && (!hasOpen || xs.filter(e => e.f === 0).length >= 2) ? xs.length : 0; };
+      const dn = side(-1), up = side(1);
       const ins = M.INSTR[instr], sn = si => (ins.strings.length === 6 && si === ins.strings.length - 1) ? 'e' : M.name(ins.strings[si]).replace(/-?\d+$/, '');
       let msg = '';
       if (Math.max(dn, up) >= 5 && Math.max(dn, up) >= st.miss * 0.5) msg = `Mange toner lød en halv tone for ${dn > up ? 'dybt' : 'højt'} – er guitaren stemt ${dn > up ? 'ned' : 'op'}? Stem den til standard (E A D G B e).`;

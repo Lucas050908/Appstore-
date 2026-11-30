@@ -32,7 +32,7 @@ window.simRun = async function (o) {
     const nxt = evs[i + 1] ? evs[i + 1].t : x.t + 2.5;
     let end = o.ring ? x.t + (o.long ? 4 : 2.5) : nxt; // ring: strengen klinger videre (svagere) når den næste slås an
     if (o.wrong === 'norepeat') { let j = i + 1; while (evs[j] && (e.c ? evs[j].e.c === e.c : evs[j].e.m === e.m)) j++; end = evs[j] ? evs[j].t : x.t + 2.5; }
-    const notes = e.c ? M.shapeNotes((o.swap && o.swap[e.c]) || e.c, o.instr) : [e.m + (o.wrong === 'shift' ? 2 : 0) + (o.octave || 0)];
+    const notes = e.c ? M.shapeNotes((o.swap && o.swap[e.c]) || e.c, o.instr) : [e.m + (o.wrong === 'shift' ? 2 : 0) + (o.wrong === 'fret1' && e.f > 0 ? 1 : 0) + (o.octave || 0)];
     // teknikker: legato (h/p/s) uden nyt anslag – tonen fortsætter svagere; bend glider op fra grebet
     const leg = !e.c && e.pv && (e.t === 'h' || e.t === 'p' || e.t === 's') && !o.picklegato;
     const bend = !e.c && e.bend ? e.bend : 0, bendTo = bend * (o.underbend ? 0.35 : 1);

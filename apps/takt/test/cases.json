@@ -1167,5 +1167,16 @@
   "min": 0.9,
   "max": 1,
   "rmin": 75
+ },
+ {
+  "n": "stemning: et bånd for højt – ingen stemnings-besked",
+  "o": {
+   "instr": "eguitar",
+   "ex": "g-scale",
+   "wrong": "fret1"
+  },
+  "min": 0,
+  "max": 0.5,
+  "tune": false
  }
 ]

@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil: 1-minuts skift og Find tonen – plus Jam, stemmeapparat og metronom"
       ],
-      "whatsNew": "Akkordark, to nye numre og et bedre overblik over nyheder. (1.20: Slagmønstre-trin. 1.19: stemnings-tjek.)",
-      "version": "1.21.0",
-      "build": "29",
+      "whatsNew": "Små rettelser og nye skærmbilleder. (1.21: akkordark og to nye numre. 1.20: Slagmønstre.)",
+      "version": "1.21.1",
+      "build": "30",
       "size": 334923,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
