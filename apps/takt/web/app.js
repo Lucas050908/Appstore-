@@ -385,7 +385,7 @@ function openPre(e) {
     ${b ? `<div class="mut small" style="margin-top:6px">Bedste: ${b.score} point · ${Math.round(b.acc * 100)} % ramt</div>` : ''}
     ${(() => { const hs = (S.hist || {})[S.instr + ':' + e.id]; if (!hs || hs.length < 2) return ''; return `<div style="margin-top:10px"><div class="lbl" style="margin-bottom:4px">Dine sidste ${hs.length} forsøg</div><div style="display:flex;gap:3px;align-items:flex-end;height:38px">${hs.map(v => `<div title="${v} %" style="flex:1;max-width:22px;border-radius:3px;height:${Math.max(10, v)}%;background:${v >= 90 ? 'var(--ok)' : v >= 60 ? 'var(--amber)' : 'var(--bad)'}"></div>`).join('')}</div></div>`; })()}
     ${ins.view === 'tab' && (!S.lastTune || Date.now() - S.lastTune > 12 * 3600e3) ? `<div class="card" style="margin-top:12px;padding:10px 12px;display:flex;gap:10px;align-items:center"><div style="flex:1" class="small"><b>Stem guitaren først</b><div class="mut">En stemt guitar giver meget bedre genkendelse</div></div><button class="chip" id="bTune">Stem</button></div>` : ''}
-    ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) : ''}
+    ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) + techLegend(built) : ''}
     ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
     ${chordList.length && (M.INSTR[S.instr].view === 'tab' ? S.instr !== 'bass' : S.instr === 'piano') ? `<div style="display:flex;gap:12px;overflow-x:auto;margin:14px -4px 0;padding:4px">${chordList.map(c => `<div style="flex:none;text-align:center">${chordSvg(c, S.instr, 92)}</div>`).join('')}</div>` : ''}
     <div style="margin:18px 0 8px;font-weight:600">Tempo</div>
@@ -409,6 +409,11 @@ function openPre(e) {
 }
 
 // Gribebræt med de toner en øvelse bruger (lys streng øverst, som i spillet)
+function techLegend(built) {
+  const used = new Set(built.events.map(x => x.t).filter(Boolean)); if (!used.size) return '';
+  const L = { h:['h', 'Hammer-on – slå fingeren ned, uden nyt anslag'], p:['p', 'Pull-off – træk fingeren af, så strengen plukkes'], s:['⟋', 'Slide – hold trykket og glid til næste bånd'], b:['↑', 'Bend – bøj strengen op til tonen over pilen'], pm:['PM', 'Palm mute – dæmp med håndkanten ved stolen'], v:['∿', 'Vibrato – vug strengen let op og ned'] };
+  return `<div class="card" style="margin-top:12px;padding:10px 12px"><div class="lbl" style="margin-bottom:6px">Teknikker i øvelsen</div>${[...used].filter(k => L[k]).map(k => `<div class="small" style="display:flex;gap:10px;align-items:baseline;margin:3px 0"><b class="disp" style="color:var(--amber);min-width:24px;text-align:center;text-transform:none">${L[k][0]}</b><span>${L[k][1]}</span></div>`).join('')}</div>`;
+}
 function fretMap(built, instr) {
   const ins = M.INSTR[instr], ns = ins.strings.length;
   const pos = new Map(); for (const e of built.events) if (!e.c && e.s != null) { const k = e.s + ':' + e.f; pos.set(k, (pos.get(k) || 0) + 1); }
@@ -961,6 +966,8 @@ const Game = {
       chordPcs: {}, barHit: {}, barTot: {}, sparks: [], banner: null,
     };
     for (const e of st.ev) { e.bar = Math.floor(e.b / st.ts); st.barTot[e.bar] = (st.barTot[e.bar] || 0) + 1; }
+    for (let i = 1; i < st.ev.length; i++) { const e = st.ev[i], p = st.ev[i - 1]; if (e.t && !e.c && !p.c && Math.abs(p.b + p.d - e.b) < 0.01) e.pv = p; } // legato/slide fra tonen før
+    st.hasTech = st.ev.some(e => e.t);
     for (const e of st.ev) if (e.c) st.chordPcs[e.c] = [...new Set(M.shapeNotes(e.c, instr).map(m => ((m % 12) + 12) % 12))];
     const ctx = A.ctx;
     st.origin = ctx.currentTime + 0.5 + st.ts * spb; st.clickNext = -st.ts; st.firstBeat = 0;
@@ -983,7 +990,7 @@ const Game = {
       if (e.b < fromBeat) continue;
       const t = st.origin + e.b * st.spb, d = e.d * st.spb * 0.95;
       if (e.c) A.strum(M.shapeNotes(e.c, st.instr), t, Math.min(d, 2.5), k);
-      else st.listenSrc.push(A.play(e.m, t, Math.min(d, 2), k, 0.9));
+      else st.listenSrc.push(this.playNote(e, t, Math.min(d, 2), k, 0.9));
     }
   },
   resize() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); /* højst 2× – skarpt nok og meget lettere for telefonen */ cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); this.dpr = d; },
@@ -1037,7 +1044,11 @@ const Game = {
   },
   missed(e) {
     const st = this.st; e.state = 'miss'; e.hitT = performance.now(); st.miss++; st.combo = 0; st.mult = 1;
+    const pcn = m => M.name(m).replace(/-?\d+$/, '');
     if (e.c) this.feedback('Missede ' + M.chordLabel(e.c), '#ff8a7a');
+    else if (e.t === 'b' && e.heard != null && e.heard < e.m - 0.5 && e.heard > e.m - e.bend - 0.8) this.feedback('Bøj længere – helt op til ' + pcn(e.m), '#ff8a7a');
+    else if (e.pv && (e.t === 'h' || e.t === 'p') && (e.heard == null || Math.round(e.heard) === e.pv.m)) this.feedback(e.t === 'h' ? 'Hammer-on: slå fingeren hårdt og hurtigt ned' : 'Pull-off: træk fingeren lidt nedad, så strengen plukkes', '#ff8a7a');
+    else if (e.pv && e.t === 's' && (e.heard == null || Math.round(e.heard) === e.pv.m)) this.feedback('Slide: hold trykket hele vejen til ' + e.f + '. bånd', '#ff8a7a');
     else if (e.heard != null && Math.round(e.heard) !== e.m) {
       const ins = M.INSTR[st.instr], h = Math.round(e.heard), pc = m => M.name(m).replace(/-?\d+$/, '');
       const sn = si => (ins.strings.length === 6 && si === ins.strings.length - 1) ? 'e' : pc(ins.strings[si]);
@@ -1048,6 +1059,15 @@ const Game = {
       else this.feedback('Du spillede ' + pc(h) + ' – spil ' + want, '#ff8a7a');
     }
     else this.feedback('Missede ' + M.name(e.m), '#ff8a7a');
+  },
+  // afspil en tone med dens teknik (bend, slide, legato, palm mute, vibrato)
+  playNote(e, t, dur, k, vol) {
+    if (e.bend) return A.play(e.m - e.bend, t, dur, k, vol, { to: e.bend, at: Math.min(0.08, dur * 0.2), glide: Math.min(0.16, dur * 0.4), vib: e.d >= 2 && dur > 0.9 });
+    if (e.pv && e.t === 's') return A.play(e.m, t, dur, k, vol * 0.85, { from: e.pv.m - e.m, glide: 0.07, skip: 0.01 });
+    if (e.pv && (e.t === 'h' || e.t === 'p')) return A.play(e.m, t, dur, k, vol * (e.t === 'h' ? 0.7 : 0.8), { skip: 0.012 });
+    if (e.t === 'pm') return A.play(e.m, t, Math.min(dur, 0.2), k, vol * 0.8);
+    if (e.t === 'v') return A.play(e.m, t, dur, k, vol, { vib: true });
+    return A.play(e.m, t, dur, k, vol);
   },
   pitchOk(p, m) {
     const ins = M.INSTR[this.st.instr];
@@ -1078,7 +1098,7 @@ const Game = {
     if (st.demoEv) {
       while (st.demoNext < st.demoEv.length && st.demoEv[st.demoNext].b < beat + 0.35 / spb + 0.5) {
         const e = st.demoEv[st.demoNext], t = st.origin + e.b * spb;
-        if (t > now - 0.02) { if (e.c) { try { A.strum(M.shapeNotes(e.c, st.instr === 'eguitar' ? 'guitar' : st.instr), t, e.d * spb * 0.9, A.synthKind(st.instr), 0.8); } catch (err) {} } else A.play(e.m, t, e.d * spb * 0.9, A.synthKind(st.instr), 0.9); }
+        if (t > now - 0.02) { if (e.c) { try { A.strum(M.shapeNotes(e.c, st.instr === 'eguitar' ? 'guitar' : st.instr), t, e.d * spb * 0.9, A.synthKind(st.instr), 0.8); } catch (err) {} } else this.playNote(e, t, e.d * spb * 0.9, A.synthKind(st.instr), 0.9); }
         st.demoNext++;
       }
     }
@@ -1140,7 +1160,9 @@ const Game = {
         }
         continue;
       }
-      const inWin = (db >= e.b - eB && db <= e.b + lB) || (st.wait && beat >= e.b - eB);
+      const lBe = e.t === 'b' ? lB + 0.22 / spb : lB; // en bend tager tid at nå op
+      const leg = !!e.pv && (e.t === 'h' || e.t === 'p' || e.t === 's'); // ingen nyt anslag – tiden måles på tonen selv
+      const inWin = (db >= e.b - eB && db <= e.b + lBe) || (st.wait && beat >= e.b - eB);
       if (inWin) {
         let match;
         if (e.c) { match = A.chordMatch(r.chroma, e.c, st.instr).ok; }
@@ -1149,6 +1171,7 @@ const Game = {
           // den nye tone tæller kun, hvis dens anslag ligger i denne tones vindue
           const nOk = r.npitch != null && (st.wait || (r.nOnB != null && r.nOnB >= e.b - eB - 0.05 / spb));
           match = (nOk && this.pitchOk(r.npitch, e.m)) || (r.pitch != null && this.pitchOk(r.pitch, e.m));
+          if (leg && !st.wait && db < e.b + 0.035 / spb) match = false; // legato på samme streng: den gamle tone stopper, når den nye kommer – så den kan ikke tælle
           const hp = r.npitch != null ? r.npitch : r.pitch; if (hp != null) e.heard = hp;
         }
         const same = prev && (e.c ? prev.c === e.c : prev.m === e.m) && (e.b - (prev.b + prev.d)) < 1.01;
@@ -1159,14 +1182,14 @@ const Game = {
           e.mf++; if (e.first == null) e.first = db;
           const ok = e.mf >= 2 && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) > (e.other || 0)));
           if (ok) {
-            const ob = ons.length ? ons.reduce((a, b) => Math.abs(b - e.b) < Math.abs(a - e.b) ? b : a) : e.first;
-            const off = st.wait ? 0 : (ob - e.b) * spb;
-            const rating = st.wait ? 'god' : Math.abs(off) < 0.09 ? 'perfekt' : Math.abs(off) < 0.17 ? 'god' : 'ok';
+            const ob = leg ? e.first - 0.05 / spb : ons.length ? ons.reduce((a, b) => Math.abs(b - e.b) < Math.abs(a - e.b) ? b : a) : e.first;
+            const off = st.wait ? 0 : (ob - e.b) * spb, wide = leg || e.t === 'b' ? 1.4 : 1;
+            const rating = st.wait ? 'god' : Math.abs(off) < 0.09 * wide ? 'perfekt' : Math.abs(off) < 0.17 * wide ? 'god' : 'ok';
             this.judge(e, rating, off);
           }
         }
       }
-      if (!st.wait && db > e.b + lB && e.state === 'pending') this.missed(e);
+      if (!st.wait && db > e.b + lBe && e.state === 'pending') this.missed(e);
       if (st.wait) break; // kun den første ventende i vent-tilstand
     }
   },
@@ -1314,7 +1337,8 @@ const Game = {
     const nxt = st.ev.slice(i + 1, i + 4).filter(x => !x.c);
     const sName = si => (ins.strings.length === 6 && si === 5) ? 'e' : pc(ins.strings[si]);
     const where = st.demoEv ? 'Din tur' + (ins.view === 'tab' ? ` · ${sName(e.s)}-strengen ${e.f === 0 ? 'løs' : e.f + '. bånd'}` : '') : ins.view === 'tab' ? `${sName(e.s)}-strengen · ${e.f === 0 ? 'løs' : e.f + '. bånd'}` : (st.beat < e.b ? 'Næste tone' : 'Spil nu');
-    box.innerHTML = `<div class="pearlN">${pc(e.m)}</div><div style="min-width:0"><div class="w1">${esc(where)}</div><div class="w2">${nxt.length ? 'derefter ' + nxt.map(x => pc(x.m)).join(' · ') : '&nbsp;'}</div></div>` + cmb;
+    const TW = { h:'hammer-on', p:'pull-off', s:'slide', pm:'palm mute', v:'vibrato' }, tw = e.t === 'b' ? 'bøj ' + (e.bend === 2 ? 'en hel tone' : 'en halv tone') : TW[e.t];
+    box.innerHTML = `<div class="pearlN">${pc(e.m)}</div><div style="min-width:0"><div class="w1">${esc(where)}${tw ? ` · <span style="color:var(--amber)">${tw}</span>` : ''}</div><div class="w2">${nxt.length ? 'derefter ' + nxt.map(x => pc(x.m)).join(' · ') : '&nbsp;'}</div></div>` + cmb;
   },
   tabCache(W, H, d, ns, wt, wb, laneY, gap) {
     const mk = (w, h) => { const cc = document.createElement('canvas'); cc.width = Math.max(1, Math.ceil(w)); cc.height = Math.max(1, Math.ceil(h)); return cc; };
@@ -1344,6 +1368,34 @@ const Game = {
     if (e.state === 'miss') return '#4a4d52';
     return base;
   },
+  // teknik-tegn: bue med h/p, skrå streg for slide, pil for bend, PM og vibrato-bølge
+  drawTech(c, X, laneY, R, d, W) {
+    const st = this.st; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const e of st.ev) {
+      if (!e.t || e.c || e.s == null) continue;
+      const x = X(e.b); if (x < -80 * d || x > W + 80 * d) continue;
+      const y = laneY(e.s), col = e.state !== 'pending' ? 'rgba(230,232,236,.35)' : 'rgba(255,214,160,.95)';
+      c.strokeStyle = c.fillStyle = col; c.lineWidth = 2.2 * d;
+      if ((e.t === 'h' || e.t === 'p') && e.pv) {
+        const xp = X(e.pv.b), yp = laneY(e.pv.s), mx = (xp + x) / 2, ty = Math.min(y, yp) - R * 2;
+        c.beginPath(); c.moveTo(xp + R * 0.35, yp - R * 1.05); c.quadraticCurveTo(mx, ty, x - R * 0.35, y - R * 1.05); c.stroke();
+        c.font = `800 ${R * 0.85}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(e.t, mx, ty + R * 0.4);
+      } else if (e.t === 's' && e.pv) {
+        const xp = X(e.pv.b), up = e.m > e.pv.m ? 1 : -1;
+        c.beginPath(); c.moveTo(xp + R * 1.15, y + up * R * 0.5); c.lineTo(x - R * 1.15, y - up * R * 0.5); c.stroke();
+      } else if (e.t === 'b') {
+        const ax = x + R * 1.6, ay = y - R * 2.1;
+        c.beginPath(); c.moveTo(x + R * 0.95, y - R * 0.15); c.quadraticCurveTo(ax, y - R * 0.3, ax, ay + R * 0.45); c.stroke();
+        c.beginPath(); c.moveTo(ax - R * 0.38, ay + R * 0.5); c.lineTo(ax + R * 0.38, ay + R * 0.5); c.lineTo(ax, ay); c.closePath(); c.fill();
+        c.font = `800 ${R * 0.75}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(e.bend === 2 ? 'HEL' : '½', ax, ay - 2 * d);
+      } else if (e.t === 'pm') {
+        c.font = `800 ${R * 0.62}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText('PM', x, y - R * 1.12);
+      } else if (e.t === 'v') {
+        const x0 = x + R * 1.25, len = Math.max(R * 1.4, Math.min(X(e.b + e.d) - x - R * 2.2, R * 4.5)), amp = R * 0.24, wl = R * 0.7;
+        c.lineWidth = 2 * d; c.beginPath(); for (let k = 0; k <= len; k += 2 * d) { const yy = y - R * 1.25 + Math.sin(k / wl * Math.PI * 2) * amp; k ? c.lineTo(x0 + k, yy) : c.moveTo(x0 + k, yy); } c.stroke();
+      }
+    }
+  },
   drawTab(c, W, H, d, X, nowX, pxB) {
     const st = this.st, ins = M.INSTR[st.instr], ns = ins.strings.length;
     const padT = 26 * d, padB = 26 * d;
@@ -1371,6 +1423,7 @@ const Game = {
     // nu-linje (ravgult rørlys)
     c.drawImage(TC.now, nowX - TC.now.width / 2, wt - 8 * d - TC.pad);
     const R = Math.min(18 * d, gap * 0.4);
+    if (st.hasTech) this.drawTech(c, X, laneY, R, d, W);
     for (const e of st.ev) {
       const x = X(e.b), x2 = X(e.b + e.d); if (x2 < -40 * d || x > W + 40 * d) continue;
       const pop = e.hitT ? Math.max(0, 1 - (performance.now() - e.hitT) / 300) : 0;

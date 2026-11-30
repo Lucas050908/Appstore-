@@ -91,12 +91,17 @@ const M = (() => {
   }
 
   // "C4 D4:2 r:1 E4:.5" → noder i taktslag
+  // teknikker: h = hammer-on, p = pull-off, s = slide (alle uden nyt anslag), b/b1 = bend en hel/halv tone (tonen er målet), pm = palm mute, v = vibrato
+  const TECH = { h:['h'], p:['p'], s:['s'], b:['b', 2], b1:['b', 1], pm:['pm'], v:['v'] };
+  const legato = e => e.t === 'h' || e.t === 'p' || e.t === 's';
   function mel(str, tr = 0) {
     let beat = 0; const out = [];
     for (const tok of str.trim().split(/\s+/)) {
       if (!tok || tok === '|') continue;
-      const [n, d0] = tok.split(':'); const d = d0 ? parseFloat(d0) : 1;
-      if (n !== 'r') out.push({ m: parse(n) + tr, b: beat, d });
+      const [n, d0, t] = tok.split(':'); const d = d0 ? parseFloat(d0) : 1;
+      if (n !== 'r') { const ev = { m: parse(n) + tr, b: beat, d };
+        if (t) { const k = TECH[t]; if (!k) throw new Error('Ukendt teknik ' + t); ev.t = k[0]; if (k[1]) ev.bend = k[1]; }
+        out.push(ev); }
       beat += d;
     }
     return { events: out, beats: beat };
@@ -114,19 +119,25 @@ const M = (() => {
 
   // Placér toner på strenge: lavest mulige bånd, tæt på forrige hånd-position
   function fretify(events, instr, pos) {
-    const I = INSTR[instr]; let prev = 0;
-    for (const e of events) {
-      if (e.c) continue;
+    const I = INSTR[instr]; let prev = 0, last = null;
+    const fits = (x, s) => { const f = x.m - (x.bend || 0) - I.strings[s]; return f >= (x.t === 's' ? 1 : 0) && f <= I.frets; }; // man kan ikke slide til en løs streng
+    for (let i = 0; i < events.length; i++) {
+      const e = events[i]; if (e.c) continue;
+      const fm = e.m - (e.bend || 0); // bend: grebet ligger under måltonen
+      // hammer-on, pull-off og slide bliver på samme streng som tonen før
+      if (legato(e) && last && fits(e, last.s)) { e.s = last.s; e.f = fm - I.strings[last.s]; if (e.f > 0) prev = e.f; last = e; continue; }
+      const nx = events[i + 1] && legato(events[i + 1]) ? events[i + 1] : null;
       let best = null;
       for (let s = 0; s < I.strings.length; s++) {
-        const f = e.m - I.strings[s];
+        const f = fm - I.strings[s];
         if (f < 0 || f > I.frets) continue;
-        const cost = pos ? (f >= pos && f <= pos + 3 ? f - pos : 20 + Math.abs(f - pos)) + (I.strings.length - s) * 0.01
-                         : f + (f > 0 && prev > 0 ? 0.35 * Math.abs(f - prev) : 0) + (f > 5 ? 4 : 0);
+        let cost = pos ? (f >= pos && f <= pos + 3 ? f - pos : 20 + Math.abs(f - pos)) + (I.strings.length - s) * 0.01
+                       : f + (f > 0 && prev > 0 ? 0.35 * Math.abs(f - prev) : 0) + (f > 5 ? 4 : 0);
+        if (nx && !fits(nx, s)) cost += 50; // næste tone skal kunne nås uden nyt anslag
         if (!best || cost < best.cost) best = { s, f, cost };
       }
       if (!best) throw new Error('Tonen ' + name(e.m) + ' findes ikke på ' + I.name);
-      e.s = best.s; e.f = best.f; if (best.f > 0) prev = best.f;
+      e.s = best.s; e.f = best.f; if (best.f > 0) prev = best.f; last = e;
     }
     return events;
   }
@@ -415,6 +426,24 @@ const M = (() => {
     COURSES.eguitar = [E('e1'), E('e4'), E('e2'), E('e3'), rockCourse('e6'), E('e5'), popCourse('e7'), bluesCourse('e8', true), classCourse('e9')];
     COURSES.eguitar.find(c => c.id === 'e5').title = 'Åbne akkorder';
   }
+  // Teknik: legato, slides, bends, palm mute og vibrato – mest på de dybe strenge
+  const techCourse = (id, eg) => ({ id, title:'Teknik', color:'#e88f6a', tip:'Hammer-on, pull-off, slide og bend giver liv i riffs og soloer. Takt hører tonerne – også dem, du ikke slår an. Buen med h/p og den skrå streg betyder: slå ikke an igen.',
+    lesson:[{ t:'Hammer-on (h)', d:'Slå den første tone an, og slå så en anden finger hårdt ned på det næste bånd – uden at slå an igen. Tonen skal klinge videre.', notes:'A2 B2 C3' },
+            { t:'Pull-off (p)', d:'Hav begge fingre nede. Træk fingeren på det højeste bånd lidt nedad og af strengen, så den "plukker" strengen, og tonen under klinger.' },
+            { t:'Slide og bend', d:eg ? 'Slide: hold trykket og glid til det nye bånd. Bend: skub strengen opad med 3. finger og hjælp med 2. og 1. finger bagved – bøj, til tonen rammer målet over pilen.' : 'Slide: hold trykket og glid til det nye bånd. Bend: skub strengen lidt opad med 3. finger og hjælp med fingrene bagved. På western-guitar er en halv tone nok.' }],
+    items:[
+      ex('tk-h', 'Hammer-on', 'Løs streng, og hamr 2. eller 3. bånd ned', { kind:'notes', bpm:66, lvl:1, src:'A2 B2:1:h r:2 A2 B2:1:h r:2 D3 E3:1:h r:2 E2 G2:1:h r:2 A2 C3:1:h D3 E3:1:h E2 G2:1:h A2 B2:1:h D3 E3:1:h A2 B2:1:h E2:4' }),
+      ex('tk-p', 'Pull-off', 'Fra båndet ned til den løse streng', { kind:'notes', bpm:66, lvl:1, src:'B2 A2:1:p r:2 B2 A2:1:p r:2 E3 D3:1:p r:2 G2 E2:1:p r:2 C3 A2:1:p E3 D3:1:p G2 E2:1:p B2 A2:1:p E3 D3:1:p C3 A2:1:p E2:4' }),
+      ex('tk-hp', 'Hammer-on og pull-off', 'Op og ned uden nyt anslag', { kind:'notes', bpm:72, lvl:2, src:'A2 C3:.5:h A2:.5:p D3 E3:.5:h D3:.5:p A2 C3:.5:h A2:.5:p G2:2 E2 G2:.5:h E2:.5:p A2 C3:.5:h A2:.5:p D3 E3:.5:h D3:.5:p E2:2' }),
+      ex('tk-s', 'Slides', 'Glid mellem båndene på E- og A-strengen', { kind:'notes', bpm:70, lvl:2, pos:3, src:'C3 D3:1:s r:2 D3 C3:1:s r:2 G2 A2:1:s r:2 A2 G2:1:s r:2 C3 D3:1:s E3:2:s G2 A2:1:s C3:1 A2:1 D3 C3:1:s A2:2 E2:4' }),
+      ex('tk-pm', 'Palm mute', 'Korte, dæmpede toner på den dybe E-streng', { kind:'notes', bpm:88, lvl:2, src:'E2:.5:pm E2:.5:pm E2:.5:pm E2:.5:pm G2 E2 E2:.5:pm E2:.5:pm E2:.5:pm E2:.5:pm A2 G2 E2:.5:pm E2:.5:pm E2:.5:pm E2:.5:pm G2 A2 B2:.5 A2:.5 G2:.5 E2:.5 E2:2:pm' }),
+      eg ? ex('tk-b', 'Bends', 'Bøj G-strengen en hel tone i 7. bånd', { kind:'notes', bpm:66, lvl:3, pos:5, src:'D4:2 E4:2:b r:4 D4:2 E4:2:b r:4 A3 C4 D4:2 E4:4:b C4 A3 C4 D4 E4:4:b' })
+         : ex('tk-b', 'Halve bends', 'Bøj G-strengen en halv tone – den blå tone', { kind:'notes', bpm:66, lvl:3, pos:5, src:'D4:2 D#4:2:b1 r:4 D4:2 D#4:2:b1 r:4 A3 C4 D4:2 D#4:4:b1 C4 A3 C4 D4 D#4:4:b1' }),
+      ex('tk-lick', 'Legato-lick i E-mol', 'Hammer-on, pull-off, slide og vibrato', { kind:'notes', bpm:76, lvl:3, src:'E2:.5 G2:.5:h A2:.5 B2:.5:h D3:.5 E3:.5:h D3:.5:p B2:.5 A2:.5 B2:.5:h A2:.5:p G2:.5 E2:2:v E2:.5 G2:.5:h A2:.5 B2:.5:h D3:.5 E3:.5:h D3:.5:p B2:.5 A2:.5 B2:.5:h A2:.5:p G2:.5 A2:.5:s G2:.5:s E2:1:p' }),
+      ex('tk-blues', 'Blues-lick med bend', 'Pentatonisk i 5. position', { kind:'notes', bpm:72, lvl:3, pos:5, src:'A3:.5 C4:.5 D4:1 ' + (eg ? 'E4:2:b' : 'D#4:2:b1') + ' D4:.5 C4:.5:p A3:1 C4:1 A3:1:v C4:.5 D4:.5:h C4:.5:p A3:.5 C4:1 D4:1 A3:4:v' }),
+    ] });
+  COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e3') + 1, 0, techCourse('e12', true));
+  COURSES.guitar.push(techCourse('g10', false));
   const yourMusic = id => ({ id, title:'Din musik', color:'#ffb23e', tip:'Lavet ud fra det, du hører på Spotify: hård rock, alternativ metal, metal og stille, drømmende sange – 15 numre fra let til svært. Det er Takts egne numre i samme stil – ikke kopier. Til de tunge riffs: dæmp strengene let med håndkanten og hold anslaget stramt.',
     items:[csEx('natlys'), riffEx('knust'), csEx('ballade'), riffEx('graa'), csEx('moerkt'), riffEx('hoejsp'), riffEx('motorvej'), riffEx('gadelys'), csEx('regnbyen'), csEx('hvisken'), riffEx('droem'), csEx('stadion'), riffEx('brudt'), riffEx('staal'), riffEx('jernnat')] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e6') + 1, 0, yourMusic('e10'));

@@ -27,10 +27,20 @@ window.simRun = async function (o) {
     let end = o.ring ? x.t + (o.long ? 4 : 2.5) : nxt; // ring: strengen klinger videre (svagere) når den næste slås an
     if (o.wrong === 'norepeat') { let j = i + 1; while (evs[j] && (e.c ? evs[j].e.c === e.c : evs[j].e.m === e.m)) j++; end = evs[j] ? evs[j].t : x.t + 2.5; }
     const notes = e.c ? M.shapeNotes((o.swap && o.swap[e.c]) || e.c, o.instr) : [e.m + (o.wrong === 'shift' ? 2 : 0) + (o.octave || 0)];
+    // teknikker: legato (h/p/s) uden nyt anslag – tonen fortsætter svagere; bend glider op fra grebet
+    const leg = !e.c && e.pv && (e.t === 'h' || e.t === 'p' || e.t === 's') && !o.picklegato;
+    const bend = !e.c && e.bend ? e.bend : 0, bendTo = bend * (o.underbend ? 0.35 : 1);
+    if (o.skipleg && leg) return; // spilleren glemmer hammer-on/pull-off – tonen kommer aldrig
     notes.forEach((m, k) => {
-      const src = (o.long ? longTone(Math.round(m)) : A.ksBuffer(Math.round(m), kind).getChannelData(0)), t0 = x.t + k * 0.016;
-      const a = Math.floor(t0 * sr), len = Math.min(src.length, Math.floor((end - t0) * sr)), g = lvl * (e.c ? 0.6 : 1);
-      for (let n = 0; n < len && a + n < N; n++) { const fade = Math.min(1, (len - n) / (0.012 * sr)); d[a + n] += src[n] * g * fade * (o.ring && a + n >= nxt * sr ? o.ring : 1); }
+      const src = (o.long ? longTone(Math.round(m - bend)) : A.ksBuffer(Math.round(m - bend), kind).getChannelData(0)), t0 = x.t + k * 0.016;
+      const a = Math.floor(t0 * sr), len = Math.min(src.length - 2, Math.floor((end - t0) * sr)), g = lvl * (e.c ? 0.6 : 1) * (leg ? 0.55 : 1);
+      let pos = leg ? Math.floor(0.03 * sr) : 0; const R2 = Math.pow(2, bendTo / 12);
+      for (let n = 0; n < len && a + n < N; n++) {
+        const fade = Math.min(1, (len - n) / (0.012 * sr)), i0 = Math.floor(pos); if (i0 + 1 >= src.length) break;
+        const v = src[i0] + (src[i0 + 1] - src[i0]) * (pos - i0);
+        d[a + n] += v * g * fade * (o.ring && a + n >= nxt * sr ? o.ring : 1);
+        pos += bend ? 1 + (R2 - 1) * Math.min(1, Math.max(0, (n / sr - 0.05) / 0.14)) : 1;
+      }
     });
   });
   if (o.dist) for (let n = 0; n < N; n++) d[n] = Math.tanh(d[n] * o.dist) * 0.35;                 // forvrængning + kompression

@@ -754,5 +754,121 @@
   },
   "min": 0.85,
   "max": 1
+ },
+ {
+  "n": "teknik: hammer-on",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-h"
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: pull-off",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-p"
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: hammer-on og pull-off",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-hp",
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: slides",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-s"
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: palm mute",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-pm",
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: bends",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-b"
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: for lidt bøjet",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-b",
+   "underbend": true
+  },
+  "min": 0,
+  "max": 0.75
+ },
+ {
+  "n": "teknik: legato-lick dist",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-lick",
+   "dist": 20,
+   "jitter": 30
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "teknik: blues-lick",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-blues",
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: legato forkerte toner",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-lick",
+   "wrong": "shift"
+  },
+  "min": 0,
+  "max": 0.3
+ },
+ {
+  "n": "teknik: halve bends (guitar)",
+  "o": {
+   "instr": "guitar",
+   "ex": "tk-b"
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "teknik: hammer-on udeladt",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-h",
+   "skipleg": true
+  },
+  "min": 0,
+  "max": 0.56
  }
 ]

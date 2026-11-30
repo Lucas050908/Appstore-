@@ -309,14 +309,23 @@ const A = (() => {
     pre.connect(ws); ws.connect(mid); mid.connect(lp); lp.connect(out); out.connect(master);
     drive = pre; return pre;
   }
-  function play(midi, when, dur, kind, vol = 1) {
+  // o: { from: halvtoner at glide fra (slide), to: halvtoner at bøje op (bend), at/glide: tider, vib: vibrato, skip: spring anslaget over (legato) }
+  function play(midi, when, dur, kind, vol = 1, o) {
     ensureCtx();
     const src = ctx.createBufferSource(); src.buffer = ksBuffer(Math.round(midi), kind);
     const g = ctx.createGain(); const t0 = when || ctx.currentTime;
     g.gain.setValueAtTime(vol, t0);
     const end = t0 + Math.max(0.15, dur || 1.2);
     g.gain.setValueAtTime(vol, end - 0.08); g.gain.linearRampToValueAtTime(0.0001, end);
-    src.connect(g); g.connect(kind === 'egtr' ? driveIn() : master); src.start(t0); src.stop(end + 0.02);
+    if (o) {
+      const pr = src.playbackRate;
+      try {
+        if (o.from) { pr.setValueAtTime(Math.pow(2, o.from / 12), t0); pr.linearRampToValueAtTime(1, t0 + (o.glide || 0.08)); }
+        if (o.to) { pr.setValueAtTime(1, t0 + (o.at || 0)); pr.linearRampToValueAtTime(Math.pow(2, o.to / 12), t0 + (o.at || 0) + (o.glide || 0.15)); }
+        if (o.vib && end - t0 > 0.45) { const n = 96, len = end - t0 - 0.2, cv = new Float32Array(n); for (let i = 0; i < n; i++) cv[i] = Math.pow(2, 0.3 * Math.sin(2 * Math.PI * 5.5 * len * i / (n - 1)) / 12); pr.setValueCurveAtTime(cv, t0 + 0.15, len - 0.02); }
+      } catch (err) {}
+    }
+    src.connect(g); g.connect(kind === 'egtr' ? driveIn() : master); src.start(t0, (o && o.skip) || 0); src.stop(end + 0.02);
     return src;
   }
   function strum(notes, when, dur, kind, vol = 0.8) { notes.forEach((m, i) => play(m, (when || ctx.currentTime) + i * 0.018, dur, kind, vol / Math.sqrt(notes.length) * 1.4)); }
