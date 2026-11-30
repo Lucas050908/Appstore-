@@ -431,6 +431,7 @@ function openPre(e) {
     ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) + techLegend(built) : ''}
     ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
     ${chordList.length && (M.INSTR[S.instr].view === 'tab' ? S.instr !== 'bass' : S.instr === 'piano') ? `<div style="display:flex;gap:12px;overflow-x:auto;margin:14px -4px 0;padding:4px">${chordList.map(c => `<div style="flex:none;text-align:center">${chordSvg(c, S.instr, 92)}</div>`).join('')}</div>` : ''}
+    ${e.kind === 'chords' ? chordChart(built) : ''}
     ${chordList.length >= 2 && ['guitar', 'eguitar', 'ukulele'].includes(S.instr) && chordList.slice(0, 2).every(c => M.chordNames(S.instr).includes(c)) ? `<button class="btn block" id="bChg" style="margin-top:12px;background:transparent">${I.restart}Øv skiftet ${chordList.slice(0, 2).map(M.chordLabel).join(' ↔ ')} i 1 minut</button>` : ''}
     <div style="margin:18px 0 8px;font-weight:600">Tempo</div>
     <div class="chips" id="spd">${[[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']].concat(b && b.stars >= 3 ? [[1.2,'120 %']] : []).map(([v, l]) => `<button class="chip ${!S.trainer && S.speed === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}<button class="chip ${S.trainer ? 'on' : ''}" data-v="tr">Træner ${Math.round(((S.trSp || {})[e.id] || 0.7) * 100)} %</button></div>
@@ -455,6 +456,18 @@ function openPre(e) {
 }
 
 // Gribebræt med de toner en øvelse bruger (lys streng øverst, som i spillet)
+// Akkordark: hele sangen som takter med akkorder – til at spille med uden for spillet
+function chordChart(built) {
+  const ts = built.ts, nb = Math.ceil(built.beats / ts); if (nb < 2) return '';
+  const cells = []; let last = null;
+  for (let b = 0; b < nb; b++) {
+    const inBar = built.events.filter(x => x.c && x.b >= b * ts - 1e-6 && x.b < (b + 1) * ts - 1e-6);
+    const parts = inBar.map(x => M.chordLabel(x.c)); const cont = !inBar.length || inBar[0].b > b * ts + 1e-6;
+    if (inBar.length) last = inBar[inBar.length - 1].c;
+    cells.push(`<div style="border-left:2px solid var(--line);padding:6px 8px;min-height:40px"><div class="mut" style="font-size:10px">${b + 1}</div><div class="disp" style="font-size:20px;line-height:1.05;text-transform:none">${cont && last && !inBar.length ? '<span class="mut">%</span>' : parts.join(' <span class="mut">·</span> ')}</div></div>`);
+  }
+  return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Akkordark · ${nb} takter</div><div style="display:grid;grid-template-columns:repeat(4,1fr);border-right:2px solid var(--line);background:var(--paper2);border-radius:10px;overflow:hidden">${cells.join('')}</div><div class="mut small" style="margin-top:6px">% = samme akkord som takten før</div></div>`;
+}
 function techLegend(built) {
   const used = new Set(built.events.map(x => x.t).filter(Boolean)); if (!used.size) return '';
   const L = { h:['h', 'Hammer-on – slå fingeren ned, uden nyt anslag'], p:['p', 'Pull-off – træk fingeren af, så strengen plukkes'], s:['⟋', 'Slide – hold trykket og glid til næste bånd'], b:['↑', 'Bend – bøj strengen op til tonen over pilen'], pm:['PM', 'Palm mute – dæmp med håndkanten ved stolen'], v:['∿', 'Vibrato – vug strengen let op og ned'] };
