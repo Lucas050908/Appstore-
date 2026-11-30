@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.23.0';
+const VERSION = '1.24.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.23.0: Favoritsange: tryk på stjernen på en sang – find dine favoritter under ★ i Sange',
+const NEWS = ['1.24.0: Timing-tjek: kommer alle dine toner lige meget for sent, tilbyder Takt at justere telefonens forsinkelse med ét tryk',
+  '1.23.0: Favoritsange: tryk på stjernen på en sang – find dine favoritter under ★ i Sange',
   '1.22.2: Stemmeapparatet viser strengene som E A D G B e på én linje',
   '1.22.1: Missede akkorder: Takt siger, hvilken streng der ikke klinger i grebet – fx Am: B-strengen klinger ikke',
   'Rytme-scoren vises kun i øvelser og sange med et rigtigt slagmønster',
@@ -1260,7 +1261,7 @@ const Game = {
   feedback(t, c) { const st = this.st; st.fbText = t; st.fbColor = c; st.fbT = performance.now(); },
   judge(e, rating, offset) {
     const st = this.st;
-    e.state = 'hit'; e.rating = rating; e.hitT = performance.now();
+    e.state = 'hit'; e.rating = rating; e.hitT = performance.now(); e.off = offset;
     const pts = rating === 'perfekt' ? 100 : rating === 'god' ? 70 : 40;
     st.combo++; st.bestCombo = Math.max(st.bestCombo, st.combo);
     const m0 = st.mult; st.mult = Math.min(4, 1 + Math.floor(st.combo / 8));
@@ -1523,6 +1524,14 @@ const Game = {
         if (bad != null) msg = `${sn(bad)}-strengen ligger ca. ${med(byS[bad]) > 0 ? '+' : '−'}${Math.round(Math.abs(med(byS[bad])) * 100)} cent ved siden af. Stem den.`; }
       if (msg) tuneHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Stemning</span><div class="small" style="flex:1">${msg}</div><button class="chip" id="rTune">Stem</button></div>`;
     }
+    // timing: kommer alle anslag lige meget for sent (eller tidligt), er det nok telefonens forsinkelse – tilbyd at justere
+    let latHtml = '', latAdj = 0;
+    if (!practice && !st.wait) {
+      const offs = st.ev.filter(e => e.state === 'hit' && e.off != null && !e.c && !(e.pv && (e.t === 'h' || e.t === 'p' || e.t === 's'))).map(e => e.off).sort((a, b) => a - b);
+      if (offs.length >= 12) { const med = offs[offs.length >> 1], iqr = offs[Math.floor(offs.length * 0.75)] - offs[Math.floor(offs.length * 0.25)];
+        if (Math.abs(med) > 0.07 && iqr < 0.09) { latAdj = Math.round(med * 1000); const nl = Math.max(0, Math.min(400, S.latency + latAdj));
+          if (nl !== S.latency) latHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Timing</span><div class="small" style="flex:1">Dine toner kom i snit ${Math.abs(latAdj)} ms for ${latAdj > 0 ? 'sent' : 'tidligt'} – og meget ens. Det er nok telefonens forsinkelse.</div><button class="chip" id="rLat">Justér</button></div>`; } }
+    }
     let techHtml = '';
     if (st.hasTech) {
       const TN = { h:'Hammer-on', p:'Pull-off', s:'Slide', b:'Bend' }, TT = { h:'Slå fingeren hårdt og hurtigt ned lige bag båndet – så klinger tonen uden nyt anslag.', p:'Træk fingeren lidt nedad mod gulvet, når du slipper – så plukker den strengen.', s:'Hold trykket hele vejen, og slip først, når du er fremme ved båndet.', b:'Spil måltonen to bånd højere først, så du ved, hvor du skal hen – og bøj med tre fingre.' };
@@ -1539,12 +1548,13 @@ const Game = {
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
-      ${barsHtml}${tuneHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
+      ${barsHtml}${tuneHtml}${latHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b class="lvlglow" style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
       <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Fortsæt træning' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
     if ($('#rN')) $('#rN').onclick = () => { sheetClose = null; closeSheet(); render(); openPre(nxt); };
     if ($('#rD')) $('#rD').onclick = closeSheet;
+    if ($('#rLat')) $('#rLat').onclick = ev => { S.latency = Math.max(0, Math.min(400, S.latency + latAdj)); S.latencyMeasured = false; save(); ev.currentTarget.textContent = S.latency + ' ms ✓'; ev.currentTarget.disabled = true; haptic(20); toast('Forsinkelsen er nu ' + S.latency + ' ms'); };
     if ($('#rTune')) $('#rTune').onclick = () => { sheetClose = null; closeSheet(); tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
     if ($('#rE')) $('#rE').onclick = () => { sheetClose = null; closeSheet(); setTimeout(() => openPre(M.easyOf(def)), 220); };
     if ($('#rP')) $('#rP').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, { practice: { from: hard.from, to: hard.to, speed: Math.min(0.7, S.speed), loops: 3 } }); };

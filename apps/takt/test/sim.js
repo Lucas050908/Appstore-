@@ -4,14 +4,14 @@ window.simRun = async function (o) {
   const def = M.findEx(o.instr, o.ex); if (!def) throw new Error('ukendt øvelse ' + o.ex);
   A.startMic = async () => true;
   let res = null; const fin = Game.finish.bind(Game); const fbs = new Set(); const fb0 = Game.feedback.bind(Game); Game.feedback = function (t, c) { fbs.add(t); return fb0(t, c); };
-  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; res.fb = [...fbs].join(' | '); const tc = document.querySelector('#rTune'); res.tune = tc ? tc.parentElement.textContent.trim().slice(0, 90) : ''; };
+  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; res.fb = [...fbs].join(' | '); res.lat = !!document.querySelector('#rLat'); const tc = document.querySelector('#rTune'); res.tune = tc ? tc.parentElement.textContent.trim().slice(0, 90) : ''; };
   await Game.start(def, {});
   const st = Game.st, ctx = A.ctx, sr = ctx.sampleRate, spb = st.spb;
   const dur = st.built.beats * spb + 3, N = Math.ceil(dur * sr);
   const buf = ctx.createBuffer(1, N, sr), d = buf.getChannelData(0);
   const kind = A.synthKind(o.instr), jit = (o.jitter || 0) / 1000;
   let seed = o.seed || 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const evs = st.ev.map(e => ({ e, t: Math.max(0, e.b * spb + (rnd() - 0.5) * 2 * jit) }));
+  const evs = st.ev.map(e => ({ e, t: Math.max(0, e.b * spb + (rnd() - 0.5) * 2 * jit + (o.lag || 0) / 1000) })); // o.lag: alt kommer for sent (telefonens forsinkelse)
   const lvl = o.level == null ? 1 : o.level;
   // elguitar-agtig tone med lang sustain og overtoner (svag grundtone hvis o.thin – som en telefonmikrofon)
   const lcache = {}; const longTone = m => { if (lcache[m]) return lcache[m]; const f = M.freq(m), L = Math.floor(4 * sr), x = new Float32Array(L);
