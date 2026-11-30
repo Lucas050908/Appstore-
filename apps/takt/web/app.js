@@ -295,10 +295,11 @@ let songGenre = 'alle', songQ = '', songNew = false;
 const lvlBars = n => `<span class="lvl" title="Sværhed ${n} af 5">${'▮'.repeat(n)}<span style="opacity:.25">${'▮'.repeat(5 - n)}</span></span>`;
 function viewSongs(v) {
   const all = M.songs(S.instr).sort((a, b) => (a.lvl || 1) - (b.lvl || 1));
-  const gs = M.GENRES.filter(([k]) => k === 'alle' || all.some(e => e.g === k));
+  const mineIds = new Set(M.COURSES[S.instr].filter(c => c.title === 'Din musik').flatMap(c => c.items.map(x => x.id)));
+  const gs = M.GENRES.filter(([k]) => k === 'alle' || all.some(e => e.g === k)); if (mineIds.size) gs.splice(1, 0, ['din', 'Din stil']);
   if (!gs.some(g => g[0] === songGenre)) songGenre = 'alle';
   const q = songQ.trim().toLowerCase();
-  const shown = (songGenre === 'alle' ? all : all.filter(e => e.g === songGenre)).filter(e => (!q || (e.title + ' ' + e.sub).toLowerCase().includes(q)) && (!songNew || !bestOf(S.instr, e.id)));
+  const shown = (songGenre === 'alle' ? all : songGenre === 'din' ? all.filter(e => mineIds.has(e.id)) : all.filter(e => e.g === songGenre)).filter(e => (!q || (e.title + ' ' + e.sub).toLowerCase().includes(q)) && (!songNew || !bestOf(S.instr, e.id)));
   const gl = k => (M.GENRES.find(g => g[0] === k) || [0, ''])[1];
   let h = `<div class="row" style="margin-bottom:6px"><h1 class="title">Sange</h1><span class="sp"></span><button class="chip" id="instrBtn">${M.INSTR[S.instr].name} ▾</button></div>
     <p class="mut small" style="margin:0 0 14px">${all.length} sange og riffs · frie melodier og Takts egne numre</p>
