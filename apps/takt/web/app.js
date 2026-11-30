@@ -1471,7 +1471,7 @@ const Game = {
         if (match) {
           e.mf++; if (e.first == null) e.first = db;
           // klangen efter anslaget kan være broget (klik, trommer, strenge der stadig klinger) – kræv et klart flertal, ikke et absolut
-          const ok = e.mf >= (e.c ? 3 : 2) /* akkorder: mindst tre billeder, så et kort sammenfald i anslaget ikke tæller */ && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) * 1.5 > (e.other || 0)));
+          const ok = e.mf >= 2 && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) * 1.5 > (e.other || 0)));
           if (ok) {
             const ob = leg ? e.first - 0.05 / spb : ons.length ? ons.reduce((a, b) => Math.abs(b - e.b) < Math.abs(a - e.b) ? b : a) : e.first;
             const off = st.wait ? 0 : (ob - e.b) * spb, wide = leg || e.t === 'b' ? 1.4 : 1;
