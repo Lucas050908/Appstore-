@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil: 1-minuts skift og Find tonen – plus Jam, stemmeapparat og metronom"
       ],
-      "whatsNew": "Fejring når et trin på rejsen er klaret. (1.28: to nye licks i Teknik.)",
-      "version": "1.28.1",
-      "build": "45",
+      "whatsNew": "Lyt-knap i lektionerne og små rettelser. (1.28: fejring af klarede trin og to nye licks.)",
+      "version": "1.28.2",
+      "build": "46",
       "size": 339019,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",

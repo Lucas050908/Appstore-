@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.28.1';
+const VERSION = '1.28.2';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,10 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.28.1: Klarer du et trin på Din rejse, fejrer resultatet det og viser det næste',
+const NEWS = ['1.28.2: Lektionerne har en Lyt-knap ved figurerne',
+  'Løs lys streng vises som e på gribebrættet',
+  'Nulstil fremskridt rydder også statistik og rekorder',
+  '1.28.1: Klarer du et trin på Din rejse, fejrer resultatet det og viser det næste',
   '1.28.0: To nye licks i Teknik: Rock-lick med bend og Slide-lick i E-mol',
   '1.27.1: Hører Takt kun svag lyd, foreslår resultatet at skrue op for følsomheden med ét tryk',
   '1.27.0: Ny jam: Metal i E – tunge powerakkorder i 126 BPM med E frygisk skala på halsen',
@@ -372,7 +375,7 @@ function openCourse(c) {
         if (L.chord) fig = `<div style="margin-top:8px">${chordSvg(L.chord, S.instr, 110)}</div>`;
         else if (L.notes && M.INSTR[S.instr].view === 'tab') fig = fretMap(M.build({ id: 'lesson', kind: 'notes', src: L.notes, bpm: 60, ts: 4, pos: L.pos }, S.instr), S.instr).replace('Tonerne på gribebrættet', 'På gribebrættet');
       } catch (err) { fig = ''; }
-      h += `<div style="margin-top:14px;display:flex;gap:12px"><span class="num done" style="width:28px;height:28px;font-size:12px">${i + 1}</span><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(L.t)}</div><div class="small" style="line-height:1.5;color:#c9ccd1">${esc(L.d)}</div>${fig}</div></div>`;
+      h += `<div style="margin-top:14px;display:flex;gap:12px"><span class="num done" style="width:28px;height:28px;font-size:12px">${i + 1}</span><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(L.t)}</div><div class="small" style="line-height:1.5;color:#c9ccd1">${esc(L.d)}</div>${fig}${(L.notes || L.chord) && fig ? `<button class="chip" data-lplay="${i}" style="margin-top:8px">▶ Lyt</button>` : ''}</div></div>`;
     });
     h += '</details>';
   } else if (c.tip) h += `<div class="card" style="padding:14px;margin-bottom:14px;display:flex;gap:12px"><span class="kick" style="flex:none">Tip</span><div class="small" style="line-height:1.5">${esc(c.tip)}</div></div>`;
@@ -384,6 +387,9 @@ function openCourse(c) {
   });
   h += `</div><div class="sheetbar"><button class="btn pri block" id="cGo">${I.play}${p.n ? 'Fortsæt' : 'Start'}: ${esc(first.title)}</button></div>`;
   openSheet(h);
+  // lektionens figur kan høres: tonerne én ad gangen, eller akkorden slået an
+  $('#sheet').querySelectorAll('[data-lplay]').forEach(el => el.onclick = () => { const L = c.lesson[+el.dataset.lplay]; A.ensureCtx(); const k = A.synthKind(S.instr) === 'egtr' ? 'eclean' : A.synthKind(S.instr), t = A.ctx.currentTime + 0.05;
+    if (L.chord) A.strum(M.shapeNotes(L.chord, S.instr), t, 2, k); else { try { M.build({ id: 'lesson', kind: 'notes', src: L.notes, bpm: 60, ts: 4, pos: L.pos }, S.instr).events.forEach((e, j) => A.play(e.m, t + j * 0.45, 0.6, k, 0.9)); } catch (err) {} } });
   $('#sheet').querySelectorAll('[data-ex]').forEach(el => el.onclick = () => { closeSheet(); openPre(M.findEx(S.instr, el.dataset.ex)); });
   $('#cGo').onclick = () => { closeSheet(); openPre(M.findEx(S.instr, first.id)); };
 }
@@ -544,7 +550,7 @@ function fretMap(built, instr) {
   for (let n = f0 + 1; n <= f1; n++) g += `<rect x="${fretX(n) - 1}" y="${T - 8}" width="2" height="${(ns - 1) * 22 + 16}" fill="#a9adb4"/><text x="${fretX(n) - fw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" fill="#5f646c">${n}</text>`;
   for (let si = 0; si < ns; si++) g += `<rect x="${L}" y="${Y(si) - 0.5 - (ns - 1 - si) * 0.15}" width="${W - L - R}" height="${1 + (si < 3 ? (3 - si) * 0.5 : 0)}" fill="#dfe2e6"/><text x="6" y="${Y(si) + 4}" font-size="12" font-weight="700" fill="#c9ccd1" font-family="Barlow, sans-serif">${ns === 6 && si === 5 ? 'e' : esc(M.name(ins.strings[si]).replace(/-?\d+$/, ''))}</text>`;
   for (const k of pos.keys()) {
-    const [si, f] = k.split(':').map(Number), m = ins.strings[si] + f, x = f === 0 ? L - 11 : fretX(f) - fw / 2, nm = esc(M.name(m).replace(/-?\d+$/, ''));
+    const [si, f] = k.split(':').map(Number), m = ins.strings[si] + f, x = f === 0 ? L - 11 : fretX(f) - fw / 2, nm = f === 0 && ns === 6 && si === 5 ? 'e' : esc(M.name(m).replace(/-?\d+$/, '')); // løs lys streng hedder e
     g += f === 0 ? `<circle cx="${x}" cy="${Y(si)}" r="8" fill="#070707" stroke="#ffb23e" stroke-width="2"/><text x="${x}" y="${Y(si) + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#ffb23e">${nm}</text>`
                  : `<circle cx="${x}" cy="${Y(si)}" r="9.5" fill="#ffb23e"/><text x="${x}" y="${Y(si) + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0a0a0b">${nm}</text>`;
   }
@@ -1133,7 +1139,7 @@ function viewMe(v) {
   $('#sReset').onclick = () => {
     openSheet(`<div class="serif" style="font-size:22px;font-weight:600">Nulstil alt fremskridt?</div><p class="mut">Stjerner, XP, øvetid og streak slettes. Indstillinger bevares.</p>
       <div class="row"><button class="btn" style="flex:1" id="rN">Annullér</button><button class="btn" style="flex:1;background:var(--bad);color:#2a0d08;border:0" id="rY">Nulstil</button></div>`);
-    $('#rN').onclick = closeSheet; $('#rY').onclick = () => { S.best = {}; S.xp = 0; S.days = {}; S.last = {}; S.daily = null; S.dailyN = 0; save(); closeSheet(); render(); toast('Fremskridt nulstillet'); };
+    $('#rN').onclick = closeSheet; $('#rY').onclick = () => { S.best = {}; S.xp = 0; S.days = {}; S.last = {}; S.daily = null; S.dailyN = 0; for (const k of ['hist', 'strStats', 'techStats', 'chg', 'hunt', 'lastBars', 'played', 'rhy', 'trSp']) delete S[k]; save(); closeSheet(); render(); toast('Fremskridt nulstillet'); };
   };
 }
 
