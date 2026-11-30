@@ -339,7 +339,7 @@ const A = (() => {
     src.connect(g); g.connect(kind === 'egtr' ? driveIn() : kind === 'eclean' ? cleanIn() : master); src.start(t0, (o && o.skip) || 0); src.stop(end + 0.02);
     return src;
   }
-  function strum(notes, when, dur, kind, vol = 0.8) { notes.forEach((m, i) => play(m, (when || ctx.currentTime) + i * 0.018, dur, kind, vol / Math.sqrt(notes.length) * 1.4)); }
+  function strum(notes, when, dur, kind, vol = 0.8) { return notes.map((m, i) => play(m, (when || ctx.currentTime) + i * 0.018, dur, kind, vol / Math.sqrt(notes.length) * 1.4)); }
   function click(when, accent, vol = 0.5) {
     ensureCtx();
     const o = ctx.createOscillator(), g = ctx.createGain();

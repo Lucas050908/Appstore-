@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.21.1';
+const VERSION = '1.22.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.21.1: Stemnings-tjekket tager ikke længere fejl af et forkert bånd og en forstemt guitar',
+const NEWS = ['1.22.0: Lyt først spiller nu slagmønstret i akkordsange – ned- og opslag, så du kan høre rytmen',
+  'Stopper du Lyt først, stopper lyden med det samme',
+  '1.21.1: Stemnings-tjekket tager ikke længere fejl af et forkert bånd og en forstemt guitar',
   'Små rettelser i minut-spillene, når du starter forfra',
   '1.21.0: Akkordark på sangens side – hele sangen som takter med akkorder',
   'To nye akkordsange i Din musik: Neonnat og Sidste tog',
@@ -1199,10 +1201,18 @@ const Game = {
   scheduleListen(fromBeat) {
     const st = this.st, k = this.kind();
     st.listenSrc = [];
+    const pat = st.built.kind === 'chords' ? M.strumOf(st.def) : null, ts = st.ts;
     for (const e of st.ev) {
       if (e.b < fromBeat) continue;
       const t = st.origin + e.b * st.spb, d = e.d * st.spb * 0.95;
-      if (e.c) A.strum(M.shapeNotes(e.c, st.instr), t, Math.min(d, 2.5), k);
+      if (e.c && pat && st.instr !== 'piano') {
+        // lyt først: spil slagmønstret – nedslag fra dyb til lys, opslag fra lys til dyb og lidt svagere
+        const notes = M.shapeNotes(e.c, st.instr), strokes = [];
+        for (let b = e.b; b < e.b + e.d - 1e-6; b += 0.5) { const ch = pat[Math.round(((b % ts) + ts) % ts * 2) % pat.length]; if (ch === 'D' || ch === 'U') strokes.push({ b, up: ch === 'U' }); }
+        if (!strokes.length) strokes.push({ b: e.b, up: false });
+        strokes.forEach((x, i) => { const nb = i + 1 < strokes.length ? strokes[i + 1].b : e.b + e.d, dur = Math.min(2.5, (nb - x.b) * st.spb * 0.98);
+          st.listenSrc.push(...A.strum(x.up ? notes.slice().reverse().slice(0, Math.max(3, notes.length - 2)) : notes, st.origin + x.b * st.spb, dur, k, x.up ? 0.55 : 0.8)); });
+      } else if (e.c) st.listenSrc.push(...A.strum(M.shapeNotes(e.c, st.instr), t, Math.min(d, 2.5), k));
       else st.listenSrc.push(this.playNote(e, t, Math.min(d, 2), k, 0.9));
     }
   },
