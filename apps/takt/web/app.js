@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.7.1';
+const VERSION = '1.7.2';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -84,7 +84,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.7.1: Melodierne ligger nu dybere – på de tykke strenge (E, A, D) i stedet for den tynde e-streng. Alt er i standardstemning E A D G B e',
+const NEWS = ['1.7.2: Spilskærmen kører mere glat – den tegnes cirka dobbelt så hurtigt, så der er mere kraft tilbage til at lytte',
+  '1.7.1: Melodierne ligger nu dybere – på de tykke strenge (E, A, D) i stedet for den tynde e-streng. Alt er i standardstemning E A D G B e',
   '1.7.0: Nyt trin på din rejse – Din musik: 9 egne numre i stilen fra din Spotify (hård rock, alternativ metal, metal og stille, drømmende sange)',
   'Slagmønstre til akkordsangene: pilene viser, om du skal slå ned ↓ eller op ↑, og den næste lyser ravgult',
   '1.6.0: Nyt værktøj – Gribebræt: spil en tone, og se hvad den hedder og hvor den ligger på halsen. Tryk på halsen for at høre tonerne',
@@ -792,7 +793,7 @@ const Game = {
       else st.listenSrc.push(A.play(e.m, t, Math.min(d, 2), k, 0.9));
     }
   },
-  resize() { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); this.dpr = d; },
+  resize() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); /* højst 2× – skarpt nok og meget lettere for telefonen */ cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); this.dpr = d; },
   pause() {
     const st = this.st; if (!st || st.done || st.paused || st.listen) return;
     st.paused = true; st.pausedBeat = st.beat;
@@ -1071,6 +1072,29 @@ const Game = {
     const where = ins.view === 'tab' ? `${sName(e.s)}-strengen · ${e.f === 0 ? 'løs' : e.f + '. bånd'}` : (st.beat < e.b ? 'Næste tone' : 'Spil nu');
     box.innerHTML = `<div class="pearlN">${pc(e.m)}</div><div style="min-width:0"><div class="w1">${esc(where)}</div><div class="w2">${nxt.length ? 'derefter ' + nxt.map(x => pc(x.m)).join(' · ') : '&nbsp;'}</div></div>` + cmb;
   },
+  tabCache(W, H, d, ns, wt, wb, laneY, gap) {
+    const mk = (w, h) => { const cc = document.createElement('canvas'); cc.width = Math.max(1, Math.ceil(w)); cc.height = Math.max(1, Math.ceil(h)); return cc; };
+    const wood = mk(W, wb - wt), w2 = wood.getContext('2d');
+    const wg = w2.createLinearGradient(0, 0, 0, wood.height); wg.addColorStop(0, '#3a2216'); wg.addColorStop(0.3, '#2b1a12'); wg.addColorStop(0.7, '#24150f'); wg.addColorStop(1, '#33201a');
+    w2.fillStyle = wg; w2.fillRect(0, 0, W, wood.height); w2.fillStyle = 'rgba(0,0,0,.35)'; w2.fillRect(0, 0, W, 6 * d); w2.fillRect(0, wood.height - 6 * d, W, 6 * d);
+    const strings = mk(W, H), s2 = strings.getContext('2d');
+    for (let s = 0; s < ns; s++) {
+      const y = laneY(s), th = (1 + (ns - 1 - s) * 0.45) * d;
+      const sg = s2.createLinearGradient(0, y - th, 0, y + th); sg.addColorStop(0, '#8d9198'); sg.addColorStop(0.5, '#f4f5f7'); sg.addColorStop(1, '#6d7178');
+      s2.fillStyle = sg; s2.fillRect(0, y - th / 2 - 0.5 * d, W, th + 1 * d);
+    }
+    const pad = 22 * d, nowH = wb - wt + 16 * d, now = mk(4 * d + pad * 2, nowH + pad * 2), n2 = now.getContext('2d');
+    n2.shadowColor = 'rgba(255,178,62,.85)'; n2.shadowBlur = 18 * d; n2.fillStyle = '#ffb23e'; n2.fillRect(pad, pad, 4 * d, nowH);
+    const R = Math.min(18 * d, gap * 0.4), ball = (glow) => {
+      const m = glow ? 24 * d : 2, cc = mk(R * 2 + m * 2, R * 2 + m * 2), x2 = cc.getContext('2d'), cx = cc.width / 2;
+      if (glow) { x2.shadowColor = 'rgba(255,178,62,.9)'; x2.shadowBlur = 20 * d; x2.fillStyle = '#ffb23e'; }
+      else { const g = x2.createRadialGradient(cx - R * 0.3, cx - R * 0.35, 1, cx, cx, R); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#e6e1d8'); g.addColorStop(1, '#a8a196'); x2.fillStyle = g; }
+      x2.beginPath(); x2.arc(cx, cx, R, 0, Math.PI * 2); x2.fill(); return cc;
+    };
+    const inlay = mk(16 * d, 16 * d), i2 = inlay.getContext('2d'), pg = i2.createRadialGradient(6 * d, 6 * d, 1, 8 * d, 8 * d, 8 * d);
+    pg.addColorStop(0, '#fff'); pg.addColorStop(0.5, '#d9d4cb'); pg.addColorStop(1, '#a8a196'); i2.fillStyle = pg; i2.beginPath(); i2.arc(8 * d, 8 * d, 7 * d, 0, Math.PI * 2); i2.fill();
+    return { k: [W, H, ns, d].join('x'), wood, strings, now, pad, pearl: ball(false), amber: ball(true), inlay };
+  },
   noteColor(e, base) {
     if (e.state === 'hit' && e.rating !== 'listen') return e.rating === 'perfekt' ? '#8fd694' : e.rating === 'god' ? '#c9e58f' : '#ffd27a';
     if (e.state === 'miss') return '#4a4d52';
@@ -1083,33 +1107,25 @@ const Game = {
     const laneY = s => bot - s * gap; // dybeste streng nederst
     // palisander
     const wt = top - 22 * d, wb = bot + 22 * d;
-    const wg = c.createLinearGradient(0, wt, 0, wb); wg.addColorStop(0, '#3a2216'); wg.addColorStop(0.3, '#2b1a12'); wg.addColorStop(0.7, '#24150f'); wg.addColorStop(1, '#33201a');
-    c.fillStyle = wg; c.fillRect(0, wt, W, wb - wt);
-    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, wt, W, 6 * d); c.fillRect(0, wb - 6 * d, W, 6 * d);
+    // faste lag (træ, strenge, glød, perlemor) tegnes én gang og genbruges – skyggeeffekter er dyre på telefoner
+    const ck = [W, H, ns, d].join('x'); if (!this.tc || this.tc.k !== ck) this.tc = this.tabCache(W, H, d, ns, wt, wb, laneY, gap);
+    const TC = this.tc;
+    c.drawImage(TC.wood, 0, wt);
     // bånd (krom) på hvert taktslag og perlemorsprikker på hver anden takt
     const beat = st.beat;
     for (let b = Math.floor(beat - nowX / pxB); b < beat + (W - nowX) / pxB + 1; b++) {
       if (b < 0 || b > st.built.beats) continue;
       const x = X(b), bar = b % st.ts === 0;
-      const fg = c.createLinearGradient(x - 2 * d, 0, x + 2 * d, 0); fg.addColorStop(0, '#6d7178'); fg.addColorStop(0.5, bar ? '#f4f5f7' : '#a9adb4'); fg.addColorStop(1, '#6d7178');
-      c.fillStyle = fg; c.globalAlpha = bar ? 0.9 : 0.35; c.fillRect(x - (bar ? 1.5 : 1) * d, wt, (bar ? 3 : 2) * d, wb - wt); c.globalAlpha = 1;
-      if (bar && (b / st.ts) % 2 === 1) {
-        const px = X(b - st.ts / 2), pg = c.createRadialGradient(px - 2 * d, mid - 2 * d, 1, px, mid, 8 * d);
-        pg.addColorStop(0, '#fff'); pg.addColorStop(0.5, '#d9d4cb'); pg.addColorStop(1, '#a8a196');
-        c.fillStyle = pg; c.beginPath(); c.arc(px, mid, 7 * d, 0, Math.PI * 2); c.fill();
-      }
+      c.fillStyle = bar ? 'rgba(230,232,236,.85)' : 'rgba(169,173,180,.3)'; c.fillRect(x - (bar ? 1.5 : 1) * d, wt, (bar ? 3 : 2) * d, wb - wt);
+      if (bar && (b / st.ts) % 2 === 1) c.drawImage(TC.inlay, X(b - st.ts / 2) - TC.inlay.width / 2, mid - TC.inlay.height / 2);
     }
     // aktiv streng (den næste tone) lyser svagt ravgult
     const cur = st.ev.find(e => e.state === 'pending' && !e.c);
     if (cur && cur.s != null) { const y = laneY(cur.s); const lg = c.createLinearGradient(0, y - gap / 2, 0, y + gap / 2); lg.addColorStop(0, 'rgba(255,178,62,0)'); lg.addColorStop(0.5, 'rgba(255,178,62,.14)'); lg.addColorStop(1, 'rgba(255,178,62,0)'); c.fillStyle = lg; c.fillRect(0, y - gap / 2, W, gap); }
     // strenge i krom
-    for (let s = 0; s < ns; s++) {
-      const y = laneY(s), th = (1 + (ns - 1 - s) * 0.45) * d;
-      const sg = c.createLinearGradient(0, y - th, 0, y + th); sg.addColorStop(0, '#8d9198'); sg.addColorStop(0.5, '#f4f5f7'); sg.addColorStop(1, '#6d7178');
-      c.fillStyle = sg; c.fillRect(0, y - th / 2 - 0.5 * d, W, th + 1 * d);
-    }
+    c.drawImage(TC.strings, 0, 0);
     // nu-linje (ravgult rørlys)
-    c.save(); c.shadowColor = 'rgba(255,178,62,.85)'; c.shadowBlur = 18 * d; c.fillStyle = '#ffb23e'; c.fillRect(nowX - 2 * d, wt - 8 * d, 4 * d, wb - wt + 16 * d); c.restore();
+    c.drawImage(TC.now, nowX - TC.now.width / 2, wt - 8 * d - TC.pad);
     const R = Math.min(18 * d, gap * 0.4);
     for (const e of st.ev) {
       const x = X(e.b), x2 = X(e.b + e.d); if (x2 < -40 * d || x > W + 40 * d) continue;
@@ -1128,8 +1144,7 @@ const Game = {
       if (e.d > 1.05) { c.fillStyle = this.noteColor(e, '#eef0f3'); c.globalAlpha = 0.22; this.rr(c, x, y - R * 0.5, Math.max(0, x2 - x - 8 * d), R, R * 0.5); c.fill(); c.globalAlpha = 1; }
       const rr = R * (1 + pop * 0.35);
       if (e.state === 'pending') {
-        if (isCur) { c.save(); c.shadowColor = 'rgba(255,178,62,.9)'; c.shadowBlur = 20 * d; c.fillStyle = '#ffb23e'; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); c.restore(); }
-        else { const g = c.createRadialGradient(x - rr * 0.3, y - rr * 0.35, 1, x, y, rr); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#e6e1d8'); g.addColorStop(1, '#a8a196'); c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
+        const sp = isCur ? TC.amber : TC.pearl, k = rr / R; c.drawImage(sp, x - sp.width * k / 2, y - sp.height * k / 2, sp.width * k, sp.height * k);
       } else { c.fillStyle = this.noteColor(e, '#eef0f3'); c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
       c.fillStyle = e.state === 'miss' ? '#9aa0a8' : '#0a0a0b'; c.font = `800 ${R * 1.0}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(e.f), x, y + 1 * d);
