@@ -962,8 +962,9 @@ const Game = {
     const d = this.dpr, W = cv.width, H = cv.height, c = g2;
     c.clearRect(0, 0, W, H);
     const ins = M.INSTR[st.instr];
-    const pxB = 92 * d * Math.max(0.8, Math.min(1.4, st.spb / 0.6)) ; // pixels pr. taktslag
     const nowX = Math.max(W * 0.2, 70 * d), beat = st.beat;
+    const pxB0 = 92 * d * Math.max(0.8, Math.min(1.4, st.spb / 0.6));
+    const pxB = st.built.kind === 'chords' ? Math.min(pxB0, (W - nowX) / 8.5) : pxB0; // pixels pr. taktslag – akkorder: mindst ~8 slag frem
     const X = b => nowX + (b - beat) * pxB;
     // takt-linjer
     c.lineWidth = 1 * d;
@@ -1060,11 +1061,13 @@ const Game = {
       const x = X(e.b), x2 = X(e.b + e.d); if (x2 < -40 * d || x > W + 40 * d) continue;
       const pop = e.hitT ? Math.max(0, 1 - (performance.now() - e.hitT) / 300) : 0;
       if (e.c) {
-        const col = this.noteColor(e, '#eef0f3');
-        c.fillStyle = col; c.globalAlpha = 0.16; c.fillRect(x, top - 10 * d, Math.max(0, x2 - x - 6 * d), bot - top + 20 * d); c.globalAlpha = 1;
-        c.fillStyle = col; this.rr(c, x - 9 * d, top - 14 * d, 18 * d, bot - top + 28 * d, 9 * d); c.fill();
-        c.fillStyle = e.state === 'miss' ? '#7a7d84' : '#eef0f3'; c.font = `700 ${24 * d * (1 + pop * 0.3)}px Barlow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'bottom';
-        c.fillText(M.chordLabel(e.c), x + 14 * d, wt - 2 * d);
+        const isC = st.ev.find(q => q.state === 'pending') === e, base = isC ? '#ffb23e' : '#e6e1d8', col = this.noteColor(e, base);
+        c.fillStyle = col; c.globalAlpha = 0.14; c.fillRect(x, top - 12 * d, Math.max(0, x2 - x - 6 * d), bot - top + 24 * d); c.globalAlpha = 1;
+        if (isC) { c.save(); c.shadowColor = 'rgba(255,178,62,.8)'; c.shadowBlur = 18 * d; }
+        c.fillStyle = col; this.rr(c, x - 6 * d, top - 14 * d, 12 * d, bot - top + 28 * d, 6 * d); c.fill(); if (isC) c.restore();
+        const lab = M.chordLabel(e.c); c.font = `700 ${22 * d * (1 + pop * 0.25)}px Barlow, sans-serif`; const tw = c.measureText(lab).width;
+        const py = top + gap * 0.5; c.fillStyle = col; this.rr(c, x + 10 * d, py - 15 * d, tw + 20 * d, 30 * d, 15 * d); c.fill();
+        c.fillStyle = e.state === 'miss' ? '#eef0f3' : '#0a0a0b'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lab, x + 20 * d, py + 1 * d);
         continue;
       }
       const y = laneY(e.s), isCur = e === cur;
