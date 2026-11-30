@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.18.0';
+const VERSION = '1.19.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,10 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.18.0: Rytme-score i akkordsange: hvor mange af slagene i mønstret kom i takt',
+const NEWS = ['1.19.0: Stemnings-tjek: Takt hører, hvis guitaren eller en enkelt streng er ude af stemning, og siger det efter sangen',
+  'Akkordgrebet vises ved siden af næste akkord, mens du spiller',
+  'Dagens minut-spil på forsiden',
+  '1.18.0: Rytme-score i akkordsange: hvor mange af slagene i mønstret kom i takt',
   'Nye øvelser: Slagmønstret og Ottendedele',
   'Find tonen: et minut-spil, hvor du finder toner på halsen – under Gribebræt',
   '1-minuts skift og Find tonen gemmer rekorder, som vises på Mig',
@@ -1344,6 +1347,7 @@ const Game = {
           const nOk = r.npitch != null && (st.wait || (r.nOnB != null && r.nOnB >= e.b - eB - 0.05 / spb));
           match = (nOk && this.pitchOk(r.npitch, e.m)) || (r.pitch != null && this.pitchOk(r.pitch, e.m));
           if (leg && !st.wait && db < e.b + 0.035 / spb) match = false; // legato på samme streng: den gamle tone stopper, når den nye kommer – så den kan ikke tælle
+          if (match && !leg && e.t !== 'b' && r.pitch != null && Math.abs(r.pitch - e.m) < 0.6 && (e.devs || (e.devs = [])).length < 10) e.devs.push(r.pitch - e.m); // til stemnings-tjekket
           const hp = r.npitch != null ? r.npitch : r.pitch; if (hp != null) e.heard = hp;
         }
         const same = prev && (e.c ? prev.c === e.c : prev.m === e.m) && (e.b - (prev.b + prev.d)) < 1.01;
@@ -1436,6 +1440,20 @@ const Game = {
           if (!st.ev.some(e => e.c && e.b <= t + 1e-6 && t < e.b + e.d - 1e-6)) continue; exp++; if (st.allOns.some(o => Math.abs(o - t) <= tol)) got++; }
         if (exp >= 8) { const ra = got / exp; if (!S.rhy) S.rhy = {}; S.rhy[instr + ':' + def.id] = Math.round(ra * 100);
           rhyHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Rytme</span><div class="small"><b style="color:${ra >= 0.8 ? 'var(--ok)' : ra >= 0.55 ? 'var(--amber)' : 'var(--bad)'}">${Math.round(ra * 100)} %</b> af slagene i mønstret kom i takt.${ra < 0.8 ? ' Hold anslagshånden i gang hele tiden – ned på slaget, op imellem – også når du ikke rammer strengene.' : ' Flot, stram rytme!'}</div></div>`; } } }
+    // stemnings-tjek: ligger tonerne konsekvent for højt eller lavt, er guitaren nok ikke stemt
+    let tuneHtml = '';
+    if (M.INSTR[instr].view === 'tab' && st.built.kind !== 'chords') {
+      const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+      const all = [], byS = {}; for (const e of st.ev) if (e.devs && e.devs.length >= 2) { const dv = med(e.devs); all.push(dv); (byS[e.s] || (byS[e.s] = [])).push(dv); }
+      const semi = st.ev.filter(e => e.state === 'miss' && e.heard != null && !e.t).map(e => e.heard - e.m), dn = semi.filter(d => Math.abs(d + 1) < 0.35).length, up = semi.filter(d => Math.abs(d - 1) < 0.35).length;
+      const ins = M.INSTR[instr], sn = si => (ins.strings.length === 6 && si === ins.strings.length - 1) ? 'e' : M.name(ins.strings[si]).replace(/-?\d+$/, '');
+      let msg = '';
+      if (Math.max(dn, up) >= 5 && Math.max(dn, up) >= st.miss * 0.5) msg = `Mange toner lød en halv tone for ${dn > up ? 'dybt' : 'højt'} – er guitaren stemt ${dn > up ? 'ned' : 'op'}? Stem den til standard (E A D G B e).`;
+      else if (all.length >= 8 && Math.abs(med(all)) > 0.2) msg = `Guitaren ligger ca. ${med(all) > 0 ? '+' : '−'}${Math.round(Math.abs(med(all)) * 100)} cent for ${med(all) > 0 ? 'højt' : 'lavt'}. Stem den, så bliver genkendelsen skarpere.`;
+      else { const bad = Object.keys(byS).map(Number).filter(k => byS[k].length >= 4 && Math.abs(med(byS[k])) > 0.28).sort((a, b) => Math.abs(med(byS[b])) - Math.abs(med(byS[a])))[0];
+        if (bad != null) msg = `${sn(bad)}-strengen ligger ca. ${med(byS[bad]) > 0 ? '+' : '−'}${Math.round(Math.abs(med(byS[bad])) * 100)} cent ved siden af. Stem den.`; }
+      if (msg) tuneHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Stemning</span><div class="small" style="flex:1">${msg}</div><button class="chip" id="rTune">Stem</button></div>`;
+    }
     let techHtml = '';
     if (st.hasTech) {
       const TN = { h:'Hammer-on', p:'Pull-off', s:'Slide', b:'Bend' }, TT = { h:'Slå fingeren hårdt og hurtigt ned lige bag båndet – så klinger tonen uden nyt anslag.', p:'Træk fingeren lidt nedad mod gulvet, når du slipper – så plukker den strengen.', s:'Hold trykket hele vejen, og slip først, når du er fremme ved båndet.', b:'Spil måltonen to bånd højere først, så du ved, hvor du skal hen – og bøj med tre fingre.' };
@@ -1452,12 +1470,13 @@ const Game = {
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
-      ${barsHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
+      ${barsHtml}${tuneHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b class="lvlglow" style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
       <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Fortsæt træning' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
     if ($('#rN')) $('#rN').onclick = () => { sheetClose = null; closeSheet(); render(); openPre(nxt); };
     if ($('#rD')) $('#rD').onclick = closeSheet;
+    if ($('#rTune')) $('#rTune').onclick = () => { sheetClose = null; closeSheet(); tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
     if ($('#rE')) $('#rE').onclick = () => { sheetClose = null; closeSheet(); setTimeout(() => openPre(M.easyOf(def)), 220); };
     if ($('#rP')) $('#rP').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, { practice: { from: hard.from, to: hard.to, speed: Math.min(0.7, S.speed), loops: 3 } }); };
   },

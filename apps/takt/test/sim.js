@@ -4,7 +4,7 @@ window.simRun = async function (o) {
   const def = M.findEx(o.instr, o.ex); if (!def) throw new Error('ukendt øvelse ' + o.ex);
   A.startMic = async () => true;
   let res = null; const fin = Game.finish.bind(Game);
-  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; };
+  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; const tc = document.querySelector('#rTune'); res.tune = tc ? tc.parentElement.textContent.trim().slice(0, 90) : ''; };
   await Game.start(def, {});
   const st = Game.st, ctx = A.ctx, sr = ctx.sampleRate, spb = st.spb;
   const dur = st.built.beats * spb + 3, N = Math.ceil(dur * sr);
@@ -40,12 +40,12 @@ window.simRun = async function (o) {
     notes.forEach((m, k) => {
       const src = (o.long ? longTone(Math.round(m - bend)) : A.ksBuffer(Math.round(m - bend), kind).getChannelData(0)), t0 = x.t + k * 0.016;
       const a = Math.floor(t0 * sr), len = Math.min(src.length - 2, Math.floor((end - t0) * sr)), g = lvl * (e.c ? 0.6 : 1) * (leg ? (o.legLevel || 0.55) : 1);
-      let pos = leg ? Math.floor(0.03 * sr) : 0; const R2 = Math.pow(2, bendTo / 12);
+      let pos = leg ? Math.floor(0.03 * sr) : 0; const R2 = Math.pow(2, bendTo / 12), R0 = Math.pow(2, ((o.detune || 0) + (o.detuneStr && e.s === o.detuneStr[0] ? o.detuneStr[1] : 0)) / 1200); // o.detune: hele guitaren ude af stemning (cent)
       for (let n = 0; n < len && a + n < N; n++) {
         const fade = Math.min(1, (len - n) / (0.012 * sr)), i0 = Math.floor(pos); if (i0 + 1 >= src.length) break;
         const v = src[i0] + (src[i0 + 1] - src[i0]) * (pos - i0);
         d[a + n] += v * g * fade * (o.ring && a + n >= nxt * sr ? o.ring : 1);
-        pos += bend ? 1 + (R2 - 1) * Math.min(1, Math.max(0, (n / sr - 0.05) / 0.14)) : 1;
+        pos += R0 * (bend ? 1 + (R2 - 1) * Math.min(1, Math.max(0, (n / sr - 0.05) / 0.14)) : 1);
       }
     });
   });

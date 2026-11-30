@@ -1046,5 +1046,52 @@
   },
   "min": 0.8,
   "max": 1
+ },
+ {
+  "n": "stemning: stemt guitar – ingen besked",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1,
+  "tune": false
+ },
+ {
+  "n": "stemning: +35 cent for højt",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "detune": 35
+  },
+  "min": 0.85,
+  "max": 1,
+  "tune": "for højt"
+ },
+ {
+  "n": "stemning: halv tone ned",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "detune": -100
+  },
+  "min": 0,
+  "max": 0.4,
+  "tune": "halv tone"
+ },
+ {
+  "n": "stemning: G-streng ude",
+  "o": {
+   "instr": "eguitar",
+   "ex": "g-scale",
+   "detuneStr": [
+    3,
+    -40
+   ]
+  },
+  "min": 0.7,
+  "max": 1,
+  "tune": "G-strengen"
  }
 ]

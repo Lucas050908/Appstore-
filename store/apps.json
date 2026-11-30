@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil: 1-minuts skift og Find tonen – plus Jam, stemmeapparat og metronom"
       ],
-      "whatsNew": "Rytme-score i akkordsange, nyt minut-spil Find tonen, rekorder på Mig og 120 % tempo. (1.17: ren elguitar-lyd. 1.16: 1-minuts skift.)",
-      "version": "1.18.0",
-      "build": "26",
+      "whatsNew": "Stemnings-tjek efter hver sang, akkordgreb under spillet og dagens minut-spil. (1.18: rytme-score og Find tonen.)",
+      "version": "1.19.0",
+      "build": "27",
       "size": 330827,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
