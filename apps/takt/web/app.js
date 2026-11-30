@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.22.1';
+const VERSION = '1.22.2';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.22.1: Missede akkorder: Takt siger, hvilken streng der ikke klinger i grebet – fx Am: B-strengen klinger ikke',
+const NEWS = ['1.22.2: Stemmeapparatet viser strengene som E A D G B e på én linje',
+  '1.22.1: Missede akkorder: Takt siger, hvilken streng der ikke klinger i grebet – fx Am: B-strengen klinger ikke',
   'Rytme-scoren vises kun i øvelser og sange med et rigtigt slagmønster',
   '1.22.0: Lyt først spiller nu slagmønstret i akkordsange – ned- og opslag, så du kan høre rytmen',
   'Stopper du Lyt først, stopper lyden med det samme',
@@ -777,7 +778,7 @@ function tuner(el) {
   const tOpts = Object.assign(analyzeOpts(instr, false), { minF: Math.min(ins.minF, lowF) });
   let target = 'auto', raf = 0, sm = null, inTuneSince = 0, alive = true, lastSeen = 0;
   el.innerHTML = `${tun ? `<div class="row" style="justify-content:center;margin-bottom:12px"><button class="chip" id="tTun">Stemning: ${esc(tun[ti][0])} ▾</button></div>` : ''}
-    <div class="chips" id="tStr" style="justify-content:center">${strings ? `<button class="chip on" data-t="auto">Auto</button>` + strings.map((m, i) => `<button class="chip" data-t="${m}">${M.name(m)}</button>`).join('') : `<span class="mut small">Kromatisk stemmeapparat</span>`}</div>
+    <div class="chips" id="tStr" style="justify-content:center;gap:6px">${strings ? `<button class="chip on" data-t="auto">Auto</button>` + strings.map((m, i) => `<button class="chip" data-t="${m}" style="min-width:40px;padding-left:0;padding-right:0;text-align:center;justify-content:center;font-family:Barlow,sans-serif;font-weight:700;font-size:17px">${strings.length === 6 && i === 5 && M.name(m).startsWith('E') ? 'e' : M.name(m).replace(/-?\d+$/, '')}</button>`).join('') : `<span class="mut small">Kromatisk stemmeapparat</span>`}</div>
     <div class="postit tape" id="tCard" style="background:var(--white);margin:26px 6px 0;padding-top:22px;transition:background .25s">
       <svg viewBox="0 0 300 150" width="100%" style="display:block">
         <path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14" stroke-linecap="round"/>
