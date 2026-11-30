@@ -1053,7 +1053,7 @@ const Game = {
     if (st.demoEv) {
       while (st.demoNext < st.demoEv.length && st.demoEv[st.demoNext].b < beat + 0.35 / spb + 0.5) {
         const e = st.demoEv[st.demoNext], t = st.origin + e.b * spb;
-        if (t > now - 0.02) A.play(e.m, t, e.d * spb * 0.9, A.synthKind(st.instr), 0.9);
+        if (t > now - 0.02) { if (e.c) { try { A.strum(M.shapeNotes(e.c, st.instr === 'eguitar' ? 'guitar' : st.instr), t, e.d * spb * 0.9, A.synthKind(st.instr), 0.8); } catch (err) {} } else A.play(e.m, t, e.d * spb * 0.9, A.synthKind(st.instr), 0.9); }
         st.demoNext++;
       }
     }
@@ -1382,7 +1382,10 @@ const Game = {
     }
     // gehør: Takts toner som hule ringe
     if (st.demoEv) for (const e of st.demoEv) {
-      const x = X(e.b); if (x < 30 * d || x > W + 40 * d || e.s == null) continue;
+      const x = X(e.b); if (x < 30 * d || x > W + 40 * d) continue;
+      if (e.c) { const pl = e.b < beat; c.strokeStyle = pl ? 'rgba(230,225,216,.35)' : 'rgba(230,225,216,.9)'; c.lineWidth = 2.5 * d; this.rr(c, x - 6 * d, top - 14 * d, 12 * d, bot - top + 28 * d, 6 * d); c.stroke();
+        c.fillStyle = pl ? 'rgba(230,225,216,.4)' : '#e6e1d8'; c.font = `700 ${22 * d}px Barlow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(M.chordLabel(e.c), x + 12 * d, top + gap * 0.5); continue; }
+      if (e.s == null) continue;
       const y = laneY(e.s), played = e.b < beat;
       c.strokeStyle = played ? 'rgba(230,225,216,.35)' : 'rgba(230,225,216,.9)'; c.lineWidth = 2.5 * d; c.beginPath(); c.arc(x, y, R * 0.92, 0, Math.PI * 2); c.stroke();
       c.fillStyle = played ? 'rgba(230,225,216,.4)' : '#e6e1d8'; c.font = `700 ${R * 0.95}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(e.f), x, y + 1 * d);

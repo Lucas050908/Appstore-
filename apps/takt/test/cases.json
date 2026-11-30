@@ -745,5 +745,14 @@
   },
   "min": 0,
   "max": 0.25
+ },
+ {
+  "n": "gehør: el akkord-ekko",
+  "o": {
+   "instr": "eguitar",
+   "ex": "ear-c3"
+  },
+  "min": 0.85,
+  "max": 1
  }
 ]

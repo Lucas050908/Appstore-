@@ -427,6 +427,11 @@ const M = (() => {
     }
     return ex(id, title, sub, { kind:'notes', bpm, ts:4, src: src.join(' '), demo: demo.join(' '), echo:true, lvl });
   };
+  const echoChordEx = (id, title, sub, phrases, bpm, lvl) => {
+    let src = [], demo = [];
+    for (const ph of phrases) { const len = ph.split(/\s+/).reduce((a, t) => a + (parseFloat(t.split(':')[1]) || 4), 0); demo.push(ph, 'r:' + len); src.push('r:' + len, ph); }
+    return ex(id, title, sub, { kind:'chords', bpm, ts:4, src: src.join(' '), demo: demo.join(' '), echo:true, lvl });
+  };
   const earCourse = id => ({ id, title:'Gehør', color:'#9cc0ea', tip:'Takt spiller en lille figur – lyt, og spil den bagefter. Det træner øret og lærer dig at finde tonerne selv.',
     lesson:[{ t:'Lyt først', d:'Når Takt spiller, vises tonerne som hule ringe. Lyt til, om tonerne går op eller ned, og hvor store springene er.' }, { t:'Spil bagefter', d:'Så kommer de samme toner som fyldte perler – nu er det din tur. Start altid fra den første tone, som Takt viser.' }],
     items:[
@@ -435,6 +440,9 @@ const M = (() => {
       echoEx('ear-3', 'Op og ned', 'Små skridt på A-strengen', ['A2 B2 C3', 'C3 B2 A2', 'A2 C3 B2', 'B2 A2 B2 C3'], 84, 2),
       echoEx('ear-4', 'Riff-stumper', 'Korte rockfigurer', ['E2:.5 E2:.5 G2', 'E2:.5 E2:.5 A2', 'G2 A2 E2', 'E2:.5 G2:.5 A2:.5 G2:.5 E2'], 92, 2),
       echoEx('ear-5', 'Blå toner', 'Pentatonisk i E', ['E2 G2 A2', 'A2 G2 E2', 'D3 B2 A2 G2', 'E2 G2 A2 A#2 B2'], 88, 3),
+      echoChordEx('ear-c1', 'Akkord-ekko', 'Em og G – slå det samme an', ['Em:4', 'G:4', 'Em:4', 'G:4'], 80, 1),
+      echoChordEx('ear-c2', 'Dur eller mol', 'C og Am', ['C:4', 'Am:4', 'Am:4', 'C:4'], 80, 2),
+      echoChordEx('ear-c3', 'Fire akkorder', 'G, D, Em og C', ['G:2 D:2', 'Em:2 C:2', 'G:2 Em:2', 'D:2 C:2'], 84, 3),
     ] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e2'), 0, earCourse('e11'));
   COURSES.guitar.splice(COURSES.guitar.findIndex(c => c.id === 'g3'), 0, earCourse('g9'));
