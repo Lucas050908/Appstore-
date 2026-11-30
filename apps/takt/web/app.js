@@ -432,9 +432,56 @@ const analyzeOpts = (instr, chroma) => { const x = M.INSTR[instr]; return { minF
 // ---------------- Værktøj: stemmeapparat + metronom ----------------
 function viewTool(v) {
   v.innerHTML = `<div class="row" style="margin-bottom:14px"><h1 class="title">Værktøj</h1></div>
-    <div class="seg" id="tseg"><button data-s="tuner" class="${toolSeg === 'tuner' ? 'on' : ''}">Stemmeapparat</button><button data-s="metro" class="${toolSeg === 'metro' ? 'on' : ''}">Metronom</button><button data-s="chords" class="${toolSeg === 'chords' ? 'on' : ''}">Akkorder</button></div><div id="tbody" style="margin-top:18px"></div>`;
+    <div class="seg" id="tseg"><button data-s="tuner" class="${toolSeg === 'tuner' ? 'on' : ''}">Stemning</button><button data-s="metro" class="${toolSeg === 'metro' ? 'on' : ''}">Metronom</button><button data-s="chords" class="${toolSeg === 'chords' ? 'on' : ''}">Akkorder</button><button data-s="fret" class="${toolSeg === 'fret' ? 'on' : ''}">Gribebræt</button></div><div id="tbody" style="margin-top:18px"></div>`;
   v.querySelectorAll('#tseg button').forEach(b => b.onclick = () => { if (toolSeg !== b.dataset.s) { toolSeg = b.dataset.s; render(); } });
-  if (toolSeg === 'chords') viewChords($('#tbody'), true); else (toolSeg === 'tuner' ? tuner : metronome)($('#tbody'));
+  if (toolSeg === 'chords') viewChords($('#tbody'), true); else if (toolSeg === 'fret') fretTool($('#tbody')); else (toolSeg === 'tuner' ? tuner : metronome)($('#tbody'));
+}
+
+// Gribebræt: spil en tone – se navnet og alle steder den ligger. Tryk på halsen for at høre en tone.
+function fretTool(el) {
+  const instr = S.instr, ins = M.INSTR[instr];
+  if (ins.view !== 'tab') { el.innerHTML = '<p class="mut" style="text-align:center;margin-top:30px">Gribebrættet findes til guitar, elguitar, bas og ukulele.</p>'; return; }
+  const ns = ins.strings.length, F = Math.min(ins.frets, 15), L = 46, FW = 46, T = 16, G = 28, W = L + F * FW + 12, H = T + (ns - 1) * G + 30;
+  const Y = si => T + (ns - 1 - si) * G, CX = f => f === 0 ? L - 14 : L + (f - 0.5) * FW, pc = m => M.name(m).replace(/-?\d+$/, '');
+  let g = `<rect x="${L}" y="${T - 10}" width="${F * FW}" height="${(ns - 1) * G + 20}" rx="6" fill="#2b1a12"/>`;
+  for (const m of [3, 5, 7, 9, 15]) if (m <= F) g += `<circle cx="${CX(m)}" cy="${T + (ns - 1) * G / 2}" r="4" fill="#d9d4cb" opacity=".3"/>`;
+  if (12 <= F) g += `<circle cx="${CX(12)}" cy="${T + (ns - 1) * G * 0.25}" r="4" fill="#d9d4cb" opacity=".3"/><circle cx="${CX(12)}" cy="${T + (ns - 1) * G * 0.75}" r="4" fill="#d9d4cb" opacity=".3"/>`;
+  g += `<rect x="${L - 3}" y="${T - 10}" width="5" height="${(ns - 1) * G + 20}" fill="#eef0f3"/>`;
+  for (let f = 1; f <= F; f++) g += `<rect x="${L + f * FW - 1}" y="${T - 10}" width="2" height="${(ns - 1) * G + 20}" fill="#a9adb4"/><text x="${CX(f)}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#5f646c">${f}</text>`;
+  for (let si = 0; si < ns; si++) g += `<rect x="${L}" y="${Y(si) - 0.5}" width="${F * FW}" height="${1 + (si < 3 ? (3 - si) * 0.6 : 0)}" fill="#dfe2e6"/><text x="4" y="${Y(si) + 4}" font-size="13" font-weight="700" fill="#c9ccd1" font-family="Barlow, sans-serif">${ns === 6 && si === 5 ? 'e' : esc(pc(ins.strings[si]))}</text>`;
+  let hits = ''; for (let si = 0; si < ns; si++) for (let f = 0; f <= F; f++) hits += `<rect data-m="${ins.strings[si] + f}" x="${f === 0 ? 0 : L + (f - 1) * FW}" y="${Y(si) - G / 2}" width="${f === 0 ? L : FW}" height="${G}" fill="transparent"/>`;
+  el.innerHTML = `<div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:16px"><div class="tuner-note" id="fNote" style="font-size:84px;min-width:84px">–</div>
+      <div><div style="font-weight:600" id="fInfo">Spil en tone</div><div class="mut small" id="fSub">Takt viser, hvad den hedder, og hvor den ligger på halsen</div></div></div>
+    <div style="overflow-x:auto;margin:16px -18px 0;padding:0 18px"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block" font-family="Inter, sans-serif">${g}<g id="fDots"></g><g id="fHit">${hits}</g></svg></div>
+    <div class="mut small" style="margin-top:10px"><span style="color:var(--amber);font-weight:700">●</span> præcis den tone &nbsp; <span style="color:#e6e1d8;font-weight:700">○</span> samme tone i en anden oktav · tryk på halsen for at høre en tone</div>
+    <p class="mut small" id="fMic" style="margin-top:14px"></p>`;
+  const show = (m, src) => {
+    $('#fNote').textContent = pc(m); $('#fInfo').textContent = M.name(m) + (src ? ' · ' + src : '');
+    const pos = []; let d = '';
+    for (let si = 0; si < ns; si++) for (let f = 0; f <= F; f++) {
+      const mm = ins.strings[si] + f, x = CX(f), y = Y(si);
+      if (mm === m) { pos.push((ns === 6 && si === 5 ? 'e' : pc(ins.strings[si])) + (f ? ' ' + f : ' løs')); d += `<circle cx="${x}" cy="${y}" r="11" fill="#ffb23e"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0a0a0b">${esc(pc(m))}</text>`; }
+      else if ((mm - m) % 12 === 0) d += `<circle cx="${x}" cy="${y}" r="8" fill="#070707" stroke="#e6e1d8" stroke-width="2"/>`;
+    }
+    $('#fDots').innerHTML = d; $('#fSub').textContent = pos.length ? 'Ligger på: ' + pos.join(' · ') : 'Uden for halsen her';
+  };
+  el.querySelectorAll('#fHit rect').forEach(r => r.onclick = () => { const m = +r.dataset.m; A.tone(m, 1.2, ins.electric ? 'sawtooth' : 'triangle'); show(m, 'trykket'); hold = performance.now() + 1500; });
+  let raf = 0, alive = true, last = null, same = 0, hold = 0;
+  leaveView = () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); };
+  (async () => {
+    if (!(await needMic(ins.minF)) || !alive) { $('#fMic').textContent = 'Mikrofonen er ikke tilgængelig – tryk på halsen for at høre tonerne.'; return; }
+    keepAwake(true);
+    $('#fMic').textContent = (isCable(A.input.label) ? 'Kabel: ' : 'Lytter via ') + (A.input.label || 'mikrofonen');
+    const o = analyzeOpts(instr, false);
+    const loop = () => {
+      if (!alive) return; raf = requestAnimationFrame(loop);
+      const r = A.analyze(o); if (!r) return;
+      const p = r.npitch != null ? r.npitch : r.pitch; if (p == null) return;
+      const m = Math.round(p); same = m === last ? same + 1 : 0; last = m;
+      if (same === 3 && performance.now() > hold && m >= ins.strings[0] - 1 && m <= ins.strings[ns - 1] + F + 1) show(m, 'hørt');
+    };
+    loop();
+  })();
 }
 
 function tuner(el) {
@@ -448,15 +495,15 @@ function tuner(el) {
     <div class="chips" id="tStr" style="justify-content:center">${strings ? `<button class="chip on" data-t="auto">Auto</button>` + strings.map((m, i) => `<button class="chip" data-t="${m}">${M.name(m)}</button>`).join('') : `<span class="mut small">Kromatisk stemmeapparat</span>`}</div>
     <div class="postit tape" id="tCard" style="background:var(--white);margin:26px 6px 0;padding-top:22px;transition:background .25s">
       <svg viewBox="0 0 300 150" width="100%" style="display:block">
-        <path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="14" stroke-linecap="round"/>
-        <path d="M137.5 21 A120 120 0 0 1 162.5 21" fill="none" stroke="#3f8f4a" stroke-width="14"/>
-        ${[-50,-25,0,25,50].map(c => { const a = (c / 50) * 75 * Math.PI / 180; return `<text x="${150 + 100 * Math.sin(a)}" y="${146 - 100 * Math.cos(a)}" text-anchor="middle" font-size="11" fill="#736c5b">${c > 0 ? '+' + c : c}</text>`; }).join('')}
-        <g id="tNeedle" style="transition: transform .08s linear; transform-origin:150px 140px"><line x1="150" y1="140" x2="150" y2="32" stroke="#1d1b17" stroke-width="3.5" stroke-linecap="round"/></g>
-        <circle cx="150" cy="140" r="8" fill="#1d1b17"/>
+        <path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M137.5 21 A120 120 0 0 1 162.5 21" fill="none" stroke="#8fd694" stroke-width="14"/>
+        ${[-50,-25,0,25,50].map(c => { const a = (c / 50) * 75 * Math.PI / 180; return `<text x="${150 + 100 * Math.sin(a)}" y="${146 - 100 * Math.cos(a)}" text-anchor="middle" font-size="11" fill="#9aa0a8">${c > 0 ? '+' + c : c}</text>`; }).join('')}
+        <g id="tNeedle" style="transition: transform .08s linear; transform-origin:150px 140px"><line x1="150" y1="140" x2="150" y2="32" stroke="#ffb23e" stroke-width="3.5" stroke-linecap="round"/></g>
+        <circle cx="150" cy="140" r="8" fill="#ffb23e"/>
       </svg>
       <div class="tuner-note" id="tNote" style="margin-top:-6px">–</div>
       <div style="text-align:center;font-weight:600" id="tHint">Spil en streng</div>
-      <div style="text-align:center;color:#736c5b;font-size:13px;margin-top:2px" id="tHz">&nbsp;</div>
+      <div style="text-align:center;color:var(--mut);font-size:13px;margin-top:2px" id="tHz">&nbsp;</div>
     </div>
     <div class="row" style="margin-top:22px;justify-content:center"><button class="btn" id="tRef">${I.ear}Referencetone</button></div>
     <p class="mut small" style="text-align:center;margin-top:16px" id="tMicInfo"></p>`;
@@ -480,7 +527,7 @@ function tuner(el) {
       const r = A.analyze(tOpts); if (!r) return;
       const now = performance.now();
       if (r.pitch == null) {
-        if (now - lastSeen > 900) { $('#tHint').textContent = strings ? 'Spil en streng' : 'Spil eller syng en tone'; $('#tCard').style.background = 'var(--white)'; sm = null; }
+        if (now - lastSeen > 900) { $('#tHint').textContent = strings ? 'Spil en streng' : 'Spil eller syng en tone'; $('#tCard').classList.remove('ok'); sm = null; }
         return;
       }
       lastSeen = now;
@@ -493,8 +540,8 @@ function tuner(el) {
       setNeedle(cents);
       $('#tNote').textContent = M.name(ref).replace(/-?\d+$/, '');
       $('#tHz').textContent = M.freq(sm).toFixed(1) + ' Hz · ' + (cents >= 0 ? '+' : '') + cents.toFixed(0) + ' cent · ' + M.name(ref);
-      if (Math.abs(cents) <= 5) { if (!inTuneSince) inTuneSince = now; if (now - inTuneSince > 500) { $('#tHint').textContent = 'Stemt ✓'; $('#tCard').style.background = 'var(--green)'; if (now - inTuneSince < 540) haptic(20); } else $('#tHint').textContent = 'Næsten…'; }
-      else { inTuneSince = 0; $('#tCard').style.background = 'var(--white)'; $('#tHint').textContent = cents < 0 ? (strings ? 'For dyb – stram strengen' : 'For dyb') : (strings ? 'For høj – løsn strengen' : 'For høj'); }
+      if (Math.abs(cents) <= 5) { if (!inTuneSince) inTuneSince = now; if (now - inTuneSince > 500) { $('#tHint').textContent = 'Stemt ✓'; $('#tCard').classList.add('ok'); if (now - inTuneSince < 540) haptic(20); } else $('#tHint').textContent = 'Næsten…'; }
+      else { inTuneSince = 0; $('#tCard').classList.remove('ok'); $('#tHint').textContent = cents < 0 ? (strings ? 'For dyb – stram strengen' : 'For dyb') : (strings ? 'For høj – løsn strengen' : 'For høj'); }
     };
     loop();
   })();

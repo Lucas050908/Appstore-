@@ -136,6 +136,9 @@ input[type=range] { width:100%; accent-color: var(--amber); }
 @media (orientation: landscape) and (max-height: 500px) { #tabs button { padding:5px 0 4px; flex-direction:row; justify-content:center; gap:8px; } #tabs button svg { width:20px; height:20px; } }
 
 /* værktøj */
+#tCard { transition: border-color .25s, box-shadow .25s; }
+#tCard.ok { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok), 0 0 28px rgba(143,214,148,.25); }
+#tCard.ok .tuner-note { color: var(--ok); }
 .tuner-note { font-family:var(--disp); font-weight:700; font-size:110px; line-height:.9; text-align:center; }
 .favm { position:absolute; top:6px; right:9px; font-size:17px; color:var(--amber); opacity:.9; }
 .favb { position:absolute; top:-4px; right:0; width:46px; height:46px; border-radius:50%; font-size:26px; line-height:1; color:var(--mut); background:var(--paper2); border:1px solid var(--line); }
