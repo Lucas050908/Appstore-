@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.22.2';
+const VERSION = '1.23.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.22.2: Stemmeapparatet viser strengene som E A D G B e på én linje',
+const NEWS = ['1.23.0: Favoritsange: tryk på stjernen på en sang – find dine favoritter under ★ i Sange',
+  '1.22.2: Stemmeapparatet viser strengene som E A D G B e på én linje',
   '1.22.1: Missede akkorder: Takt siger, hvilken streng der ikke klinger i grebet – fx Am: B-strengen klinger ikke',
   'Rytme-scoren vises kun i øvelser og sange med et rigtigt slagmønster',
   '1.22.0: Lyt først spiller nu slagmønstret i akkordsange – ned- og opslag, så du kan høre rytmen',
@@ -376,9 +377,10 @@ function viewSongs(v) {
   const all = M.songs(S.instr).sort((a, b) => (a.lvl || 1) - (b.lvl || 1));
   const mineIds = new Set(M.COURSES[S.instr].filter(c => c.title === 'Din musik').flatMap(c => c.items.map(x => x.id)));
   const gs = M.GENRES.filter(([k]) => k === 'alle' || all.some(e => e.g === k)); if (mineIds.size) gs.splice(1, 0, ['din', 'Din stil']);
+  const sf = (S.sfav || {})[S.instr] || []; if (sf.length) gs.splice(1, 0, ['fav', '★ ' + sf.length]);
   if (!gs.some(g => g[0] === songGenre)) songGenre = 'alle';
   const q = songQ.trim().toLowerCase();
-  const shown = (songGenre === 'alle' ? all : songGenre === 'din' ? all.filter(e => mineIds.has(e.id)) : all.filter(e => e.g === songGenre)).filter(e => (!q || (e.title + ' ' + e.sub).toLowerCase().includes(q)) && (!songNew || !bestOf(S.instr, e.id)));
+  const shown = (songGenre === 'alle' ? all : songGenre === 'fav' ? all.filter(e => sf.includes(e.id)) : songGenre === 'din' ? all.filter(e => mineIds.has(e.id)) : all.filter(e => e.g === songGenre)).filter(e => (!q || (e.title + ' ' + e.sub).toLowerCase().includes(q)) && (!songNew || !bestOf(S.instr, e.id)));
   const gl = k => (M.GENRES.find(g => g[0] === k) || [0, ''])[1];
   let h = `<div class="row" style="margin-bottom:6px"><h1 class="title">Sange</h1><span class="sp"></span><button class="chip" id="instrBtn">${M.INSTR[S.instr].name} ▾</button></div>
     <p class="mut small" style="margin:0 0 14px">${all.length} sange og riffs · frie melodier og Takts egne numre</p>
@@ -450,8 +452,9 @@ function openPre(e) {
   let built; try { built = M.build(e, S.instr, S.voiceLow ? -12 : 0); } catch (err) { toast(err.message); return; }
   const n = built.events.length, secs = Math.round(built.beats * 60 / e.bpm);
   const chordList = e.kind === 'chords' ? [...new Set(built.events.map(x => x.c))] : [];
+  const sid = e.base || e.id, isFav = e.song && ((S.sfav || {})[S.instr] || []).includes(sid);
   const html = `<div class="row"><div style="flex:1"><div class="disp" style="font-size:30px;line-height:1">${esc(e.title)}</div>
-      <div class="mut small">${esc(e.sub)} · ${ins.name} · ${e.bpm} BPM · ${n} ${e.kind === 'chords' ? 'anslag' : 'toner'} · ca. ${secs} sek</div></div>${b ? starsHtml(b.stars) : ''}</div>
+      <div class="mut small">${esc(e.sub)} · ${ins.name} · ${e.bpm} BPM · ${n} ${e.kind === 'chords' ? 'anslag' : 'toner'} · ca. ${secs} sek</div></div>${b ? starsHtml(b.stars) : ''}${e.song ? `<button id="sFav" aria-label="Favorit" class="favb ${isFav ? 'on' : ''}" style="position:static;flex:none;width:42px;height:42px;font-size:22px;margin-left:10px">★</button>` : ''}</div>
     ${b ? `<div class="mut small" style="margin-top:6px">Bedste: ${b.score} point · ${Math.round(b.acc * 100)} % ramt</div>` : ''}
     ${(() => { const hs = (S.hist || {})[S.instr + ':' + e.id]; if (!hs || hs.length < 2) return ''; return `<div style="margin-top:10px"><div class="lbl" style="margin-bottom:4px">Dine sidste ${hs.length} forsøg</div><div style="display:flex;gap:3px;align-items:flex-end;height:38px">${hs.map(v => `<div title="${v} %" style="flex:1;max-width:22px;border-radius:3px;height:${Math.max(10, v)}%;background:${v >= 90 ? 'var(--ok)' : v >= 60 ? 'var(--amber)' : 'var(--bad)'}"></div>`).join('')}</div></div>`; })()}
     ${M.canEasy(e) || e.easy ? `<div style="margin-top:14px"><div class="chips" id="ver"><button class="chip ${!e.easy ? 'on' : ''}" data-v="0">Fuld version</button><button class="chip ${e.easy ? 'on' : ''}" data-v="1">Let version</button></div><div class="mut small" style="margin-top:6px">${e.easy ? 'Kun tonerne på slagene – samme greb og samme tempo. Når den sidder, så tag den fulde version.' : 'For hurtig? Den lette version har kun tonerne på slagene.'}</div></div>` : ''}
@@ -475,6 +478,7 @@ function openPre(e) {
   $('#tWait').onclick = ev => { S.wait = !S.wait; ev.currentTarget.classList.toggle('on', S.wait); save(); };
   $('#tMet').onclick = ev => { S.metro = !S.metro; ev.currentTarget.classList.toggle('on', S.metro); save(); };
   $('#tBand').onclick = ev => { S.band = !S.band; ev.currentTarget.classList.toggle('on', S.band); save(); if (S.band) toast('Husk høretelefoner – Takt lytter med mikrofonen'); };
+  if ($('#sFav')) $('#sFav').onclick = ev => { if (!S.sfav) S.sfav = {}; const l = S.sfav[S.instr] || (S.sfav[S.instr] = []), i = l.indexOf(sid); if (i >= 0) l.splice(i, 1); else l.push(sid); save(); ev.currentTarget.classList.toggle('on', i < 0); haptic(10); toast(i < 0 ? e.title.replace(/ · let$/, '') + ' er nu en favorit' : 'Fjernet fra favoritter', 1400); if (tab === 'songs') render(); };
   if ($('#ver')) $('#ver').querySelectorAll('button').forEach(x => x.onclick = () => { const want = x.dataset.v === '1'; if (want === !!e.easy) return; const base = e.easy ? M.findEx(S.instr, e.base) : e; if (base) openPre(want ? M.easyOf(base) : base); });
   $('#bListen').onclick = () => { closeSheet(); Game.start(e, { listen: true }); };
   if ($('#bTune')) $('#bTune').onclick = () => { closeSheet(); tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };

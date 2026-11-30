@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil: 1-minuts skift og Find tonen – plus Jam, stemmeapparat og metronom"
       ],
-      "whatsNew": "Små forbedringer i stemmeapparatet. (1.22: streng-feedback ved missede akkorder, Lyt først med slagmønster.)",
-      "version": "1.22.2",
-      "build": "33",
+      "whatsNew": "Favoritsange med ★. (1.22: streng-feedback ved akkorder og Lyt først med slagmønster.)",
+      "version": "1.23.0",
+      "build": "34",
       "size": 334923,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
