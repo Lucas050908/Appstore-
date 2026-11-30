@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil, jam med band (også metal), stemmeapparat og metronom"
       ],
-      "whatsNew": "Akkorder genkendes hurtigt igen på langsommere telefoner. (1.29: tonernes afstand og terning i Sange.)",
-      "version": "1.29.2",
-      "build": "49",
+      "whatsNew": "Små rettelser på spilskærmen. (1.29: tonernes afstand, terning i Sange, hurtigere akkorder.)",
+      "version": "1.29.3",
+      "build": "50",
       "size": 343115,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",

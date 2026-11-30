@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.29.2';
+const VERSION = '1.29.3';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.29.2: Akkorder tæller igen lige så hurtigt som før – også på langsommere telefoner',
+const NEWS = ['1.29.3: Liggende: feedback-teksten dækker ikke længere den dybe E-streng',
+  '1.29.2: Akkorder tæller igen lige så hurtigt som før – også på langsommere telefoner',
   '1.29.1: Overrask mig: terningen i Sange vælger en tilfældig sang, du ikke har styr på endnu',
   'Søgefeltet i Sange har fået sin egen linje',
   '1.29.0: Ny indstilling på Mig: Tonernes afstand – mere plads mellem tonerne på scenen',
@@ -1761,7 +1762,7 @@ const Game = {
   },
   drawTab(c, W, H, d, X, nowX, pxB) {
     const st = this.st, ins = M.INSTR[st.instr], ns = ins.strings.length;
-    const padT = 26 * d, padB = 52 * d; // forneden er der plads til feedback-teksten
+    const padT = 26 * d, padB = 62 * d; // forneden er der plads til feedback-teksten
     const gap = Math.min((st.built.kind === 'chords' ? 84 : 96) * d, (H - padT - padB) / (ns - 1)), mid = (padT + H - padB) / 2 + 6 * d, top = mid - gap * (ns - 1) / 2, bot = mid + gap * (ns - 1) / 2;
     const laneY = s => bot - s * gap; // dybeste streng nederst
     // palisander
