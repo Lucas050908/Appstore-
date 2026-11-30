@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.26.0';
+const VERSION = '1.26.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.26.0: Skarpere powerakkorder: Takt lytter også efter den dybeste tone, så D5 ikke forveksles med A5',
+const NEWS = ['1.26.1: Sange kan sorteres efter sværhed, senest spillet eller navn',
+  '1.26.0: Skarpere powerakkorder: Takt lytter også efter den dybeste tone, så D5 ikke forveksles med A5',
   'Akkorder kræver lidt længere klang, før de tæller – færre tilfældige træffere',
   'Gentagne toner genkendes sikrere, når trommerne høres i mikrofonen',
   'Dagens minut-spil viser, når det er klaret',

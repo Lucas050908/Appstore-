@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil: 1-minuts skift og Find tonen – plus Jam, stemmeapparat og metronom"
       ],
-      "whatsNew": "Skarpere powerakkorder og sikrere genkendelse med trommer og metronom. (1.25: takt-for-takt-kort.)",
-      "version": "1.26.0",
-      "build": "39",
+      "whatsNew": "Sortering i Sange. (1.26: skarpere powerakkorder og sikrere genkendelse med trommer og metronom.)",
+      "version": "1.26.1",
+      "build": "40",
       "size": 339019,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
