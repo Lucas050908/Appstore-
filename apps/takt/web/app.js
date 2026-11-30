@@ -288,7 +288,7 @@ function openCourse(c) {
     h += `<div class="item" data-ex="${e.id}"><div class="num ${b && b.stars >= 1 ? 'done' : ''}">${b && b.stars >= 1 ? I.check.replace('<svg', '<svg width="16" height="16"') : i + 1}</div>
       <div style="flex:1;min-width:0"><div class="tt">${esc(e.title)}</div><div class="st">${esc(e.sub)} · ${e.kind === 'chords' ? 'Akkorder' : 'Toner'}</div></div>${b ? starsHtml(b.stars) : ''}</div>`;
   });
-  h += `</div><button class="btn pri block" id="cGo" style="margin-top:14px">${I.play}${p.n ? 'Fortsæt' : 'Start'}: ${esc(first.title)}</button>`;
+  h += `</div><div class="sheetbar"><button class="btn pri block" id="cGo">${I.play}${p.n ? 'Fortsæt' : 'Start'}: ${esc(first.title)}</button></div>`;
   openSheet(h);
   $('#sheet').querySelectorAll('[data-ex]').forEach(el => el.onclick = () => { closeSheet(); openPre(M.findEx(S.instr, el.dataset.ex)); });
   $('#cGo').onclick = () => { closeSheet(); openPre(M.findEx(S.instr, first.id)); };
@@ -388,7 +388,7 @@ function openPre(e) {
     <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Trommer og bas</div><div class="mut small">Spil med et lille band – kun med høretelefoner, ellers forvirrer det lytningen</div></div><button class="toggle ${S.band ? 'on' : ''}" id="tBand"></button></div>
     <p class="mut small" style="margin:14px 0 0">Fulde 3 stjerner kræver 100 % tempo uden "Vent på mig".</p>
     ${Math.ceil(built.beats / built.ts) >= 3 ? `<button class="btn block" id="bPart" style="margin-top:14px;background:transparent">${I.restart}Øv et stykke (vælg takter)</button>` : ''}
-    <div class="row" style="margin-top:10px"><button class="btn" id="bListen">${I.ear}Lyt først</button><button class="btn pri" style="flex:1" id="bStart">${I.play}Start</button></div>`;
+    <div class="row sheetbar"><button class="btn" id="bListen">${I.ear}Lyt først</button><button class="btn pri" style="flex:1" id="bStart">${I.play}Start</button></div>`;
   openSheet(html);
   $('#spd').querySelectorAll('button').forEach(x => x.onclick = () => { if (x.dataset.v === 'tr') S.trainer = true; else { S.trainer = false; S.speed = parseFloat(x.dataset.v); } save(); $('#spd').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); });
   $('#tWait').onclick = ev => { S.wait = !S.wait; ev.currentTarget.classList.toggle('on', S.wait); save(); };
