@@ -500,16 +500,25 @@ const M = (() => {
       let tr = exDef.tr || 0;
       if (instr === 'voice') tr += voiceShift;
       p = mel(exDef.src, tr);
+      if (exDef.easy) p = easyNotes(p);
       if (I.view === 'tab') fretify(p.events, instr, exDef.pos);
     }
     return { def: exDef, instr, kind: exDef.kind, bpm: exDef.bpm, ts: exDef.ts || 4, events: p.events, beats: p.beats };
   }
 
+  // Let version: kun tonerne på slagene (ingen ottende- og sekstendedele) – et trin på vejen til den fulde version
+  function easyNotes(p) {
+    const ev = p.events.filter(e => Math.abs(e.b - Math.round(e.b)) < 0.01);
+    ev.forEach((e, i) => { const nb = ev[i + 1] ? ev[i + 1].b : p.beats; e.d = Math.max(e.d, Math.min(nb - e.b, 4)); if (e.t === 'h' || e.t === 'p' || e.t === 's') delete e.t; });
+    return { events: ev, beats: p.beats };
+  }
+  const canEasy = e => !!e && e.song && e.kind === 'notes' && !e.echo && !e.easy && (() => { try { const ev = mel(e.src).events; return ev.filter(x => Math.abs(x.b - Math.round(x.b)) > 0.01).length >= Math.max(3, ev.length * 0.25); } catch (err) { return false; } })();
+  const easyOf = e => Object.assign({}, e, { id: e.id + '~let', base: e.id, easy: true, title: e.title + ' · let', sub: e.sub });
   function allExercises(instr) { const out = []; for (const c of COURSES[instr]) for (const e of c.items) out.push(Object.assign({ course: c.id }, e)); return out; }
-  function findEx(instr, id) { return allExercises(instr).find(e => e.id === id); }
+  function findEx(instr, id) { if (/~let$/.test(id || '')) { const b = findEx(instr, id.slice(0, -4)); return b && easyOf(b); } return allExercises(instr).find(e => e.id === id); }
 
   return { parse, name, pcName, chordLabel, freq, midiOf, INSTR, STRING_COLORS, CH, chordRoot, shapeNotes, pianoChordNotes, shapeKey, chordNames, tunings,
-           mel, chords, fretify, SONGS, COURSES, build, allExercises, findEx, songs, GENRES, strumOf,
+           mel, chords, fretify, SONGS, COURSES, build, allExercises, findEx, songs, GENRES, strumOf, canEasy, easyOf,
            setH(v) { useH = !!v; }, get useH() { return useH; } };
 })();
 if (typeof module !== 'undefined') module.exports = M;

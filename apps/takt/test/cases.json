@@ -955,5 +955,26 @@
   },
   "min": 0.9,
   "max": 1
+ },
+ {
+  "n": "let version: Stål dist30",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-staal~let",
+   "dist": 30,
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "let version: Glasskår",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-glas~let",
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
  }
 ]

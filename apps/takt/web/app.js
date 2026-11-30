@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.13.0';
+const VERSION = '1.14.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,10 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.13.0: Nyt kursus: Teknik – hammer-on, pull-off, slide, bend, palm mute og vibrato, med tegn på scenen',
+const NEWS = ['1.14.0: Let version af hurtige sange og riffs: kun tonerne på slagene – vælg den på sangens side',
+  'Går det for stærkt, foreslår resultatet den lette version',
+  'Teknik-toner tæller ikke med i streng-statistikken',
+  '1.13.0: Nyt kursus: Teknik – hammer-on, pull-off, slide, bend, palm mute og vibrato, med tegn på scenen',
   'Takt hører legato-toner, du ikke slår an, og bends helt op til måltonen',
   'Resultatet viser, hvordan dine teknikker gik, med et tip til den svageste',
   'Tre nye numre i Din musik: Spejlbillede, Glasskår og Sølvregn',
@@ -389,6 +392,7 @@ function openPre(e) {
       <div class="mut small">${esc(e.sub)} · ${ins.name} · ${e.bpm} BPM · ${n} ${e.kind === 'chords' ? 'anslag' : 'toner'} · ca. ${secs} sek</div></div>${b ? starsHtml(b.stars) : ''}</div>
     ${b ? `<div class="mut small" style="margin-top:6px">Bedste: ${b.score} point · ${Math.round(b.acc * 100)} % ramt</div>` : ''}
     ${(() => { const hs = (S.hist || {})[S.instr + ':' + e.id]; if (!hs || hs.length < 2) return ''; return `<div style="margin-top:10px"><div class="lbl" style="margin-bottom:4px">Dine sidste ${hs.length} forsøg</div><div style="display:flex;gap:3px;align-items:flex-end;height:38px">${hs.map(v => `<div title="${v} %" style="flex:1;max-width:22px;border-radius:3px;height:${Math.max(10, v)}%;background:${v >= 90 ? 'var(--ok)' : v >= 60 ? 'var(--amber)' : 'var(--bad)'}"></div>`).join('')}</div></div>`; })()}
+    ${M.canEasy(e) || e.easy ? `<div style="margin-top:14px"><div class="chips" id="ver"><button class="chip ${!e.easy ? 'on' : ''}" data-v="0">Fuld version</button><button class="chip ${e.easy ? 'on' : ''}" data-v="1">Let version</button></div><div class="mut small" style="margin-top:6px">${e.easy ? 'Kun tonerne på slagene – samme greb og samme tempo. Når den sidder, så tag den fulde version.' : 'For hurtig? Den lette version har kun tonerne på slagene.'}</div></div>` : ''}
     ${ins.view === 'tab' && (!S.lastTune || Date.now() - S.lastTune > 12 * 3600e3) ? `<div class="card" style="margin-top:12px;padding:10px 12px;display:flex;gap:10px;align-items:center"><div style="flex:1" class="small"><b>Stem guitaren først</b><div class="mut">En stemt guitar giver meget bedre genkendelse</div></div><button class="chip" id="bTune">Stem</button></div>` : ''}
     ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) + techLegend(built) : ''}
     ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
@@ -407,6 +411,7 @@ function openPre(e) {
   $('#tWait').onclick = ev => { S.wait = !S.wait; ev.currentTarget.classList.toggle('on', S.wait); save(); };
   $('#tMet').onclick = ev => { S.metro = !S.metro; ev.currentTarget.classList.toggle('on', S.metro); save(); };
   $('#tBand').onclick = ev => { S.band = !S.band; ev.currentTarget.classList.toggle('on', S.band); save(); if (S.band) toast('Husk høretelefoner – Takt lytter med mikrofonen'); };
+  if ($('#ver')) $('#ver').querySelectorAll('button').forEach(x => x.onclick = () => { const want = x.dataset.v === '1'; if (want === !!e.easy) return; const base = e.easy ? M.findEx(S.instr, e.base) : e; if (base) openPre(want ? M.easyOf(base) : base); });
   $('#bListen').onclick = () => { closeSheet(); Game.start(e, { listen: true }); };
   if ($('#bTune')) $('#bTune').onclick = () => { closeSheet(); tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
   if ($('#bPart')) $('#bPart').onclick = () => { closeSheet(); setTimeout(() => pickPart(e, built), 220); };
@@ -1233,7 +1238,7 @@ const Game = {
     const key = instr + ':' + def.id, prev = S.best[key];
     const isBest = !prev || st.score > prev.score || stars > prev.stars;
     if (M.INSTR[instr].view === 'tab' && st.built.kind !== 'chords') { if (!S.strStats) S.strStats = {}; const ss = S.strStats[instr] || (S.strStats[instr] = {});
-      for (const e of st.ev) if (e.s != null) { const v = ss[e.s] || (ss[e.s] = [0, 0]); v[1]++; if (e.state === 'hit') v[0]++; } }
+      for (const e of st.ev) if (e.s != null && !(e.t && e.t !== 'pm' && e.t !== 'v')) { const v = ss[e.s] || (ss[e.s] = [0, 0]); v[1]++; if (e.state === 'hit') v[0]++; } }
     if (!S.hist) S.hist = {}; (S.hist[key] = (S.hist[key] || []).concat([Math.round(acc * 100)])).splice(0, Math.max(0, S.hist[key].length - 12));
     if (isBest) S.best[key] = { stars: Math.max(stars, prev ? prev.stars : 0), score: Math.max(st.score, prev ? prev.score : 0), acc: Math.max(acc, prev ? prev.acc : 0) };
     let xp = Math.round(st.score / 10) + stars * 10;
@@ -1256,7 +1261,7 @@ const Game = {
         <div class="mut small" style="margin-top:8px">${hard ? `Takt ${hard.from + 1}${hard.to !== hard.from ? '–' + (hard.to + 1) + ' var svære' : ' var svær'}` : 'Jævnt hele vejen – flot!'}</div></div>` : '';
     let strHtml = '';
     { const ins = M.INSTR[instr]; if (ins.view === 'tab' && st.built.kind !== 'chords') {
-      const tot = {}, miss = {}; for (const e of st.ev) if (e.s != null) { tot[e.s] = (tot[e.s] || 0) + 1; if (e.state === 'miss') miss[e.s] = (miss[e.s] || 0) + 1; }
+      const tot = {}, miss = {}; for (const e of st.ev) if (e.s != null && !(e.t && e.t !== 'pm' && e.t !== 'v')) { /* teknik-toner har deres eget kort */ tot[e.s] = (tot[e.s] || 0) + 1; if (e.state === 'miss') miss[e.s] = (miss[e.s] || 0) + 1; }
       const worst = Object.keys(miss).map(Number).sort((a, b) => miss[b] / tot[b] - miss[a] / tot[a])[0];
       if (worst != null && miss[worst] >= 2) { const sn = (ins.strings.length === 6 && worst === 5) ? 'e' : M.name(ins.strings[worst]).replace(/-?\d+$/, '');
         strHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Streng</span><div class="small">Flest fejl på <b>${sn}-strengen</b> (${miss[worst]} af ${tot[worst]}). Kig på strengenavnet til venstre på scenen, før du slår an.</div></div>`; }
@@ -1277,12 +1282,13 @@ const Game = {
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
-      ${barsHtml}${strHtml}${techHtml}${prHtml}
+      ${barsHtml}${strHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b class="lvlglow" style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
       <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Fortsæt træning' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
     if ($('#rN')) $('#rN').onclick = () => { sheetClose = null; closeSheet(); render(); openPre(nxt); };
     if ($('#rD')) $('#rD').onclick = closeSheet;
+    if ($('#rE')) $('#rE').onclick = () => { sheetClose = null; closeSheet(); setTimeout(() => openPre(M.easyOf(def)), 220); };
     if ($('#rP')) $('#rP').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, { practice: { from: hard.from, to: hard.to, speed: Math.min(0.7, S.speed), loops: 3 } }); };
   },
 
