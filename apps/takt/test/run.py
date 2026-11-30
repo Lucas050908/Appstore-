@@ -19,7 +19,7 @@ async def one(ctx, port, case, sem, out):
         acc = r.get("hits", -1) / max(1, r.get("total", 1))
         lo, hi = case.get("min", 0), case.get("max", 1)
         ok = not errs and "hits" in r and lo <= acc <= hi and ("lat" not in case or r.get("lat") == case["lat"]) and ("sens" not in case or r.get("sensCard") == case["sens"]) and (case.get("fb", "") in (r.get("fb") or "")) and (("tune" not in case) or (bool(r.get("tune")) == bool(case["tune"]) and (case["tune"] is True or case["tune"] is False or case["tune"] in r.get("tune", "")))) and (r.get("rhy") or 0) >= case.get("rmin", 0) and (r.get("rhy") if r.get("rhy") is not None else 0) <= case.get("rmax", 100)
-        out.append(ok); print(("OK  " if ok else "FEJL"), case["n"].ljust(46), f"{r.get('hits')}/{r.get('total')}", f"P{r.get('perfect')} G{r.get('good')} O{r.get('ok')}" + (f" R{r.get('rhy')}" if r.get('rhy') is not None else ""), r.get("states", "") if not ok else "", r.get("tune", ""), (r.get("fb") or "")[:80] if case.get("fb") else "", errs[:1] or "", r.get("error", ""), flush=True)
+        out.append(ok); print(("OK  " if ok else "FEJL"), case["n"].ljust(46), f"{r.get('hits')}/{r.get('total')}", f"P{r.get('perfect')} G{r.get('good')} O{r.get('ok')}" + (f" R{r.get('rhy')}" if r.get('rhy') is not None else ""), r.get("states", "") if not ok else "", r.get("tune", ""), (r.get("fb") or "")[:80] if case.get("fb") else "", (f"FOR SENT START {r.get('late')} ms" if (r.get('late') or -1) > 0 else ""), errs[:1] or "", r.get("error", ""), flush=True)
         await pg.close()
 async def main():
     port = free_port()

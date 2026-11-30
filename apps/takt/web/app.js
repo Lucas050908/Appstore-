@@ -1449,7 +1449,7 @@ const Game = {
         }
         continue;
       }
-      const lBe = e.t === 'b' ? lB + 0.22 / spb : lB; // en bend tager tid at nå op
+      const lBe = (e.t === 'b' ? lB + 0.22 / spb : lB) + (i === 0 ? 0.15 / spb : 0); // en bend tager tid at nå op; den første tone må komme lidt sent, mens man finder ind i det
       const leg = !!e.pv && (e.t === 'h' || e.t === 'p' || e.t === 's'); // ingen nyt anslag – tiden måles på tonen selv
       const inWin = (db >= e.b - eB && db <= e.b + lBe) || (st.wait && beat >= e.b - eB);
       if (inWin) {

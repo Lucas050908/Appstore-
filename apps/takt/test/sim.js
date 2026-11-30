@@ -4,7 +4,7 @@ window.simRun = async function (o) {
   const def = M.findEx(o.instr, o.ex); if (!def) throw new Error('ukendt øvelse ' + o.ex);
   A.startMic = async () => true;
   let res = null; const fin = Game.finish.bind(Game); const fbs = new Set(); const fb0 = Game.feedback.bind(Game); Game.feedback = function (t, c) { fbs.add(t); return fb0(t, c); };
-  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; res.fb = [...fbs].join(' | '); res.lat = !!document.querySelector('#rLat'); res.sensCard = !!document.querySelector('#rSens'); const tc = document.querySelector('#rTune'); res.tune = tc ? tc.parentElement.textContent.trim().slice(0, 90) : ''; };
+  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; res.fb = [...fbs].join(' | '); res.lat = !!document.querySelector('#rLat'); res.sensCard = !!document.querySelector('#rSens'); res.late = Math.round(lateBy * 1000); const tc = document.querySelector('#rTune'); res.tune = tc ? tc.parentElement.textContent.trim().slice(0, 90) : ''; };
   await Game.start(def, {});
   const st = Game.st, ctx = A.ctx, sr = ctx.sampleRate, spb = st.spb;
   const dur = st.built.beats * spb + 3, N = Math.ceil(dur * sr);
@@ -72,6 +72,7 @@ window.simRun = async function (o) {
     for (let k = -3; k * spb < dur; k++) { const a = off + Math.floor(k * spb * sr); for (let n = 0; n < 0.015 * sr && a + n < N2; n++) d2[a + n] += (Math.sin(2 * Math.PI * 1500 * n / sr) > 0 ? 0.25 : -0.25) * (1 - n / (0.015 * sr)); }
     applyInput(); A.useTestBuffer(b2, st.origin - off / sr);
   } else { applyInput(); A.useTestBuffer(buf, st.origin); }
+  const lateBy = ctx.currentTime - st.origin; // >0: bufferen kom for sent i gang (testmaskinen var for travl) – resultatet er ikke retvisende
   const t0 = performance.now();
   while (!res && performance.now() - t0 < (dur + 15) * 1000) await new Promise(r => setTimeout(r, 200));
   return res || { timeout: true };
