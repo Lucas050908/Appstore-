@@ -625,12 +625,12 @@
       "features": [
         "Spilskærm med strenge og bånd – stående og liggende",
         "Siger hvilken streng du ramte, hvis du ramte forkert",
-        "Din rejse: 10 trin – også \"Din musik\" i din egen stil",
-        "55 sange og riffs: rock, metal, pop og viser, blues, klassisk",
-        "Slagmønstre, gribebræt før hver øvelse, tempotræner og \"Øv det svære stykke\"",
+        "Dagens træning og Din rejse i 10 trin – også \"Din musik\"",
+        "61 sange og riffs: rock, metal, pop og viser, blues, klassisk",
+        "Slagmønstre, \"Øv et stykke\", tempotræner og mærker",
         "Stemmeapparat, metronom, akkorder og interaktivt gribebræt"
       ],
-      "whatsNew": "Mere glat spilskærm (tegnes ca. dobbelt så hurtigt). 1.7.1: melodierne ligger dybere på de tykke strenge i standardstemning. 1.7.0: Din musik og slagmønstre.",
+      "whatsNew": "Dagens træning (opvarmning, lektion og sang), 6 nye numre i Din musik, mærker, \"Øv et stykke\" med valgfrie takter og påmindelse om at stemme guitaren.",
       "version": "1.7.2",
       "build": "12",
       "size": 306251,

@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.7.2';
+const VERSION = '1.8.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,11 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.7.2: Spilskærmen kører mere glat – den tegnes cirka dobbelt så hurtigt, så der er mere kraft tilbage til at lytte',
+const NEWS = ['1.8.0: Dagens træning på forsiden – opvarmning, lektion og en sang, ca. 10 minutter, +100 XP',
+  '6 nye numre i Din musik (nu 15): Brudt signal, Gråvejr, Motorvej, Jernnat, Ballade og Regnbyen',
+  'Mærker på Mig-skærmen – fx 3 dage i træk, 10 sange og Din musik',
+  'Øv et stykke: vælg takterne, og spil dem tre gange i træk i roligt tempo. Og Takt minder dig om at stemme guitaren',
+  '1.7.2: Spilskærmen kører mere glat – den tegnes cirka dobbelt så hurtigt, så der er mere kraft tilbage til at lytte',
   '1.7.1: Melodierne ligger nu dybere – på de tykke strenge (E, A, D) i stedet for den tynde e-streng. Alt er i standardstemning E A D G B e',
   '1.7.0: Nyt trin på din rejse – Din musik: 9 egne numre i stilen fra din Spotify (hård rock, alternativ metal, metal og stille, drømmende sange)',
   'Slagmønstre til akkordsangene: pilene viser, om du skal slå ned ↓ eller op ↑, og den næste lyser ravgult',
@@ -114,7 +118,7 @@ const NEWS = ['1.7.2: Spilskærmen kører mere glat – den tegnes cirka dobbelt
   'Ny spilskærm: strenge og bånd som på en rigtig guitar, gnister når du rammer, og serier giver op til ×4 point. Drej telefonen for at spille på langs',
   'Takt siger nu, hvilken streng du ramte, hvis du ramte forkert – fx "Du ramte A-strengen – spil e-strengen"',
   'Din rejse: 10 trin fra de første toner til rock, blues og klassisk – med tips og næste lektion klar på forsiden',
-  'Sange: 55 sange og riffs – rock, pop og viser, blues, klassisk og folkemelodier – med sværhedsgrad',
+  'Sange: 61 sange og riffs – rock, pop og viser, blues, klassisk og folkemelodier – med sværhedsgrad',
   'Gribebræt før hver øvelse, der viser præcis hvilke strenge og bånd du skal bruge',
   'Tempotræner, resultat takt for takt og "Øv det svære stykke" i 70 % tempo',
   'Skarpere genkendelse: en tone på den forkerte streng en oktav forkert tæller ikke længere. Akkorderne ligger under Værktøj'];
@@ -343,6 +347,7 @@ function openPre(e) {
   const html = `<div class="row"><div style="flex:1"><div class="disp" style="font-size:30px;line-height:1">${esc(e.title)}</div>
       <div class="mut small">${esc(e.sub)} · ${ins.name} · ${e.bpm} BPM · ${n} ${e.kind === 'chords' ? 'anslag' : 'toner'} · ca. ${secs} sek</div></div>${b ? starsHtml(b.stars) : ''}</div>
     ${b ? `<div class="mut small" style="margin-top:6px">Bedste: ${b.score} point · ${Math.round(b.acc * 100)} % ramt</div>` : ''}
+    ${ins.view === 'tab' && (!S.lastTune || Date.now() - S.lastTune > 12 * 3600e3) ? `<div class="card" style="margin-top:12px;padding:10px 12px;display:flex;gap:10px;align-items:center"><div style="flex:1" class="small"><b>Stem guitaren først</b><div class="mut">En stemt guitar giver meget bedre genkendelse</div></div><button class="chip" id="bTune">Stem</button></div>` : ''}
     ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) : ''}
     ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
     ${chordList.length && (M.INSTR[S.instr].view === 'tab' ? S.instr !== 'bass' : S.instr === 'piano') ? `<div style="display:flex;gap:12px;overflow-x:auto;margin:14px -4px 0;padding:4px">${chordList.map(c => `<div style="flex:none;text-align:center">${chordSvg(c, S.instr, 92)}</div>`).join('')}</div>` : ''}
@@ -359,6 +364,7 @@ function openPre(e) {
   $('#tWait').onclick = ev => { S.wait = !S.wait; ev.currentTarget.classList.toggle('on', S.wait); save(); };
   $('#tMet').onclick = ev => { S.metro = !S.metro; ev.currentTarget.classList.toggle('on', S.metro); save(); };
   $('#bListen').onclick = () => { closeSheet(); Game.start(e, { listen: true }); };
+  if ($('#bTune')) $('#bTune').onclick = () => { closeSheet(); tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
   if ($('#bPart')) $('#bPart').onclick = () => { closeSheet(); setTimeout(() => pickPart(e, built), 220); };
   $('#bStart').onclick = () => { closeSheet(); if (!S.howto && ins.view === 'tab') howTo(() => Game.start(e, {})); else Game.start(e, {}); };
 }
@@ -568,7 +574,7 @@ function tuner(el) {
   };
   if (strings) el.querySelectorAll('#tStr button').forEach(b => b.onclick = () => { target = b.dataset.t; el.querySelectorAll('#tStr button').forEach(x => x.classList.toggle('on', x === b)); if (target !== 'auto') A.play(+target, 0, 1.6, A.synthKind(instr)); });
   $('#tRef').onclick = () => { const m = target !== 'auto' ? +target : (sm != null ? Math.round(sm) : (strings ? strings[0] : 69)); A.tone(m, 2.2, 'triangle'); };
-  leaveView = () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); };
+  leaveView = () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); save(); };
   (async () => {
     if (!(await needMic(lowF)) || !alive) { $('#tMicInfo').textContent = 'Mikrofonen er ikke tilgængelig.'; return; }
     keepAwake(true);
@@ -592,7 +598,7 @@ function tuner(el) {
       setNeedle(cents);
       $('#tNote').textContent = M.name(ref).replace(/-?\d+$/, '');
       $('#tHz').textContent = M.freq(sm).toFixed(1) + ' Hz · ' + (cents >= 0 ? '+' : '') + cents.toFixed(0) + ' cent · ' + M.name(ref);
-      if (Math.abs(cents) <= 5) { if (!inTuneSince) inTuneSince = now; if (now - inTuneSince > 500) { $('#tHint').textContent = 'Stemt ✓'; $('#tCard').classList.add('ok'); if (now - inTuneSince < 540) haptic(20); } else $('#tHint').textContent = 'Næsten…'; }
+      if (Math.abs(cents) <= 5) { if (!inTuneSince) inTuneSince = now; if (now - inTuneSince > 500) { $('#tHint').textContent = 'Stemt ✓'; $('#tCard').classList.add('ok'); S.lastTune = Date.now(); if (now - inTuneSince < 540) haptic(20); } else $('#tHint').textContent = 'Næsten…'; }
       else { inTuneSince = 0; $('#tCard').classList.remove('ok'); $('#tHint').textContent = cents < 0 ? (strings ? 'For dyb – stram strengen' : 'For dyb') : (strings ? 'For høj – løsn strengen' : 'For høj'); }
     };
     loop();
