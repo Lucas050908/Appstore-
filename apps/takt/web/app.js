@@ -457,8 +457,8 @@ function chordSvg(c, instr, w = 120) {
     let keys = '', blacks = '', k = 0;
     for (let m = 48; m < 84; m++) {
       const blk = [1,3,6,8,10].includes(m % 12);
-      if (!blk) { if (k < 21) keys += `<rect x="${k * kw}" y="24" width="${kw - 0.6}" height="54" rx="1.2" fill="${pcsSet.has(m) ? '#f3d867' : '#e6e0d3'}"/>`; k++; }
-      else if (k < 21) blacks += `<rect x="${k * kw - kw * 0.32}" y="24" width="${kw * 0.64}" height="33" rx="1" fill="${pcsSet.has(m) ? '#f3c08c' : '#1d1b17'}"/>`;
+      if (!blk) { if (k < 21) keys += `<rect x="${k * kw}" y="24" width="${kw - 0.6}" height="54" rx="1.2" fill="${pcsSet.has(m) ? '#ffb23e' : '#e6e0d3'}"/>`; k++; }
+      else if (k < 21) blacks += `<rect x="${k * kw - kw * 0.32}" y="24" width="${kw * 0.64}" height="33" rx="1" fill="${pcsSet.has(m) ? '#c97d10' : '#1d1b17'}"/>`;
     }
     return `<svg class="cdiag" width="${w}" height="${w * 0.7}" viewBox="0 0 120 84"><text x="60" y="18" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="20" fill="currentColor">${lab}</text>${keys}${blacks}</svg>`;
   }
@@ -474,7 +474,7 @@ function chordSvg(c, instr, w = 120) {
     const f = shape[i];
     if (f < 0) g += `<text x="${sx(i)}" y="${y0 - 8}" text-anchor="middle" font-size="11" fill="currentColor">×</text>`;
     else if (f === 0) g += `<circle cx="${sx(i)}" cy="${y0 - 11}" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
-    else { const y = y0 + (f - base + 0.5) * fh; g += `<circle cx="${sx(i)}" cy="${y}" r="7" fill="#f3d867" stroke="#1d1b17" stroke-width="1"/><text x="${sx(i)}" y="${y + 3.6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d1b17">${fing[i] || ''}</text>`; }
+    else { const y = y0 + (f - base + 0.5) * fh; g += `<circle cx="${sx(i)}" cy="${y}" r="7" fill="#ffb23e" stroke="#1d1b17" stroke-width="1"/><text x="${sx(i)}" y="${y + 3.6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d1b17">${fing[i] || ''}</text>`; }
   }
   return `<svg class="cdiag" width="${w}" height="${w * H / W}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
