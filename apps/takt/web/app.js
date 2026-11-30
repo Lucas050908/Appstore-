@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.30.0';
+const VERSION = '1.31.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -147,7 +147,11 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.30.0: Ugens udfordring: én sang i din stil hver uge – 2 stjerner giver +250 XP',
+const NEWS = ['1.31.0: Koncert: tre sange i træk fra din stil, fra let til svær – over 80 % i snit giver +150 XP (under Sange)',
+  'To nye numre i Din musik: Torden (metal med palm mute og legato) og Natbus (pop-funk med dæmpede slag)',
+  'Galop viser nu palm mute',
+  'Nyt mærke: På scenen',
+  '1.30.0: Ugens udfordring: én sang i din stil hver uge – 2 stjerner giver +250 XP',
   'Dæmpede slag (✕) i slagmønstre – ny øvelse i Slagmønstre, og Lyt først spiller dem',
   'Nyt mærke: Ugens helt',
   '1.29.5: Den første tone i en sang må komme en anelse sent, mens du finder ind i det',
