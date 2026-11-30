@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.28.2';
+const VERSION = '1.29.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.28.2: Lektionerne har en Lyt-knap ved figurerne',
+const NEWS = ['1.29.0: Ny indstilling på Mig: Tonernes afstand – mere plads mellem tonerne på scenen',
+  '1.28.2: Lektionerne har en Lyt-knap ved figurerne',
   'Løs lys streng vises som e på gribebrættet',
   'Nulstil fremskridt rydder også statistik og rekorder',
   '1.28.1: Klarer du et trin på Din rejse, fejrer resultatet det og viser det næste',
@@ -1088,6 +1089,7 @@ function viewMe(v) {
     <div class="section-t">Indstillinger</div>
     <div class="card">
       <div class="setrow"><div class="l"><div>Instrument</div><div>${M.INSTR[S.instr].name}</div></div><button class="chip" id="sIn">Skift</button></div>
+      <div class="setrow"><div class="l"><div>Tonernes afstand</div><div>Mere plads mellem tonerne på scenen</div></div><div class="chips" id="sZoom">${[[1, 'Normal'], [1.25, 'Større'], [1.5, 'Størst']].map(([z, l]) => `<button class="chip ${(S.zoom || 1) === z ? 'on' : ''}" data-z="${z}" style="padding:6px 10px">${l}</button>`).join('')}</div></div>
       <div class="setrow"><div class="l"><div>Dagligt mål</div><div>Minutter pr. dag</div></div><div class="chips" id="sGoal">${[5,10,15,20,30].map(g => `<button class="chip ${S.goal === g ? 'on' : ''}" data-g="${g}" style="padding:6px 10px">${g}</button>`).join('')}</div></div>
       <div class="setrow"><div class="l"><div>Tonenavne</div><div>Dansk H eller international B</div></div><div class="seg" style="padding:2px"><button id="sH" class="${S.useH ? 'on' : ''}" style="padding:6px 14px">H</button><button id="sB" class="${S.useH ? '' : 'on'}" style="padding:6px 14px">B</button></div></div>
       <div class="setrow"><div class="l"><div>Stemmeleje (sang)</div><div>Dyb stemme synger en oktav lavere</div></div><div class="seg" style="padding:2px"><button id="sVh" class="${S.voiceLow ? '' : 'on'}" style="padding:6px 12px">Lys</button><button id="sVl" class="${S.voiceLow ? 'on' : ''}" style="padding:6px 12px">Dyb</button></div></div>
@@ -1119,6 +1121,7 @@ function viewMe(v) {
     <p class="mut small" style="text-align:center;margin:22px 0 6px">Takt ${VERSION} · Melodierne er traditionelle, klassiske eller skrevet til Takt</p>`;
   $('#sIn').onclick = pickInstrument;
   v.querySelectorAll('#sGoal button').forEach(b => b.onclick = () => { S.goal = +b.dataset.g; save(); render(); });
+  v.querySelectorAll('#sZoom button').forEach(b => b.onclick = () => { S.zoom = +b.dataset.z; save(); v.querySelectorAll('#sZoom button').forEach(x => x.classList.toggle('on', x === b)); });
   $('#sH').onclick = () => { S.useH = true; M.setH(true); save(); render(); };
   $('#sB').onclick = () => { S.useH = false; M.setH(false); save(); render(); };
   $('#sVh').onclick = () => { S.voiceLow = false; save(); render(); };
@@ -1625,7 +1628,7 @@ const Game = {
     c.clearRect(0, 0, W, H);
     const ins = M.INSTR[st.instr];
     const nowX = Math.max(W * 0.2, 70 * d), beat = st.beat;
-    const pxB0 = 92 * d * Math.max(0.8, Math.min(1.4, st.spb / 0.6)) * (st.minGap <= 0.26 ? 1.3 : 1); // sekstendedele får lidt mere plads
+    const pxB0 = 92 * d * Math.max(0.8, Math.min(1.4, st.spb / 0.6)) * (st.minGap <= 0.26 ? 1.3 : 1) * (S.zoom || 1); // sekstendedele får lidt mere plads; S.zoom = brugerens valg
     const pxB = st.built.kind === 'chords' ? Math.min(pxB0, (W - nowX) / 8.5) : pxB0; // pixels pr. taktslag – akkorder: mindst ~8 slag frem
     const X = b => nowX + (b - beat) * pxB;
     // takt-linjer
