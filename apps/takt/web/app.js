@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.15.0';
+const VERSION = '1.16.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -104,7 +104,10 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.15.0: Større gribebræt og større toner på telefonen – og feedback-teksten dækker ikke længere E-strengen',
+const NEWS = ['1.16.0: 1-minuts skift: Takt tæller, hvor mange rene akkordskift du når på et minut – med rekorder',
+  'Akkordsange har en knap til at øve det første skift',
+  'Sange åbner på Din stil og viser, hvilke numre der har teknikker',
+  '1.15.0: Større gribebræt og større toner på telefonen – og feedback-teksten dækker ikke længere E-strengen',
   'Dine teknikker på Mig-skærmen: hammer-on, pull-off, slide og bend med forslag til øvelse',
   'Tre nye mærker: Første bend, Teknikker og Fra let til fuld',
   'Dagens træning vælger sange, der passer til dit niveau',
@@ -315,7 +318,7 @@ function openCourse(c) {
 }
 
 // ---------------- Sange ----------------
-let songGenre = 'alle', songQ = '', songNew = false;
+let songGenre = 'din', songQ = '', songNew = false;
 const lvlBars = n => `<span class="lvl" title="Sværhed ${n} af 5">${'▮'.repeat(n)}<span style="opacity:.25">${'▮'.repeat(5 - n)}</span></span>`;
 function viewSongs(v) {
   const all = M.songs(S.instr).sort((a, b) => (a.lvl || 1) - (b.lvl || 1));
@@ -334,7 +337,7 @@ function viewSongs(v) {
   for (const e of shown) {
     const b = bestOf(S.instr, e.id);
     h += `<div class="item" data-ex="${e.id}"><div style="width:44px;height:44px;flex:none;border-radius:50%;background:${b && b.stars >= 1 ? 'var(--pearl)' : '#0e0f11'};border:1.5px solid var(--line);display:grid;place-items:center;color:${b && b.stars >= 1 ? '#2b1a12' : 'var(--mut)'}">${(e.kind === 'chords' ? I.tabChord : I.tabOv).replace('<svg', '<svg width="20" height="20"')}</div>
-      <div style="flex:1;min-width:0"><div class="tt">${esc(e.title)}</div><div class="st">${esc(/^Takt/.test(e.sub) ? 'Takt-original' : e.sub)} · ${gl(e.g)}</div></div>
+      <div style="flex:1;min-width:0"><div class="tt">${esc(e.title)}</div><div class="st">${esc(/^Takt/.test(e.sub) ? 'Takt-original' : e.sub)} · ${gl(e.g)}${/:(h|p|s|b1?)(\s|$)/.test(e.src || '') ? ' · <span style="color:var(--amber)">teknik</span>' : ''}</div></div>
       <div style="text-align:right">${lvlBars(e.lvl || 1)}<div style="margin-top:4px">${b ? starsHtml(b.stars) : ''}</div></div></div>`;
   }
   if (!shown.length) h += '<div class="item"><div class="mut">Ingen sange passer til søgningen</div></div>';
@@ -403,6 +406,7 @@ function openPre(e) {
     ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) + techLegend(built) : ''}
     ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
     ${chordList.length && (M.INSTR[S.instr].view === 'tab' ? S.instr !== 'bass' : S.instr === 'piano') ? `<div style="display:flex;gap:12px;overflow-x:auto;margin:14px -4px 0;padding:4px">${chordList.map(c => `<div style="flex:none;text-align:center">${chordSvg(c, S.instr, 92)}</div>`).join('')}</div>` : ''}
+    ${chordList.length >= 2 && ['guitar', 'eguitar', 'ukulele'].includes(S.instr) && chordList.slice(0, 2).every(c => M.chordNames(S.instr).includes(c)) ? `<button class="btn block" id="bChg" style="margin-top:12px;background:transparent">${I.restart}Øv skiftet ${chordList.slice(0, 2).map(M.chordLabel).join(' ↔ ')} i 1 minut</button>` : ''}
     <div style="margin:18px 0 8px;font-weight:600">Tempo</div>
     <div class="chips" id="spd">${[[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']].map(([v, l]) => `<button class="chip ${!S.trainer && S.speed === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}<button class="chip ${S.trainer ? 'on' : ''}" data-v="tr">Træner ${Math.round(((S.trSp || {})[e.id] || 0.7) * 100)} %</button></div>
     <div class="mut small" style="margin-top:6px">Træneren starter i 70 % og går 10 % op, hver gang du rammer 90 %.</div>
@@ -420,6 +424,7 @@ function openPre(e) {
   if ($('#ver')) $('#ver').querySelectorAll('button').forEach(x => x.onclick = () => { const want = x.dataset.v === '1'; if (want === !!e.easy) return; const base = e.easy ? M.findEx(S.instr, e.base) : e; if (base) openPre(want ? M.easyOf(base) : base); });
   $('#bListen').onclick = () => { closeSheet(); Game.start(e, { listen: true }); };
   if ($('#bTune')) $('#bTune').onclick = () => { closeSheet(); tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
+  if ($('#bChg')) $('#bChg').onclick = () => changeTrainer(chordList.slice(0, 2), S.instr);
   if ($('#bPart')) $('#bPart').onclick = () => { closeSheet(); setTimeout(() => pickPart(e, built), 220); };
   $('#bStart').onclick = () => { closeSheet(); if (!S.howto && ins.view === 'tab') howTo(() => Game.start(e, {})); else Game.start(e, {}); };
 }
@@ -755,12 +760,57 @@ function viewChords(v, inTool) {
   const cols = ['yellow','pink','green','blue','orange','lilac','white'];
   v.innerHTML = `<div class="row" style="margin-bottom:6px">${inTool ? '' : '<h1 class="title">Akkorder</h1>'}<span class="sp"></span><button class="chip" id="instrBtn2">${M.INSTR[S.instr].name} ▾</button></div>
     <p class="mut small" style="margin:0 0 18px">${S.instr === 'voice' ? 'Vist på klaver. ' : ''}Tryk på en akkord for at høre den og tjekke dit greb.</p>
+    ${inTool && (instr === 'guitar' || instr === 'eguitar' || instr === 'ukulele') ? `<button class="hero" id="chgCard" style="display:block;width:100%;text-align:left;margin:0 0 16px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Skift-træner</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">1-minuts skift</div><div class="small" style="color:#c9ccd1">Hvor mange rene skift kan du nå på et minut? Takt tæller.</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
     <div class="chips" id="cFil" style="margin-bottom:18px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px">${FIL.map(([k, l]) => `<button class="chip ${chordFilter === k ? 'on' : ''}" data-f="${k}" style="flex:none">${l}</button>`).join('')}</div>
     ${shown.length ? `<div class="grid2">${shown.map((c, i) => `<button class="postit ${i % 2 ? 'tilt-r' : 'tilt-l'}" data-c="${c}" style="background:var(--${cols[all.indexOf(c) % cols.length]});padding:12px 8px 10px">${fv.includes(c) ? '<span class="favm">★</span>' : ''}${chordSvg(c, instr, 118)}</button>`).join('')}</div>`
       : `<p class="mut" style="text-align:center;margin:40px 20px">${chordFilter === 'fav' ? 'Ingen favoritter endnu. Åbn en akkord og tryk på stjernen.' : 'Ingen akkorder af den slags til dette instrument.'}</p>`}<div style="height:12px"></div>`;
   v.querySelectorAll('#cFil button').forEach(b => b.onclick = () => { chordFilter = b.dataset.f; const y = $('#view').scrollTop; viewChords(v, inTool); $('#view').scrollTop = y; });
   $('#instrBtn2').onclick = pickInstrument;
   v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => chordDetail(b.dataset.c, instr));
+  if ($('#chgCard')) $('#chgCard').onclick = () => changePick(instr);
+}
+// 1-minuts skift: skift mellem to akkorder så mange gange som muligt på et minut – Takt tæller hvert rent skift
+const CHG_PAIRS = [['Em', 'G'], ['G', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'E'], ['Am', 'C'], ['Em', 'Am'], ['G', 'D'], ['D', 'Em'], ['Am', 'E'], ['C', 'Am'], ['E5', 'A5'], ['A5', 'D5'], ['G5', 'C5'], ['Am', 'F'], ['E7', 'A7']];
+function changePick(instr) {
+  const names = M.chordNames(instr), pairs = CHG_PAIRS.filter(p => p.every(c => names.includes(c))), best = S.chg || {};
+  openSheet(`<div class="disp" style="font-size:30px;line-height:1">1-minuts skift</div>
+    <p class="mut small" style="margin:6px 0 14px">Vælg to akkorder. Skift frem og tilbage i et minut – slå an hver gang. Øv det et par minutter om dagen, så sidder skiftene i sangene.</p>
+    <div class="card list">${pairs.map(p => { const k = instr + ':' + p.join('-'), b = best[k]; return `<div class="item" data-p="${p.join('-')}"><div style="flex:1"><div class="tt">${p.map(M.chordLabel).join(' ↔ ')}</div><div class="st">${b ? 'Rekord: ' + b.best + ' skift' : 'Ikke prøvet endnu'}</div></div><span class="mut">›</span></div>`; }).join('')}</div>`);
+  $('#sheet').querySelectorAll('[data-p]').forEach(el => el.onclick = () => changeTrainer(el.dataset.p.split('-'), instr));
+}
+function changeTrainer(pair, instr) {
+  const key = instr + ':' + pair.join('-'), rec = (S.chg || {})[key];
+  let alive = true, raf = 0, phase = 'idle', t0 = 0, count = 0, tgt = 0, okSince = 0, lastFlip = 0;
+  openSheet(`<div class="row"><div style="flex:1"><div class="kick">1-minuts skift</div><div class="disp" style="font-size:30px;line-height:1;text-transform:none">${pair.map(M.chordLabel).join(' ↔ ')}</div></div><div style="text-align:right"><div class="mut small">Rekord</div><div class="disp" style="font-size:26px" id="chRec">${rec ? rec.best : '–'}</div></div></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin:12px 0 4px">${pair.map((c, i) => `<div id="chD${i}" style="flex:1;max-width:160px;text-align:center;border-radius:14px;padding:6px;border:2px solid var(--line);transition:.15s">${chordSvg(c, instr, 120)}</div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:12px 0 6px"><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1;color:var(--amber)" id="chN">0</div><div class="mut small">skift</div></div><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1" id="chT">60</div><div class="mut small">sekunder</div></div></div>
+    <div style="text-align:center;font-family:Barlow,sans-serif;font-weight:700;font-size:22px;min-height:30px;margin-top:6px" id="chMsg">Klar? Læg fingrene på ${M.chordLabel(pair[0])}</div>
+    <div class="row sheetbar"><button class="btn pri" style="flex:1" id="chGo">${I.play}Start</button></div>`, () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); });
+  const mark = () => pair.forEach((c, i) => { const d = $('#chD' + i); if (d) { d.style.borderColor = phase === 'run' && i === tgt ? 'var(--amber)' : 'var(--line)'; d.style.background = phase === 'run' && i === tgt ? 'rgba(255,178,62,.08)' : 'transparent'; } });
+  const finish = () => {
+    phase = 'done'; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); mark();
+    if (!S.chg) S.chg = {}; const o = S.chg[key] || (S.chg[key] = { best: 0, hist: [] }), nb = count > o.best;
+    o.hist = (o.hist || []).concat(count).slice(-10); if (nb) o.best = count; save();
+    $('#chRec').textContent = o.best; haptic(nb ? 60 : 20);
+    $('#chMsg').innerHTML = (nb && count ? 'Ny rekord! ' : '') + count + ' skift' + (count >= 30 ? ' – flot, det rækker til de fleste sange' : count >= 15 ? ' – godt, nu sidder de langsomme sange' : ' – bliv ved, det går hurtigt fremad');
+    $('#chGo').innerHTML = I.restart + 'Igen'; $('#chGo').disabled = false;
+  };
+  const loop = () => {
+    if (!alive || phase !== 'run') return; raf = requestAnimationFrame(loop);
+    const now = performance.now(), left = Math.max(0, 60 - (now - t0) / 1000); $('#chT').textContent = Math.ceil(left);
+    if (left <= 0) { finish(); return; }
+    const r = A.analyze(analyzeOpts(instr, true)); if (!r || !r.chroma) { okSince = 0; return; }
+    const cm = A.chordMatch(r.chroma, pair[tgt], instr);
+    if (cm.ok && now - lastFlip > 250) { if (!okSince) okSince = now; if (now - okSince > 120) { count++; tgt = 1 - tgt; okSince = 0; lastFlip = now; $('#chN').textContent = count; $('#chMsg').textContent = 'Nu ' + M.chordLabel(pair[tgt]); haptic(12); mark(); } }
+    else okSince = 0;
+  };
+  $('#chGo').onclick = async () => {
+    if (phase === 'count' || phase === 'run') return;
+    if (!(await needMic()) || !alive) return;
+    keepAwake(true); count = 0; tgt = 0; $('#chN').textContent = '0'; $('#chT').textContent = '60'; $('#chGo').disabled = true; phase = 'count';
+    for (const n of [3, 2, 1]) { if (!alive) return; $('#chMsg').textContent = n + ' …'; A.ensureCtx(); A.click(A.ctx.currentTime + 0.02, n === 1, 0.5); await new Promise(r => setTimeout(r, 700)); }
+    if (!alive) return; phase = 'run'; t0 = performance.now(); lastFlip = 0; $('#chMsg').textContent = 'Slå ' + M.chordLabel(pair[0]) + ' an!'; mark(); loop();
+  };
 }
 function chordDetail(c, instr) {
   let alive = true, raf = 0, okSince = 0, done = false;
