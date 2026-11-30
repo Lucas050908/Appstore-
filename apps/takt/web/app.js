@@ -309,6 +309,7 @@ function viewSongs(v) {
   const gl = k => (M.GENRES.find(g => g[0] === k) || [0, ''])[1];
   let h = `<div class="row" style="margin-bottom:6px"><h1 class="title">Sange</h1><span class="sp"></span><button class="chip" id="instrBtn">${M.INSTR[S.instr].name} ▾</button></div>
     <p class="mut small" style="margin:0 0 14px">${all.length} sange og riffs · frie melodier og Takts egne numre</p>
+    ${M.INSTR[S.instr].view === 'tab' ? `<button class="hero" id="jamCard" style="display:block;width:100%;text-align:left;margin:0 0 14px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Jam</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">Improvisér til et band</div><div class="small" style="color:#c9ccd1">Blues, rock, pop eller ballade – skalaen vises på halsen</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
     <div class="row" style="margin-bottom:10px"><input id="sQ" type="search" placeholder="Søg i sange" value="${esc(songQ)}" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text"><button class="chip ${songNew ? 'on' : ''}" id="sNew">Ikke spillet</button></div>
     <div class="filt" id="gFil">${gs.map(([k, l]) => `<button class="chip ${songGenre === k ? 'on' : ''}" data-g="${k}">${l}</button>`).join('')}</div>
     <div class="card list" style="margin-top:14px">`;
@@ -324,6 +325,7 @@ function viewSongs(v) {
   $('#instrBtn').onclick = pickInstrument;
   v.querySelectorAll('#gFil button').forEach(b => b.onclick = () => { songGenre = b.dataset.g; render(); });
   $('#sNew').onclick = () => { songNew = !songNew; render(); };
+  if ($('#jamCard')) $('#jamCard').onclick = () => { tab = 'tool'; toolSeg = 'fret'; renderTabs(); render(); setTimeout(() => { const j = $('#jSel'); if (j) j.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); };
   $('#sQ').oninput = ev => { songQ = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $('#sQ'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} } };
   v.querySelectorAll('[data-ex]').forEach(el => el.onclick = () => openPre(M.findEx(S.instr, el.dataset.ex)));
 }
@@ -535,6 +537,7 @@ const JAMS = [
   { id: 'popG', t: 'Pop i G', bpm: 96, ch: ['G','D','Em','C'], sc: [7, 9, 11, 2, 4], sn: 'G-dur pentatonisk' },
   { id: 'balladeAm', t: 'Ballade i Am', bpm: 70, ch: ['Am','F','C','G'], sc: [9, 0, 2, 4, 7], sn: 'A-mol pentatonisk' },
 ];
+document.addEventListener('visibilitychange', () => { if (document.hidden && typeof Jam !== 'undefined') Jam.stop(); });
 const Jam = {
   on: false, timer: null, next: 0, k: 0, jam: null,
   start(j, instr) {
