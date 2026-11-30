@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Jam med band, Dagens træning, \"Øv et stykke\", stemmeapparat og metronom"
       ],
-      "whatsNew": "Ny skift-træner: hvor mange rene akkordskift når du på et minut? (1.15: større scene og teknik-statistik. 1.14: let version af hurtige sange.)",
-      "version": "1.16.0",
-      "build": "24",
+      "whatsNew": "Ren elguitar-lyd til pop og klassisk, besked når Takt ikke kan høre dig. (1.16: 1-minuts skift-træner. 1.15: større scene.)",
+      "version": "1.17.0",
+      "build": "25",
       "size": 330827,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",

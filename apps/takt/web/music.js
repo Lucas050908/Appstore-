@@ -345,7 +345,7 @@ const M = (() => {
       ex('e-pent','A-mol pentatonisk','Boks 1 i 5. position', { kind:'notes', bpm:72, pos:5, src:'A2 C3 D3 E3 G3 A3 C4 D4 E4 G4 A4:2 r:2 A4 G4 E4 D4 C4 A3 G3 E3 D3 C3 A2:2' }),
       ex('e-blues','Blues-skalaen','Pentatonisk plus den blå tone', { kind:'notes', bpm:72, pos:5, src:'A2 C3 D3 D#3 E3 G3 A3:2 r:1 A3 G3 E3 D#3 D3 C3 A2:2' }),
       ex('e-boogie','Boogie i A','Rock\'n\'roll-figuren', { kind:'notes', bpm:92, src:'A2 C#3 E3 F#3 G3 F#3 E3 C#3 A2 C#3 E3 F#3 G3 F#3 E3 C#3 D3 F#3 A3 B3 C4 B3 A3 F#3 A2 C#3 E3 F#3 G3 F#3 E3 C#3 E3 G#3 B3 G#3 D3 F#3 A3 F#3 A2 C#3 E3 C#3 A2:4' }),
-      ex('e-lick','Dit første solo-lick','Pentatonisk i 5. position', { kind:'notes', bpm:80, pos:5, src:'E4:.5 G4:.5 A4 G4:.5 E4:.5 D4 C4:.5 D4:.5 E4 C4:.5 A3:.5 G3 A3:2 r:1 C4:.5 D4:.5 E4 G4:.5 E4:.5 D4 C4:.5 A3:.5 C4 A3:3' }),
+      ex('e-lick','Dit første solo-lick','Pentatonisk i 5. position', { kind:'notes', bpm:80, pos:5, src:'E4:.5 G4:.5 A4 G4:.5 E4:.5 D4 C4:.5 D4:.5 E4 C4:.5 A3:.5 G3 A3:2 r:1 C4:.5 D4:.5 E4 G4:.5 E4:.5 D4 C4:.5 A3:.5 C4 A3:3:v' }),
     ]},
     { id:'e3', title:'Powerakkorder', color:'#cbbaf0', items:[
       ex('e-p-e5','E5','Din første powerakkord – kun tre strenge', { kind:'chords', bpm:60, src:'E5:4 E5:4 E5:2 E5:2 E5:4' }),
@@ -413,7 +413,8 @@ const M = (() => {
          { t:'Hånden i gang', d:'Hold anslagshånden i bevægelse hele tiden – også når du ikke rammer strengene. Så bliver rytmen jævn.' }],
     e8: [{ t:'12 takter', d:'Blues følger næsten altid samme form: 4 takter på I, 2 på IV, 2 på I, så V, IV, I og V. I A: A, D og E.' },
          { t:'Shuffle', d:'Den første ottendedel er lang og den anden kort – "dum-da dum-da". Det giver blues sit swing.' },
-         { t:'Pentatonisk skala', d:'Fem toner, der altid lyder rigtigt i blues. Her i 5. position i A – hold 1. finger i 5. bånd.', notes:'A3 C4 D4 E4 G4 A4', pos:5 }],
+         { t:'Pentatonisk skala', d:'Fem toner, der altid lyder rigtigt i blues. Her i 5. position i A – hold 1. finger i 5. bånd.', notes:'A3 C4 D4 E4 G4 A4', pos:5 },
+         { t:'Bøj og syng', d:'Blues lever af bends og vibrato – især på G-strengen i 7. bånd. Licksene her bruger dem, og trinnet Teknik lærer dig dem fra bunden.' }],
     e9: [{ t:'Tommel og fingre', d:'Tommelfingeren tager de tre dybe strenge. Pege-, lang- og ringfinger tager G-, B- og e-strengen.' },
          { t:'Lad det klinge', d:'Hold akkorden med venstre hånd, mens du bryder den. Tonerne skal klinge ind i hinanden.', notes:'A2 E3 A3 C4 E4' }],
   };

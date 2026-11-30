@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.16.0';
+const VERSION = '1.17.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -104,7 +104,10 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.16.0: 1-minuts skift: Takt tæller, hvor mange rene akkordskift du når på et minut – med rekorder',
+const NEWS = ['1.17.0: Ren elguitar-lyd til pop, viser, klassisk og åbne akkorder – forvrænget til rock, blues og powerakkorder',
+  'Hører Takt ingenting, siger den det: hold telefonen tæt på strengene eller forstærkeren',
+  'Blues-trinnet har en ny lektion om bends og vibrato',
+  '1.16.0: 1-minuts skift: Takt tæller, hvor mange rene akkordskift du når på et minut – med rekorder',
   'Akkordsange har en knap til at øve det første skift',
   'Sange åbner på Din stil og viser, hvilke numre der har teknikker',
   '1.15.0: Større gribebræt og større toner på telefonen – og feedback-teksten dækker ikke længere E-strengen',
@@ -572,7 +575,7 @@ const Jam = {
   on: false, timer: null, next: 0, k: 0, jam: null,
   start(j, instr) {
     A.ensureCtx(); this.stop(); this.jam = j; this.on = true; this.k = 0; this.next = A.ctx.currentTime + 0.15;
-    const spb = 60 / j.bpm, kind = A.synthKind(instr);
+    const spb = 60 / j.bpm, kind = A.synthKind(instr) === 'egtr' && (j.id === 'popG' || j.id === 'balladeAm') ? 'eclean' : A.synthKind(instr);
     const tick = () => {
       while (this.on && this.next < A.ctx.currentTime + 0.2) {
         const k8 = this.k, t = this.next, beatIn = (k8 >> 1) % 4, bar = Math.floor(k8 / 8) % j.ch.length, c = j.ch[bar];
@@ -823,7 +826,7 @@ function chordDetail(c, instr) {
       <div style="display:flex;gap:4px;align-items:flex-end;height:70px" id="cBars">${Array.from({ length: 12 }, (_, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end"><b style="width:100%;border-radius:3px;background:${pcs.includes(i) ? 'var(--yellow)' : 'var(--line)'};height:2px"></b><span style="font-size:10px;color:var(--mut)">${M.pcName(i)}</span></div>`).join('')}</div>
       <div style="text-align:center;font-family:Barlow,sans-serif;font-weight:700;font-size:28px;text-transform:uppercase;margin-top:8px" id="cMsg">Slå akkorden an…</div>
     </div>`, () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); });
-  $('#cL').onclick = () => A.strum(notes, 0, 2, A.synthKind(instr));
+  $('#cL').onclick = () => A.strum(notes, 0, 2, A.synthKind(instr) === 'egtr' && !M.CH[c].power ? 'eclean' : A.synthKind(instr));
   $('#cFav').onclick = ev => { const on = toggleFav(instr, c); ev.currentTarget.classList.toggle('on', on); haptic(10); toast(on ? M.chordLabel(c) + ' er nu en favorit' : 'Fjernet fra favoritter', 1400); if (tab === 'tool' && toolSeg === 'chords' && $('#tbody')) { const y = $('#view').scrollTop; viewChords($('#tbody'), true); $('#view').scrollTop = y; } };
   $('#cT').onclick = async () => {
     if (!(await needMic()) || !alive) return;
@@ -1067,8 +1070,15 @@ const Game = {
     this.resize(); st.lastRealT = ctx.currentTime;
     cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.frame());
   },
+  // elguitar: forvrænget til rock, blues og powerakkorder – ren til pop, viser, klassisk og åbne akkorder
+  kind() {
+    const st = this.st, k = A.synthKind(st.instr); if (k !== 'egtr') return k;
+    const d = st.def, g = d.g;
+    if (st.built.kind === 'chords') return st.ev.every(e => !e.c || (M.CH[e.c] && M.CH[e.c].power)) ? 'egtr' : g === 'rock' ? 'egtr' : 'eclean';
+    return !g || g === 'rock' || g === 'blues' ? 'egtr' : 'eclean';
+  },
   scheduleListen(fromBeat) {
-    const st = this.st, k = A.synthKind(st.instr);
+    const st = this.st, k = this.kind();
     st.listenSrc = [];
     for (const e of st.ev) {
       if (e.b < fromBeat) continue;
@@ -1182,7 +1192,7 @@ const Game = {
     if (st.demoEv) {
       while (st.demoNext < st.demoEv.length && st.demoEv[st.demoNext].b < beat + 0.35 / spb + 0.5) {
         const e = st.demoEv[st.demoNext], t = st.origin + e.b * spb;
-        if (t > now - 0.02) { if (e.c) { try { A.strum(M.shapeNotes(e.c, st.instr === 'eguitar' ? 'guitar' : st.instr), t, e.d * spb * 0.9, A.synthKind(st.instr), 0.8); } catch (err) {} } else this.playNote(e, t, e.d * spb * 0.9, A.synthKind(st.instr), 0.9); }
+        if (t > now - 0.02) { if (e.c) { try { A.strum(M.shapeNotes(e.c, st.instr === 'eguitar' ? 'guitar' : st.instr), t, e.d * spb * 0.9, this.kind(), 0.8); } catch (err) {} } else this.playNote(e, t, e.d * spb * 0.9, this.kind(), 0.9); }
         st.demoNext++;
       }
     }
@@ -1400,7 +1410,10 @@ const Game = {
       const tot = st.ev.length, acc = tot ? st.hits / tot : 0, ns = acc >= 0.95 ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0;
       if (ns !== this.starsShown) { this.starsShown = ns; $('#pStars').innerHTML = [0,1,2].map(i => I.star(i < ns ? '#ffb23e' : '#2a2d32')).join(''); }
       const hn = st.built.kind === 'chords' ? (st.rms > st.gate ? 'hører lyd' : '–') : (st.heard != null ? M.name(Math.round(st.heard)).replace(/-?\d+$/, '') : '–');
-      $('#heard').innerHTML = st.rms > st.gate ? `<b>Hører dig: ${esc(hn)}</b>` : `<span class="mut">Lytter …${A.input && A.input.label ? '' : ' · mikrofon'}</span>`;
+      // hører Takt slet ingenting, mens tonerne ryger forbi, så sig det – en elguitar uden forstærker er meget svag
+      const pnow = performance.now(); if (st.rms > st.gate || !st.lastSound) st.lastSound = pnow;
+      const deaf = !st.wait && st.miss >= 3 && st.combo === 0 && pnow - st.lastSound > 5000;
+      $('#heard').innerHTML = deaf ? `<span style="color:var(--amber)">Hører intet – hold telefonen tæt på strengene eller forstærkeren</span>` : st.rms > st.gate ? `<b>Hører dig: ${esc(hn)}</b>` : `<span class="mut">Lytter …${A.input && A.input.label ? '' : ' · mikrofon'}</span>`;
       $('#mDot').classList.toggle('on', st.rms > st.gate);
       $('#meter i').style.width = Math.min(100, Math.sqrt(st.rms) * 260) + '%';
       const age = performance.now() - st.fbT;

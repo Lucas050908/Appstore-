@@ -310,9 +310,20 @@ const A = (() => {
     drive = pre; return pre;
   }
   // o: { from: halvtoner at glide fra (slide), to: halvtoner at bøje op (bend), at/glide: tider, vib: vibrato, skip: spring anslaget over (legato) }
+  // Ren elguitar (pop, viser, klassisk, åbne akkorder): samme streng, men uden forvrængning – lidt kompression og en blød top
+  let clean = null;
+  function cleanIn() {
+    if (clean && clean.context === ctx) return clean;
+    const cmp = ctx.createDynamicsCompressor(); cmp.threshold.value = -20; cmp.ratio.value = 3; cmp.attack.value = 0.005; cmp.release.value = 0.2;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.5;
+    const pres = ctx.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 2400; pres.gain.value = 2.5;
+    const out = ctx.createGain(); out.gain.value = 1.1;
+    cmp.connect(pres); pres.connect(lp); lp.connect(out); out.connect(master);
+    clean = cmp; return cmp;
+  }
   function play(midi, when, dur, kind, vol = 1, o) {
     ensureCtx();
-    const src = ctx.createBufferSource(); src.buffer = ksBuffer(Math.round(midi), kind);
+    const src = ctx.createBufferSource(); src.buffer = ksBuffer(Math.round(midi), kind === 'eclean' ? 'egtr' : kind);
     const g = ctx.createGain(); const t0 = when || ctx.currentTime;
     g.gain.setValueAtTime(vol, t0);
     const end = t0 + Math.max(0.15, dur || 1.2);
@@ -325,7 +336,7 @@ const A = (() => {
         if (o.vib && end - t0 > 0.45) { const n = 96, len = end - t0 - 0.2, cv = new Float32Array(n); for (let i = 0; i < n; i++) cv[i] = Math.pow(2, 0.3 * Math.sin(2 * Math.PI * 5.5 * len * i / (n - 1)) / 12); pr.setValueCurveAtTime(cv, t0 + 0.15, len - 0.02); }
       } catch (err) {}
     }
-    src.connect(g); g.connect(kind === 'egtr' ? driveIn() : master); src.start(t0, (o && o.skip) || 0); src.stop(end + 0.02);
+    src.connect(g); g.connect(kind === 'egtr' ? driveIn() : kind === 'eclean' ? cleanIn() : master); src.start(t0, (o && o.skip) || 0); src.stop(end + 0.02);
     return src;
   }
   function strum(notes, when, dur, kind, vol = 0.8) { notes.forEach((m, i) => play(m, (when || ctx.currentTime) + i * 0.018, dur, kind, vol / Math.sqrt(notes.length) * 1.4)); }
