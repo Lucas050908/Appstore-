@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.19.0';
+const VERSION = '1.20.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.19.0: Stemnings-tjek: Takt hører, hvis guitaren eller en enkelt streng er ude af stemning, og siger det efter sangen',
+const NEWS = ['1.20.0: Nyt trin: Slagmønstre – otte øvelser for anslagshånden fra Fire ned til Synkoper og Tre-tre-to',
+  'Rytme-scoren tæller nu også ekstra slag, der falder i mønstrets pauser',
+  '1.19.0: Stemnings-tjek: Takt hører, hvis guitaren eller en enkelt streng er ude af stemning, og siger det efter sangen',
   'Akkordgrebet vises ved siden af næste akkord, mens du spiller',
   'Dagens minut-spil på forsiden',
   '1.18.0: Rytme-score i akkordsange: hvor mange af slagene i mønstret kom i takt',
@@ -1438,7 +1440,11 @@ const Game = {
         for (let k = 0; k < st.built.beats * 2; k++) { const t = k / 2, ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch !== 'D' && ch !== 'U') continue;
           if (st.metro && k % 2 === 0) continue; // metronomens klik ligger på slagene – tæl kun opslagene imellem
           if (!st.ev.some(e => e.c && e.b <= t + 1e-6 && t < e.b + e.d - 1e-6)) continue; exp++; if (st.allOns.some(o => Math.abs(o - t) <= tol)) got++; }
-        if (exp >= 8) { const ra = got / exp; if (!S.rhy) S.rhy = {}; S.rhy[instr + ':' + def.id] = Math.round(ra * 100);
+        // ekstra anslag uden for mønstret trækker ned (ellers kunne man bare slå hele tiden)
+        // kun anslag, der ligger på en ottendedel med pause i mønstret, tæller som ekstra – tilfældige knas imellem ignoreres
+        let extra = 0; const onRest = o => { const k = Math.round(o * 2), t = k / 2; if (Math.abs(o - t) > tol * 0.7) return false; const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; return ch !== 'D' && ch !== 'U' && !(st.metro && k % 2 === 0); };
+        for (let i = 0; i < st.allOns.length; i++) { const o = st.allOns[i]; if (o < 0 || o > st.built.beats || (i && o - st.allOns[i - 1] < 0.18 / st.spb)) continue; if (onRest(o) && st.ev.some(e => e.c && e.b <= o && o < e.b + e.d)) extra++; }
+        if (exp >= 8) { const ra = got / (exp + extra); if (!S.rhy) S.rhy = {}; S.rhy[instr + ':' + def.id] = Math.round(ra * 100);
           rhyHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Rytme</span><div class="small"><b style="color:${ra >= 0.8 ? 'var(--ok)' : ra >= 0.55 ? 'var(--amber)' : 'var(--bad)'}">${Math.round(ra * 100)} %</b> af slagene i mønstret kom i takt.${ra < 0.8 ? ' Hold anslagshånden i gang hele tiden – ned på slaget, op imellem – også når du ikke rammer strengene.' : ' Flot, stram rytme!'}</div></div>`; } } }
     // stemnings-tjek: ligger tonerne konsekvent for højt eller lavt, er guitaren nok ikke stemt
     let tuneHtml = '';

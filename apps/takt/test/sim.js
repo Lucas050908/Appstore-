@@ -20,7 +20,7 @@ window.simRun = async function (o) {
     for (let n = 0; n < L; n++) x[n] *= 0.3; return (lcache[m] = x); };
   // o.strum: slå akkorden an efter slagmønstret (ned- og opslag) i stedet for kun én gang pr. akkord
   if (o.strum && st.built.kind === 'chords') {
-    const pat = M.strumOf(st.def) || 'D.D.D.D.', ts = st.ts, extra = [];
+    const pat = o.strumPat || M.strumOf(st.def) || 'D.D.D.D.', ts = st.ts, extra = [];
     for (const x of evs) { const e = x.e; for (let t = e.b + 0.5; t < e.b + e.d - 1e-6; t += 0.5) { const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch === 'D' || ch === 'U') extra.push({ e: Object.assign({}, e, { b: t, d: 0.5, up: ch === 'U' }), t: t * spb + (o.strumJit ? (rnd() - 0.5) * 2 * o.strumJit / 1000 : 0) }); } }
     evs.push(...extra); evs.sort((a, b) => a.t - b.t);
   }

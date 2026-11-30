@@ -452,6 +452,23 @@ const M = (() => {
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e3') + 1, 0, techCourse('e12', true));
   COURSES.guitar.push(techCourse('g10', false));
   COURSES.eguitar.find(c => c.id === 'e3').items.push(strumRock());
+  // Slagmønstre: anslagshånden – Takt viser pilene og måler, hvor mange slag der kommer i takt
+  const strumCourse = id => ({ id, title:'Slagmønstre', color:'#b7e0a6', tip:'Hold anslagshånden i gang hele tiden: ned på slaget, op imellem. Når der står en prik, svinger hånden forbi uden at ramme. Efter sangen viser Takt din rytme-score.',
+    lesson:[{ t:'Hånden er et pendul', d:'Armen svinger ned på hvert slag og op imellem – hele tiden, i takt. Mønstret bestemmer kun, hvornår du rammer strengene.' },
+            { t:'Pilene', d:'↓ betyder slå ned, ↑ slå op. Den ravgule pil er "nu". Tæl højt: "1-og-2-og-3-og-4-og".' },
+            { t:'Rytme-score', d:'Efter sangen kan du se, hvor stor en del af slagene der kom i takt. Over 80 % er stramt. Brug gerne træneren og 75 % tempo først.' }],
+    items:[
+      ex('sp-four', 'Fire ned', 'Ét nedslag på hvert slag', { kind:'chords', bpm:72, lvl:1, src:'G:4 G:4 C:4 C:4 G:4 C:4 G:4 G:4', strum:'D.D.D.D.' }),
+      strumRock(),
+      ex('sp-du', 'Ned og op', 'Ottendedele: ned-op hele vejen', { kind:'chords', bpm:72, lvl:2, src:'Em:4 Em:4 C:4 C:4 G:4 D:4 Em:4 Em:4', strum:'DUDUDUDU' }),
+      strumPop(),
+      ex('sp-rock', 'Rock-mønstret', 'Ned, ned, ned-op-ned-op', { kind:'chords', bpm:88, lvl:2, src:'A:4 A:4 D:4 D:4 A:4 E:4 D:4 A:4', strum:'D.D.DUDU' }),
+      ex('sp-vals', 'Vals', '3/4: ned, ned-op, ned-op', { kind:'chords', bpm:96, ts:3, lvl:2, src:'G:3 G:3 D:3 D:3 Em:3 Em:3 C:3 D:3 G:6', strum:'D.DUDU' }),
+      ex('sp-sync', 'Synkoper', 'Ned, ned-op, op-op – til pop og rock', { kind:'chords', bpm:84, lvl:3, src:'C:4 C:4 Am:4 Am:4 F:4 G:4 C:4 C:4', strum:'D.DU.U.U' }),
+      ex('sp-332', 'Tre-tre-to', 'Ned-ned-op, ned-ned-op, ned-op – det skæve groove', { kind:'chords', bpm:76, lvl:3, src:'D:4 D:4 G:4 G:4 A:4 G:4 D:4 D:4', strum:'DDUDDUDU' }),
+    ] });
+  COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e5') + 1, 0, strumCourse('e13'));
+  COURSES.guitar.splice(COURSES.guitar.findIndex(c => c.id === 'g3') + 1, 0, strumCourse('g11'));
   const yourMusic = id => ({ id, title:'Din musik', color:'#ffb23e', tip:'Lavet ud fra det, du hører på Spotify: hård rock, alternativ metal, metal og stille, drømmende sange – 18 numre fra let til svært. Det er Takts egne numre i samme stil – ikke kopier. Til de tunge riffs: dæmp strengene let med håndkanten og hold anslaget stramt.',
     items:[csEx('natlys'), riffEx('knust'), csEx('ballade'), riffEx('graa'), csEx('moerkt'), riffEx('hoejsp'), riffEx('motorvej'), riffEx('gadelys'), csEx('regnbyen'), csEx('hvisken'), riffEx('droem'), riffEx('soelvregn'), csEx('stadion'), riffEx('glas'), riffEx('spejl'), riffEx('brudt'), riffEx('staal'), riffEx('jernnat')] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e6') + 1, 0, yourMusic('e10'));
