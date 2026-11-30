@@ -188,6 +188,10 @@ const M = (() => {
     hoejsp:  { t:'Højspænding', by:'Takt · hård rock', g:'rock', lvl:2, bpm:120, s:'A2:.5 r:.5 A2:.5 C3:.5 D3:.5 r:.5 A2:.5 G2:.5 A2:.5 r:.5 A2:.5 C3:.5 D3:.5 E3:.5 D3:.5 C3:.5 A2:2 G2 E2 A2:4' },
     staal:   { t:'Stål', by:'Takt · metal', g:'rock', lvl:3, bpm:132, s:'E2:.25 E2:.25 E2:.25 E2:.25 F2:.5 E2:.5 E2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F#2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.5 F#2:.5 F2:.5 E2:.5 E2:2 r:2' },
     droem:   { t:'Drømmelys', by:'Takt · drømmepop', g:'klassisk', lvl:2, bpm:72, s:'C3:.5 G3:.5 C4:.5 E4:.5 G4:.5 E4:.5 C4:.5 G3:.5 A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 F2:.5 C3:.5 F3:.5 A3:.5 C4:.5 A3:.5 F3:.5 C3:.5 G2:.5 D3:.5 G3:.5 B3:.5 D4:.5 B3:.5 G3:.5 D3:.5 C3:4' },
+    brudt:   { t:'Brudt signal', by:'Takt · alternativ metal', g:'rock', lvl:3, bpm:100, s:'E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:.5 A#2:.5 A2:1 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 D3:.5 C3:.5 B2:.5 G2:.5 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:.5 A#2:.5 A2:1 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:2' },
+    graa:    { t:'Gråvejr', by:'Takt · post-grunge', g:'rock', lvl:2, bpm:80, s:'E2:.5 B2:.5 E3:.5 G3:.5 B3:.5 G3:.5 E3:.5 B2:.5 C3:.5 G3:.5 B3:.5 E4:.5 B3:.5 G3:.5 C3:.5 G3:.5 G2:.5 D3:.5 G3:.5 B3:.5 D4:.5 B3:.5 G3:.5 D3:.5 D3:.5 A3:.5 D4:.5 F#4:.5 D4:.5 A3:.5 F#3:.5 D3:.5 E2:4' },
+    motorvej:{ t:'Motorvej', by:'Takt · hård rock', g:'rock', lvl:2, bpm:132, s:'A2:.5 C#3:.5 A2:.5 D3:.5 A2:.5 C#3:.5 A2:.5 D3:.5 D3:.5 F#3:.5 D3:.5 G3:.5 D3:.5 F#3:.5 D3:.5 G3:.5 E3:.5 G#3:.5 E3:.5 A3:.5 D3:.5 F#3:.5 D3:.5 G3:.5 A2:4' },
+    jernnat: { t:'Jernnat', by:'Takt · metal', g:'rock', lvl:3, bpm:140, s:'E2:.25 E2:.25 E2:.25 E2:.25 F2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.25 F#2:.25 F2:.25 E2:.25 E2:2 E2:.25 E2:.25 E2:.25 E2:.25 F2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.25 F#2:.25 F2:.25 E2:.25 E2:2' },
     gadelys: { t:'Gadelys', by:'Takt · singer-songwriter', g:'pop', lvl:2, bpm:84, s:'G2:.5 D3:.5 B3:.5 D3:.5 G2:.5 D3:.5 B3:.5 D3:.5 E2:.5 B2:.5 G3:.5 B2:.5 E2:.5 B2:.5 G3:.5 B2:.5 C3:.5 G3:.5 E4:.5 G3:.5 D3:.5 A3:.5 F#4:.5 A3:.5 G2:4' },
   });
   // Akkordsange (egne progressioner) – pop/viser
@@ -204,6 +208,8 @@ const M = (() => {
     moerkt:   { t:'Mørkt vejr', by:'Takt · alternativ rock', g:'rock', lvl:2, bpm:92, src:'E5:2 E5:2 C5:2 D5:2 E5:2 E5:2 G5:2 D5:2 C5:4 D5:4 E5:8', strum:'DDDDDDDD' },
     natlys:   { t:'Natlys', by:'Takt · drømmepop', g:'pop', lvl:1, bpm:66, src:'C:4 Am:4 F:4 G:4 C:4 Am:4 F:4 G:4', strum:'D.D.D.D.' },
     hvisken:  { t:'Hvisken', by:'Takt · mørk pop', g:'pop', lvl:2, bpm:74, src:'Am:4 F:4 C:4 E:4 Am:4 F:4 E:8', strum:'D.DU.UDU' },
+    ballade:  { t:'Ballade', by:'Takt · rockballade', g:'pop', lvl:1, bpm:72, src:'G:4 D:4 Em:4 C:4 G:4 D:4 C:4 C:4', strum:'D.DU.UDU' },
+    regnbyen: { t:'Regnbyen', by:'Takt · folk-pop', g:'pop', lvl:1, bpm:96, src:'C:4 G:4 Am:4 F:4 C:4 G:4 F:4 C:4', strum:'D.DU.UDU' },
     stadion:  { t:'Stadion', by:'Takt · arenarock', g:'pop', lvl:2, bpm:110, src:'D:4 A:4 Bm:4 G:4 D:4 A:4 G:4 G:4', strum:'D.DUDUDU' },
     rock12:   { t:'12-takters rock', by:'Takt · rock', g:'rock', lvl:2, bpm:96, src:'A5:4 A5:4 A5:4 A5:4 D5:4 D5:4 A5:4 A5:4 E5:4 D5:4 A5:4 E5:4', strum:'DDDDDDDD' },
     blues12:  { t:'12-takters blues i E', by:'Takt · blues', g:'blues', lvl:3, bpm:84, src:'E7:4 E7:4 E7:4 E7:4 A7:4 A7:4 E7:4 E7:4 B7:4 A7:4 E7:4 B7:4', strum:'D.D.D.D.' },
@@ -369,8 +375,8 @@ const M = (() => {
     COURSES.eguitar = [E('e1'), E('e4'), E('e2'), E('e3'), rockCourse('e6'), E('e5'), popCourse('e7'), bluesCourse('e8', true), classCourse('e9')];
     COURSES.eguitar.find(c => c.id === 'e5').title = 'Åbne akkorder';
   }
-  const yourMusic = id => ({ id, title:'Din musik', color:'#ffb23e', tip:'Lavet ud fra det, du hører på Spotify: hård rock, alternativ metal, metal og stille, drømmende sange. Det er Takts egne numre i samme stil – ikke kopier. Til de tunge riffs: dæmp strengene let med håndkanten og hold anslaget stramt.',
-    items:[csEx('natlys'), riffEx('knust'), csEx('moerkt'), riffEx('hoejsp'), riffEx('gadelys'), csEx('hvisken'), riffEx('droem'), csEx('stadion'), riffEx('staal')] });
+  const yourMusic = id => ({ id, title:'Din musik', color:'#ffb23e', tip:'Lavet ud fra det, du hører på Spotify: hård rock, alternativ metal, metal og stille, drømmende sange – 15 numre fra let til svært. Det er Takts egne numre i samme stil – ikke kopier. Til de tunge riffs: dæmp strengene let med håndkanten og hold anslaget stramt.',
+    items:[csEx('natlys'), riffEx('knust'), csEx('ballade'), riffEx('graa'), csEx('moerkt'), riffEx('hoejsp'), riffEx('motorvej'), riffEx('gadelys'), csEx('regnbyen'), csEx('hvisken'), riffEx('droem'), csEx('stadion'), riffEx('brudt'), riffEx('staal'), riffEx('jernnat')] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e6') + 1, 0, yourMusic('e10'));
   COURSES.guitar.push(yourMusic('g8'));
 

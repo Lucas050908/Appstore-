@@ -54,6 +54,24 @@ function dailyState() {
   if (!S.daily || S.daily.day !== k) S.daily = { day: k, ids: {}, done: {} };
   return S.daily;
 }
+// Dagens træning: opvarmning + næste lektion + en sang (fast for dagen)
+const WO_XP = 100;
+function workout(instr = S.instr) {
+  const D = dailyState(); if (!D.wo) D.wo = {}; if (!D.wdone) D.wdone = {};
+  const all = M.allExercises(instr), have = id => all.some(e => e.id === id);
+  if (D.wo[instr] && D.wo[instr].every(have)) return { ids: D.wo[instr], done: D.wdone[instr] || (D.wdone[instr] = {}) };
+  const cs = M.COURSES[instr], dn = Math.floor(Date.now() / 864e5);
+  const warmPool = cs.slice(0, 3).flatMap(c => c.items).filter(e => !e.song && e.kind === 'notes');
+  const warm = warmPool.length ? warmPool[dn % warmPool.length] : all[0];
+  const les = nextLesson(instr);
+  const dx = dailyEx(instr), mine = cs.filter(c => c.title === 'Din musik').flatMap(c => c.items);
+  const songPool = M.songs(instr).filter(e => !((bestOf(instr, e.id) || {}).stars >= 3));
+  const pref = songPool.filter(e => mine.some(m => m.id === e.id));
+  const song = dx.song ? dx : (pref.length ? pref[dn % pref.length] : songPool.length ? songPool[dn % songPool.length] : dx);
+  const ids = []; for (const e of [warm, les, song]) if (e && !ids.includes(e.id)) ids.push(e.id);
+  D.wo[instr] = ids; D.wdone[instr] = {}; save();
+  return { ids, done: D.wdone[instr] };
+}
 function dailyEx(instr = S.instr) {
   const D = dailyState(), all = M.allExercises(instr);
   if (D.ids[instr] && all.some(e => e.id === D.ids[instr])) return all.find(e => e.id === D.ids[instr]);
@@ -194,7 +212,7 @@ function nextLesson(instr = S.instr) {
   if (last && last.course === c.id && !((bestOf(instr, last.id) || {}).stars >= 1)) return last;
   return c.items.find(e => !((bestOf(instr, e.id) || {}).stars >= 1)) || nextExercise(instr);
 }
-const exMin = e => { try { const b = M.build(e, S.instr); return Math.max(1, Math.round(b.beats * 60 / e.bpm / 60 * 3)); } catch (err) { return 3; } };
+const exMin = e => { try { const b = M.build(e, S.instr); return Math.max(2, Math.round(b.beats * 60 / e.bpm / 60 * 4)); } catch (err) { return 3; } };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'God nat' : h < 10 ? 'Godmorgen' : h < 17 ? 'God dag' : 'Godaften'; };
 function viewOv(v) {
   const ins = M.INSTR[S.instr], st = streak(), today = Math.floor(todaySec() / 60), lv = level();
@@ -210,7 +228,14 @@ function viewOv(v) {
         <div class="disp" style="font-size:30px;line-height:1.02;margin:5px 0 4px">${esc(n.title)}</div><div class="small" style="color:#c9ccd1">${esc(nc.title)} · ${esc(n.sub)}</div></div>
         <span class="go">${I.play}</span></button></div>
     <div class="stat3" style="margin:12px 0 4px"><div><b>${today}/${S.goal}</b><span class="lbl">min i dag</span></div><div><b>${totStars}</b><span class="lbl">stjerner</span></div><div><b>${songsDone}/${sl.length}</b><span class="lbl">sange</span></div></div>
-    <div class="section-t">Din rejse</div><div class="jour"><div class="rail"><i style="height:${cs.length > 1 ? Math.round(cur / (cs.length - 1) * 100) : 0}%"></i></div>`;
+`;
+  const W = workout(), wl = ['Opvarmning', 'Lektion', 'Sang'], wEx = W.ids.map(id => M.findEx(S.instr, id)), wN = W.ids.filter(id => W.done[id]).length;
+  const wMin = wEx.reduce((a, e) => a + exMin(e), 0);
+  h += `<div class="section-t">Dagens træning <span class="lbl" style="margin-left:auto">${wN === W.ids.length ? 'Klaret i dag ✓' : 'ca. ' + wMin + ' min · +' + WO_XP + ' XP'}</span></div><div class="card list">`;
+  wEx.forEach((e, i) => { const ok = !!W.done[e.id]; h += `<div class="item" data-wo="${e.id}"><div class="num ${ok ? 'done' : ''}">${ok ? I.check.replace('<svg', '<svg width="16" height="16"') : i + 1}</div>
+      <div style="flex:1;min-width:0"><div class="lbl" style="color:${ok ? 'var(--mut2)' : 'var(--amber)'}">${wl[i] || 'Øvelse'}</div><div class="tt">${esc(e.title)}</div><div class="st">${esc(e.sub)}</div></div>${ok ? '' : `<span style="width:22px;height:22px;color:var(--mut)">${I.play.replace('<svg', '<svg width="20" height="20"')}</span>`}</div>`; });
+  h += `</div>${wN < W.ids.length ? `<button class="btn block" id="woGo" style="margin-top:10px">${I.play}${wN ? 'Fortsæt dagens træning' : 'Start dagens træning'}</button>` : ''}`;
+  h += `<div class="section-t">Din rejse</div><div class="jour"><div class="rail"><i style="height:${cs.length > 1 ? Math.round(cur / (cs.length - 1) * 100) : 0}%"></i></div>`;
   cs.forEach((c, i) => {
     const p = courseProg(S.instr, c), cls = p.done ? 'done' : i === cur ? 'cur' : i > cur + 1 ? 'lock' : '';
     const stars = c.items.reduce((a, e) => a + ((bestOf(S.instr, e.id) || {}).stars || 0), 0);
@@ -218,15 +243,13 @@ function viewOv(v) {
       <div class="js">${i === cur && !p.done ? 'I gang · ' : ''}${p.n}/${p.tot} klaret${stars ? ' · ' + stars + ' ★' : ''}</div></span></button>`;
   });
   h += '</div>';
-  const de = dailyEx(), dd = dailyDone();
-  h += `<div class="section-t">Dagens øvelse</div><button class="card" id="dailyBtn" style="display:flex;width:100%;text-align:left;padding:14px;gap:12px;align-items:center">
-      <div style="flex:1;min-width:0"><div class="tt" style="font-weight:600;font-size:16px">${esc(de.title)}</div><div class="mut small">${dd ? 'Klaret i dag – kom igen i morgen' : esc(de.sub) + ' · +' + DAILY_XP + ' XP ved mindst 1 stjerne'}</div></div>
-      <span class="num ${dd ? 'done' : ''}" style="width:40px;height:40px">${(dd ? I.check : I.play).replace('<svg', '<svg width="18" height="18"')}</span></button>
+  h += `
     <p class="mut small" style="text-align:center;margin:26px 0 6px">${ins.electric ? 'Takt lytter via mikrofonen eller et kabel – også med forvrængning.' : 'Takt lytter via mikrofonen – spil på dit rigtige instrument.'}</p>`;
   v.innerHTML = h;
   $('#instrBtn').onclick = pickInstrument;
   $('#contBtn').onclick = () => openPre(n);
-  $('#dailyBtn').onclick = () => openPre(de);
+  v.querySelectorAll('[data-wo]').forEach(el => el.onclick = () => openPre(M.findEx(S.instr, el.dataset.wo)));
+  if ($('#woGo')) $('#woGo').onclick = () => openPre(M.findEx(S.instr, W.ids.find(id => !W.done[id])));
   v.querySelectorAll('.jstep').forEach(el => el.onclick = () => openCourse(cs.find(c => c.id === el.dataset.c)));
 }
 function openCourse(c) {
@@ -329,12 +352,14 @@ function openPre(e) {
     <div class="row" style="margin-top:16px"><div style="flex:1"><div style="font-weight:600">Vent på mig</div><div class="mut small">Pauser ved hver tone til du rammer den</div></div><button class="toggle ${S.wait ? 'on' : ''}" id="tWait"></button></div>
     <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Metronom</div><div class="mut small">Klik på hvert slag (bedst med høretelefoner)</div></div><button class="toggle ${S.metro ? 'on' : ''}" id="tMet"></button></div>
     <p class="mut small" style="margin:14px 0 0">Fulde 3 stjerner kræver 100 % tempo uden "Vent på mig".</p>
-    <div class="row" style="margin-top:16px"><button class="btn" id="bListen">${I.ear}Lyt først</button><button class="btn pri" style="flex:1" id="bStart">${I.play}Start</button></div>`;
+    ${Math.ceil(built.beats / built.ts) >= 3 ? `<button class="btn block" id="bPart" style="margin-top:14px;background:transparent">${I.restart}Øv et stykke (vælg takter)</button>` : ''}
+    <div class="row" style="margin-top:10px"><button class="btn" id="bListen">${I.ear}Lyt først</button><button class="btn pri" style="flex:1" id="bStart">${I.play}Start</button></div>`;
   openSheet(html);
   $('#spd').querySelectorAll('button').forEach(x => x.onclick = () => { if (x.dataset.v === 'tr') S.trainer = true; else { S.trainer = false; S.speed = parseFloat(x.dataset.v); } save(); $('#spd').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); });
   $('#tWait').onclick = ev => { S.wait = !S.wait; ev.currentTarget.classList.toggle('on', S.wait); save(); };
   $('#tMet').onclick = ev => { S.metro = !S.metro; ev.currentTarget.classList.toggle('on', S.metro); save(); };
   $('#bListen').onclick = () => { closeSheet(); Game.start(e, { listen: true }); };
+  if ($('#bPart')) $('#bPart').onclick = () => { closeSheet(); setTimeout(() => pickPart(e, built), 220); };
   $('#bStart').onclick = () => { closeSheet(); if (!S.howto && ins.view === 'tab') howTo(() => Game.start(e, {})); else Game.start(e, {}); };
 }
 
@@ -361,6 +386,25 @@ function fretMap(built, instr) {
                  : `<circle cx="${x}" cy="${Y(si)}" r="9.5" fill="#ffb23e"/><text x="${x}" y="${Y(si) + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0a0a0b">${nm}</text>`;
   }
   return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Tonerne på gribebrættet</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:420px" font-family="Inter, sans-serif">${g}</svg></div>`;
+}
+
+// Øv et stykke: vælg første og sidste takt, spil dem tre gange i træk i roligt tempo
+function pickPart(e, built) {
+  const n = Math.ceil(built.beats / built.ts); let a = null, b = null, sp = 0.75;
+  const draw = () => {
+    const lo = a == null ? null : Math.min(a, b == null ? a : b), hi = a == null ? null : Math.max(a, b == null ? a : b);
+    $('#ppBars').innerHTML = Array.from({ length: n }, (_, i) => `<button class="chip ${lo != null && i >= lo && i <= hi ? 'on' : ''}" data-i="${i}" style="min-width:44px;justify-content:center">${i + 1}</button>`).join('');
+    $('#ppInfo').textContent = lo == null ? 'Tryk på den første og den sidste takt' : `Takt ${lo + 1}${hi > lo ? '–' + (hi + 1) : ''} · tre gange i træk`;
+    $('#ppGo').disabled = lo == null; $('#ppGo').style.opacity = lo == null ? 0.5 : 1;
+    $('#ppBars').querySelectorAll('button').forEach(x => x.onclick = () => { const i = +x.dataset.i; if (a == null || b != null) { a = i; b = null; } else b = i; draw(); });
+  };
+  openSheet(`<div class="disp" style="font-size:28px;line-height:1">Øv et stykke</div><div class="mut small" style="margin:4px 0 12px">${esc(e.title)} · ${n} takter</div>
+    <div class="chips" id="ppBars"></div><div class="mut small" id="ppInfo" style="margin:10px 0"></div>
+    <div style="font-weight:600;margin:6px 0 8px">Tempo</div><div class="chips" id="ppSp">${[[0.5,'50 %'],[0.6,'60 %'],[0.75,'75 %'],[0.9,'90 %'],[1,'100 %']].map(([v, l]) => `<button class="chip ${v === sp ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
+    <button class="btn pri block" id="ppGo" style="margin-top:16px">${I.play}Start øvning</button>`);
+  $('#ppSp').querySelectorAll('button').forEach(x => x.onclick = () => { sp = +x.dataset.v; $('#ppSp').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); });
+  $('#ppGo').onclick = () => { if (a == null) return; const lo = Math.min(a, b == null ? a : b), hi = Math.max(a, b == null ? a : b); closeSheet(); Game.start(e, { practice: { from: lo, to: hi, speed: sp, loops: 3 } }); };
+  draw();
 }
 
 // Første gang: sådan læser du scenen
@@ -637,6 +681,31 @@ function chordDetail(c, instr) {
 }
 
 // ---------------- Mig ----------------
+function maxStreak() {
+  const ks = Object.keys(S.days).filter(k => S.days[k] >= 60).sort(); let best = 0, run = 0, prev = null;
+  for (const k of ks) { const d = new Date(k + 'T12:00:00'); run = prev && Math.round((d - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+  return best;
+}
+function badges() {
+  const bs = Object.entries(S.best).filter(([k]) => k.startsWith(S.instr + ':')).map(([, b]) => b);
+  const n1 = bs.filter(b => b.stars >= 1).length, n3 = bs.filter(b => b.stars >= 3).length, ms = maxStreak(), tot = totalSec() / 60;
+  const sd = M.songs(S.instr).filter(e => (bestOf(S.instr, e.id) || {}).stars >= 1).length;
+  const cd = t => { const c = M.COURSES[S.instr].find(c => c.title === t); return !!c && courseProg(S.instr, c).done; };
+  return [
+    { t: 'Første stjerne', d: 'Få mindst 1 stjerne', ok: n1 >= 1 },
+    { t: 'Tre stjerner', d: '3 stjerner på en øvelse', ok: n3 >= 1 },
+    { t: '3 dage i træk', d: 'Øv 3 dage i træk', ok: ms >= 3 },
+    { t: 'En hel uge', d: 'Øv 7 dage i træk', ok: ms >= 7 },
+    { t: 'Første time', d: 'Øv 60 minutter i alt', ok: tot >= 60 },
+    { t: '10 sange', d: 'Klar 10 sange eller riffs', ok: sd >= 10 },
+    { t: 'Perfektionist', d: '3 stjerner på 10 øvelser', ok: n3 >= 10 },
+    { t: 'Din musik', d: 'Klar trinnet Din musik', ok: cd('Din musik') },
+    { t: 'Rocker', d: 'Klar trinnet Rocksange', ok: cd('Rocksange') },
+    { t: 'Blåt blod', d: 'Klar trinnet Blues', ok: cd('Blues') },
+    { t: 'Klassiker', d: 'Klar Fingerspil og klassisk', ok: cd('Fingerspil og klassisk') },
+    { t: 'Hele rejsen', d: 'Klar alle trin', ok: M.COURSES[S.instr].every(c => courseProg(S.instr, c).done) },
+  ];
+}
 function viewMe(v) {
   const lv = level(), st = streak(), tot = Math.round(totalSec() / 60);
   const doneN = Object.values(S.best).filter(b => b.stars >= 1).length, starsN = Object.values(S.best).reduce((a, b) => a + b.stars, 0);
@@ -645,11 +714,15 @@ function viewMe(v) {
   v.innerHTML = `<div class="row" style="margin-bottom:16px"><h1 class="title">Mig</h1></div>
     <div class="grid2">
       <div class="postit tape tilt-l" style="background:var(--lilac)"><div class="ps">Niveau</div><div class="pt" style="font-size:40px">${lv.l}</div>
-        <div style="height:6px;background:rgba(0,0,0,.14);border-radius:9px;margin-top:6px"><div style="height:100%;width:${(lv.cur / lv.need * 100).toFixed(0)}%;background:#1d1b17;border-radius:9px"></div></div><div class="ps" style="margin-top:4px">${lv.cur}/${lv.need} XP</div></div>
+        <div style="height:6px;background:var(--paper2);border-radius:9px;margin-top:6px"><div style="height:100%;width:${(lv.cur / lv.need * 100).toFixed(0)}%;background:var(--chrome);border-radius:9px"></div></div><div class="ps" style="margin-top:4px">${lv.cur}/${lv.need} XP</div></div>
       <div class="postit tilt-r" style="background:var(--green)"><div class="ps">Øvet i alt</div><div class="pt" style="font-size:40px">${tot}</div><div class="ps">minutter · ${st} ${st === 1 ? 'dag' : 'dage'} i træk</div></div>
     </div>
     <div class="postit" style="background:var(--yellow);margin-top:18px"><div class="row"><div class="pt">Denne uge</div><span class="sp"></span><span class="ps">${doneN} øvelser · ${starsN} ★${S.dailyN ? ' · ' + S.dailyN + ' dagens' : ''}</span></div>
       <div class="weekbars" style="margin-top:10px">${week.map(w => `<div><b style="height:${Math.max(3, w.m / mx * 70)}px;${w.m >= S.goal ? '' : 'opacity:.45'}"></b>${w.l}</div>`).join('')}</div></div>
+    <div class="section-t">Mærker <span class="lbl" style="margin-left:auto">${badges().filter(b => b.ok).length}/${badges().length}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${badges().map(b => `<div class="card" style="padding:12px 8px;text-align:center;${b.ok ? '' : 'opacity:.45'}">
+      <div style="width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;${b.ok ? 'background:var(--pearl);box-shadow:0 0 16px rgba(255,178,62,.25)' : 'border:1.5px solid var(--line)'}"><span style="width:24px;height:24px;display:inline-block">${I.star(b.ok ? '#c97d10' : '#3a3d42')}</span></div>
+      <div style="font-weight:600;font-size:13px;line-height:1.2">${esc(b.t)}</div><div class="mut" style="font-size:11px;line-height:1.25;margin-top:2px">${esc(b.d)}</div></div>`).join('')}</div>
     <div class="section-t">Indstillinger</div>
     <div class="card">
       <div class="setrow"><div class="l"><div>Instrument</div><div>${M.INSTR[S.instr].name}</div></div><button class="chip" id="sIn">Skift</button></div>
@@ -772,7 +845,7 @@ const Game = {
     const ctx = A.ctx;
     st.origin = ctx.currentTime + 0.5 + st.ts * spb; st.clickNext = -st.ts; st.firstBeat = 0;
     if (listen) this.scheduleListen(0);
-    this.nextKey = null; this.starsShown = -1; $('#nextBox').innerHTML = '';
+    this.nextKey = null; this.starsShown = -1; $('#nextBox').innerHTML = ''; try { this.badgeSnap = badges().filter(b => b.ok).map(b => b.t); } catch (err) { this.badgeSnap = null; }
     $('#pTitle').textContent = def.title + (practice ? ' · øv' : ''); $('#pSub').textContent = Math.round(built.bpm * speed) + ' BPM · ' + M.INSTR[instr].name + (listen ? ' · lyt' : '');
     $('#pTempo').textContent = (trainer ? 'Træner ' : '') + Math.round(speed * 100) + ' %' + (st.wait ? ' · vent' : ''); $('#pStars').innerHTML = '';
     $('#play').classList.add('show'); $('#pauseL').classList.remove('show');
@@ -985,11 +1058,17 @@ const Game = {
     let xp = Math.round(st.score / 10) + stars * 10;
     const dBonus = stars >= 1 && dailyEx(instr).id === def.id && !dailyDone(instr);
     if (dBonus) { dailyState().done[instr] = 1; S.dailyN = (S.dailyN || 0) + 1; xp += DAILY_XP; }
+    const WO = workout(instr); let woBonus = false;
+    if (stars >= 1 && WO.ids.includes(def.id) && !WO.done[def.id]) { WO.done[def.id] = 1; if (WO.ids.every(id => WO.done[id])) { woBonus = true; xp += WO_XP; } }
+    const woNext = WO.ids.find(id => !WO.done[id] && id !== def.id);
     const lv0 = level().l; S.xp += xp; S.last[instr] = def.id; const lv = level();
+    const bBefore = new Set(this.badgeSnap || []);
     this.addTime(st);
     this.stop(true);
     if (stars >= 1) haptic(40);
-    const nxt = stars >= 1 ? nextLesson(instr) : null;
+    const newB = badges().filter(b => b.ok && !bBefore.has(b.t));
+    if (newB.length && this.badgeSnap) setTimeout(() => toast('Nyt mærke: ' + newB.map(b => b.t).join(', ')), 900);
+    const nxt = woNext && WO.ids.includes(def.id) ? M.findEx(instr, woNext) : stars >= 1 ? nextLesson(instr) : null;
     const msg = stars === 3 ? 'Fantastisk!' : stars === 2 ? 'Rigtig godt!' : stars === 1 ? 'Godt gået!' : 'Øvelse gør mester';
     const barsHtml = bars.length > 1 ? `<div class="card" style="padding:14px;margin-top:12px"><div style="font-weight:600;font-size:15px;margin-bottom:10px">Sådan gik det, takt for takt</div>
         <div style="display:flex;gap:3px;align-items:flex-end;height:56px">${bars.map(x => `<div style="flex:1;border-radius:3px;height:${Math.max(12, Math.round(x.acc * 100))}%;background:${x.acc >= 0.9 ? 'var(--ok)' : x.acc >= 0.6 ? 'var(--amber)' : 'var(--bad)'}"></div>`).join('')}</div>
@@ -1000,11 +1079,12 @@ const Game = {
       <div style="display:flex;justify-content:center;gap:8px;margin:12px 0 4px">${[0,1,2].map(i => `<span style="width:54px;height:54px;display:inline-block;${i === 1 ? 'transform:translateY(-6px)' : ''}">${I.star(i < stars ? '#ffb23e' : '#2a2d32')}</span>`).join('')}</div>
       ${capped ? '<div class="mut small">Spil i 100 % tempo uden "Vent på mig" for 3 stjerner</div>' : ''}
       ${dBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--amber);color:var(--amber);font-weight:700;font-size:13px">Dagens øvelse klaret · +${DAILY_XP} XP</div>` : ''}
-      ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}</div>
+      ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
+      ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
       ${barsHtml}${prHtml}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
-      <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">Næste ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
+      <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Næste i træningen' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
     if ($('#rN')) $('#rN').onclick = () => { sheetClose = null; closeSheet(); render(); openPre(nxt); };
     if ($('#rD')) $('#rD').onclick = closeSheet;
