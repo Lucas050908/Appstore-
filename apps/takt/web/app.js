@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.11.1';
+const VERSION = '1.12.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.11.1: Akkord-ekko i Gehør – Takt slår en akkord an, du slår den samme an bagefter',
+const NEWS = ['1.12.0: Dine strenge – Mig-skærmen viser, hvor godt du rammer hver streng, og foreslår en øvelse til den svageste',
+  'Ny fingeropvarmning: 1-2-3-4 i 1.–4. bånd på alle seks strenge',
+  '1.11.1: Akkord-ekko i Gehør – Takt slår en akkord an, du slår den samme an bagefter',
   'Pause har nu tempo og "Vent på mig", og efter "Lyt først" kommer du direkte tilbage til Start. Jam har sit eget kort i Sange',
   '1.11.0: Jam (under Værktøj → Gribebræt): Takt spiller trommer, bas og akkorder – blues, rock, pop eller ballade – og viser skalaen, du kan improvisere i',
   'Start-knappen sidder nu altid nederst i arket, så du ikke skal rulle efter den',

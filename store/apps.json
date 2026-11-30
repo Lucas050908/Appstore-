@@ -630,7 +630,7 @@
         "Jam med band, Dagens træning, trommer og bas, \"Øv et stykke\"",
         "Stemmeapparat, metronom med trommer, akkorder og gribebræt"
       ],
-      "whatsNew": "Akkord-ekko i Gehør, tempo og \"Vent på mig\" i pausen, Jam-kort i Sange. (1.11.0: Jam med band og skala på gribebrættet.)",
+      "whatsNew": "Statistik pr. streng med forslag til øvelse for din svageste streng, og ny fingeropvarmning. (1.11: Jam, akkord-ekko, pause med tempo.)",
       "version": "1.11.1",
       "build": "19",
       "size": 318539,
