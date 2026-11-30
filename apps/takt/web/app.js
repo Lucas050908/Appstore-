@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.26.1';
+const VERSION = '1.26.2';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.26.1: Sange kan sorteres efter sværhed, senest spillet eller navn',
+const NEWS = ['1.26.2: Minut-spillene passer på skærmen, også når telefonen ligger ned',
+  '1.26.1: Sange kan sorteres efter sværhed, senest spillet eller navn',
   '1.26.0: Skarpere powerakkorder: Takt lytter også efter den dybeste tone, så D5 ikke forveksles med A5',
   'Akkorder kræver lidt længere klang, før de tæller – færre tilfældige træffere',
   'Gentagne toner genkendes sikrere, når trommerne høres i mikrofonen',
@@ -760,8 +761,9 @@ function noteHunt(instr, mode) {
     $('#hN').textContent = M.pcName(tgt.m); $('#hS').textContent = 'på ' + sn(tgt.si) + '-strengen'; $('#hHint').textContent = ''; };
   const ok = m => { const pc = ((tgt.m % 12) + 12) % 12; for (let f = 0; f <= 12; f++) { const x = ins.strings[tgt.si] + f; if (x % 12 === pc && Math.abs(m - x) < 0.45) return true; } return false; };
   openSheet(`<div class="row"><div style="flex:1"><div class="kick">Find tonen · ${HUNT.find(h => h[0] === mode)[1]}</div></div><div style="text-align:right"><div class="mut small">Rekord</div><div class="disp" style="font-size:26px" id="hRec">${rec ? rec.best : '–'}</div></div></div>
-    <div style="text-align:center;margin:18px 0 6px"><div class="disp" style="font-size:110px;line-height:.95;color:var(--amber);text-transform:none" id="hN">?</div><div style="font-size:20px;font-weight:600" id="hS">Klar?</div><div class="mut small" style="min-height:20px;margin-top:6px" id="hHint"></div></div>
-    <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:10px 0 6px"><div style="text-align:center"><div class="disp" style="font-size:54px;line-height:1" id="hC">0</div><div class="mut small">fundet</div></div><div style="text-align:center"><div class="disp" style="font-size:54px;line-height:1" id="hT">60</div><div class="mut small">sekunder</div></div></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 28px">
+    <div style="text-align:center;margin:18px 0 6px;flex:1 1 200px;max-width:340px"><div class="disp" style="font-size:110px;line-height:.95;color:var(--amber);text-transform:none" id="hN">?</div><div style="font-size:20px;font-weight:600" id="hS">Klar?</div><div class="mut small" style="min-height:20px;margin-top:6px" id="hHint"></div></div>
+    <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:10px 0 6px;flex:1 1 190px;max-width:340px"><div style="text-align:center"><div class="disp" style="font-size:54px;line-height:1" id="hC">0</div><div class="mut small">fundet</div></div><div style="text-align:center"><div class="disp" style="font-size:54px;line-height:1" id="hT">60</div><div class="mut small">sekunder</div></div></div></div>
     <div style="text-align:center;font-weight:600;min-height:24px" id="hMsg"></div>
     <div class="row sheetbar"><button class="btn pri" style="flex:1" id="hGo">${I.play}Start</button></div>`, () => { alive = false; huntOn = false; cancelAnimationFrame(raf); if (!(tab === 'tool' && toolSeg === 'fret')) { A.stopMic(); keepAwake(false); } if (phase === 'done' && (tab === 'ov' || tab === 'me')) render(); });
   const finish = () => {
@@ -925,8 +927,9 @@ function changeTrainer(pair, instr) {
   const key = instr + ':' + pair.join('-'), rec = (S.chg || {})[key];
   let alive = true, raf = 0, phase = 'idle', t0 = 0, count = 0, tgt = 0, okSince = 0, lastFlip = 0, snap = null;
   openSheet(`<div class="row"><div style="flex:1"><div class="kick">1-minuts skift</div><div class="disp" style="font-size:30px;line-height:1;text-transform:none">${pair.map(M.chordLabel).join(' ↔ ')}</div></div><div style="text-align:right"><div class="mut small">Rekord</div><div class="disp" style="font-size:26px" id="chRec">${rec ? rec.best : '–'}</div></div></div>
-    <div style="display:flex;gap:10px;justify-content:center;margin:12px 0 4px">${pair.map((c, i) => `<div id="chD${i}" style="flex:1;max-width:160px;text-align:center;border-radius:14px;padding:6px;border:2px solid var(--line);transition:.15s">${chordSvg(c, instr, 120)}</div>`).join('')}</div>
-    <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:12px 0 6px"><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1;color:var(--amber)" id="chN">0</div><div class="mut small">skift</div></div><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1" id="chT">60</div><div class="mut small">sekunder</div></div></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 28px">
+    <div style="display:flex;gap:10px;justify-content:center;margin:12px 0 4px;flex:1 1 230px;max-width:340px">${pair.map((c, i) => `<div id="chD${i}" style="flex:1;max-width:160px;text-align:center;border-radius:14px;padding:6px;border:2px solid var(--line);transition:.15s">${chordSvg(c, instr, 104)}</div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:12px 0 6px;flex:1 1 190px;max-width:340px"><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1;color:var(--amber)" id="chN">0</div><div class="mut small">skift</div></div><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1" id="chT">60</div><div class="mut small">sekunder</div></div></div></div>
     <div style="text-align:center;font-family:Barlow,sans-serif;font-weight:700;font-size:22px;min-height:30px;margin-top:6px" id="chMsg">Klar? Læg fingrene på ${M.chordLabel(pair[0])}</div>
     <div class="row sheetbar"><button class="btn pri" style="flex:1" id="chGo">${I.play}Start</button></div>`, () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); if (phase === 'done' && (tab === 'ov' || tab === 'me')) render(); });
   const mark = () => pair.forEach((c, i) => { const d = $('#chD' + i); if (d) { d.style.borderColor = phase === 'run' && i === tgt ? 'var(--amber)' : 'var(--line)'; d.style.background = phase === 'run' && i === tgt ? 'rgba(255,178,62,.08)' : 'transparent'; } });
