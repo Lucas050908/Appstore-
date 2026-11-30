@@ -1,1 +1,1 @@
-{"name": "Takt", "base": "apps/takt/base.apk", "web": "apps/takt/web", "prefix": "assets/web/", "version": "1.5.1", "code": 8}
+{"name": "Takt", "base": "apps/takt/base.apk", "web": "apps/takt/web", "prefix": "assets/web/", "version": "1.6.0", "code": 9}

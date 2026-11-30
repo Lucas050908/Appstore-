@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.5.1';
+const VERSION = '1.6.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -84,7 +84,10 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.5.1: Kort vejledning første gang du spiller, klaver i det nye design, og Takt opdager bedre, når du slår den samme streng an igen',
+const NEWS = ['1.6.0: Nyt værktøj – Gribebræt: spil en tone, og se hvad den hedder og hvor den ligger på halsen. Tryk på halsen for at høre tonerne',
+  'Akkordsange viser nu akkordnavnet tydeligt og mere af det, der kommer',
+  'Stemmeapparatet lyser grønt, når strengen er stemt, og Takt opdager bedre, når du slår den samme streng an igen',
+  'Kort vejledning første gang du spiller',
   'Nyt design i Palisander-stil – sort lak, krom, perlemor og palisander, inspireret af Yamaha Revstar. Også nyt ikon og nye widgets',
   'Ny spilskærm: strenge og bånd som på en rigtig guitar, gnister når du rammer, og serier giver op til ×4 point. Drej telefonen for at spille på langs',
   'Takt siger nu, hvilken streng du ramte, hvis du ramte forkert – fx "Du ramte A-strengen – spil e-strengen"',

@@ -628,9 +628,9 @@
         "Din rejse: 9 trin fra første toner til blues og klassisk",
         "46 sange og riffs: rock, pop og viser, blues, klassisk, folkemelodier",
         "Gribebræt før hver øvelse, tempotræner og \"Øv det svære stykke\"",
-        "Stemmeapparat, metronom og akkorder"
+        "Stemmeapparat, metronom, akkorder og interaktivt gribebræt"
       ],
-      "whatsNew": "Vejledning første gang du spiller, klaverrullen i Palisander-stil, og bedre registrering af gentagne anslag på samme streng. (1.5.0: nyt design, ikon og widgets, Din rejse, 46 sange, streng-feedback, tempotræner.)",
+      "whatsNew": "Nyt værktøj: Gribebræt – spil en tone og se hvor den ligger på halsen. Tydeligere akkordsange, stemmeapparatet lyser grønt når du er stemt, og bedre registrering af gentagne anslag.",
       "version": "1.5.1",
       "build": "8",
       "size": 302155,
@@ -640,7 +640,7 @@
         "MODIFY_AUDIO_SETTINGS",
         "RECORD_AUDIO"
       ],
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "shots": [
         "shots/takt-1.webp",
         "shots/takt-2.webp",

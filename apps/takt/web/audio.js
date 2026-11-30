@@ -156,7 +156,7 @@ const A = (() => {
       const avg = prev.reduce((a, b) => a + b, 0) / prev.length;
       const gate = Math.max(noise * 3, 0.004 * (opts && opts.sens ? 1 / opts.sens : 1));
       const t = now - (N - (start + B)) / sr;
-      let hit = e > gate && e > avg * 2.0 + 0.001;
+      let hit = e > gate && e > avg * 1.7 + 0.001;
       if (el && !hit && e > gate && envH.length >= 12) {
         // Forvrænget/komprimeret signal: niveauet ændrer sig næsten ikke ved et nyt anslag, men klangen gør –
         // plekteret giver et lyst smæld. Mål "lyshed" (diskant-energi i forhold til niveau) mod de foregående ~40 ms.
