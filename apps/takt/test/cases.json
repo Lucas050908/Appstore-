@@ -1178,5 +1178,18 @@
   "min": 0,
   "max": 0.5,
   "tune": false
+ },
+ {
+  "n": "akkord-feedback: dæmpet B-streng i Am",
+  "o": {
+   "instr": "guitar",
+   "ex": "g-c-emam",
+   "muteStr": [
+    4
+   ]
+  },
+  "min": 0,
+  "max": 1,
+  "fb": "B-strengen klinger ikke"
  }
 ]

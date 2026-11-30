@@ -3,8 +3,8 @@ window.simRun = async function (o) {
   Object.assign(S, { instr: o.instr, latency: 0, speed: o.speed || 1, wait: false, metro: false, sens: o.sens || 1, onboarded: true }, o.set || {});
   const def = M.findEx(o.instr, o.ex); if (!def) throw new Error('ukendt øvelse ' + o.ex);
   A.startMic = async () => true;
-  let res = null; const fin = Game.finish.bind(Game);
-  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; const tc = document.querySelector('#rTune'); res.tune = tc ? tc.parentElement.textContent.trim().slice(0, 90) : ''; };
+  let res = null; const fin = Game.finish.bind(Game); const fbs = new Set(); const fb0 = Game.feedback.bind(Game); Game.feedback = function (t, c) { fbs.add(t); return fb0(t, c); };
+  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; res.fb = [...fbs].join(' | '); const tc = document.querySelector('#rTune'); res.tune = tc ? tc.parentElement.textContent.trim().slice(0, 90) : ''; };
   await Game.start(def, {});
   const st = Game.st, ctx = A.ctx, sr = ctx.sampleRate, spb = st.spb;
   const dur = st.built.beats * spb + 3, N = Math.ceil(dur * sr);
@@ -32,7 +32,7 @@ window.simRun = async function (o) {
     const nxt = evs[i + 1] ? evs[i + 1].t : x.t + 2.5;
     let end = o.ring ? x.t + (o.long ? 4 : 2.5) : nxt; // ring: strengen klinger videre (svagere) når den næste slås an
     if (o.wrong === 'norepeat') { let j = i + 1; while (evs[j] && (e.c ? evs[j].e.c === e.c : evs[j].e.m === e.m)) j++; end = evs[j] ? evs[j].t : x.t + 2.5; }
-    const notes = e.c ? M.shapeNotes((o.swap && o.swap[e.c]) || e.c, o.instr) : [e.m + (o.wrong === 'shift' ? 2 : 0) + (o.wrong === 'fret1' && e.f > 0 ? 1 : 0) + (o.octave || 0)];
+    const notes = e.c && o.muteStr ? M.CH[e.c][M.shapeKey(o.instr)].map((f, si) => f < 0 || o.muteStr.includes(si) ? null : M.INSTR[o.instr].strings[si] + f).filter(x => x != null) : e.c ? M.shapeNotes((o.swap && o.swap[e.c]) || e.c, o.instr) : [e.m + (o.wrong === 'shift' ? 2 : 0) + (o.wrong === 'fret1' && e.f > 0 ? 1 : 0) + (o.octave || 0)];
     // teknikker: legato (h/p/s) uden nyt anslag – tonen fortsætter svagere; bend glider op fra grebet
     const leg = !e.c && e.pv && (e.t === 'h' || e.t === 'p' || e.t === 's') && !o.picklegato;
     const bend = !e.c && e.bend ? e.bend : 0, bendTo = bend * (o.underbend ? 0.35 : 1);

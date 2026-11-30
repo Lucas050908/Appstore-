@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.22.0';
+const VERSION = '1.22.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.22.0: Lyt først spiller nu slagmønstret i akkordsange – ned- og opslag, så du kan høre rytmen',
+const NEWS = ['1.22.1: Missede akkorder: Takt siger, hvilken streng der ikke klinger i grebet – fx Am: B-strengen klinger ikke',
+  'Rytme-scoren vises kun i øvelser og sange med et rigtigt slagmønster',
+  '1.22.0: Lyt først spiller nu slagmønstret i akkordsange – ned- og opslag, så du kan høre rytmen',
   'Stopper du Lyt først, stopper lyden med det samme',
   '1.21.1: Stemnings-tjekket tager ikke længere fejl af et forkert bånd og en forstemt guitar',
   'Små rettelser i minut-spillene, når du starter forfra',
@@ -1268,7 +1270,14 @@ const Game = {
   missed(e) {
     const st = this.st; e.state = 'miss'; e.hitT = performance.now(); st.miss++; st.combo = 0; st.mult = 1;
     const pcn = m => M.name(m).replace(/-?\d+$/, '');
-    if (e.c) this.feedback('Missede ' + M.chordLabel(e.c), '#ff8a7a');
+    if (e.c) {
+      // sig hvilken streng der ikke klinger i grebet (fx en finger, der dæmper B-strengen)
+      const ins = M.INSTR[st.instr], sh = ins.view === 'tab' && M.CH[e.c] ? M.CH[e.c][M.shapeKey(st.instr)] : null;
+      const sn = si => (ins.strings.length === 6 && si === ins.strings.length - 1) ? 'e' : M.name(ins.strings[si]).replace(/-?\d+$/, '');
+      const miss = e.cmMiss && sh ? sh.map((f, si) => f >= 0 && e.cmMiss.includes(((ins.strings[si] + f) % 12 + 12) % 12) ? si : -1).filter(si => si >= 0) : [];
+      const nm = miss.map(sn), lst = nm.length === 1 ? nm[0] : nm.slice(0, -1).join('-, ') + '- og ' + nm[nm.length - 1];
+      this.feedback(miss.length >= 1 && miss.length <= 3 ? M.chordLabel(e.c) + ': ' + lst + '-strengen klinger ikke' : 'Missede ' + M.chordLabel(e.c), '#ff8a7a');
+    }
     else if (e.t === 'b' && e.heard != null && e.heard < e.m - 0.5 && e.heard > e.m - e.bend - 0.8) this.feedback('Bøj længere – helt op til ' + pcn(e.m), '#ff8a7a');
     else if (e.pv && (e.t === 'h' || e.t === 'p') && (e.heard == null || Math.round(e.heard) === e.pv.m)) this.feedback(e.t === 'h' ? 'Hammer-on: slå fingeren hårdt og hurtigt ned' : 'Pull-off: træk fingeren lidt nedad, så strengen plukkes', '#ff8a7a');
     else if (e.pv && e.t === 's' && (e.heard == null || Math.round(e.heard) === e.pv.m)) this.feedback('Slide: hold trykket hele vejen til ' + e.f + '. bånd', '#ff8a7a');
@@ -1388,7 +1397,7 @@ const Game = {
       const inWin = (db >= e.b - eB && db <= e.b + lBe) || (st.wait && beat >= e.b - eB);
       if (inWin) {
         let match;
-        if (e.c) { match = A.chordMatch(r.chroma, e.c, st.instr).ok; }
+        if (e.c) { const cm = A.chordMatch(r.chroma, e.c, st.instr); match = cm.ok; if (!cm.ok && r.chroma && cm.missing && cm.missing.length) e.cmMiss = cm.missing; else if (cm.ok) e.cmMiss = null; }
         else {
           // tonen i det nye anslag (npitch) går forud – strenge der stadig klinger, må ikke snyde
           // den nye tone tæller kun, hvis dens anslag ligger i denne tones vindue
@@ -1481,7 +1490,7 @@ const Game = {
     } }
     // rytme: hvor mange af slagmønstrets anslag kom i takt (kun information – påvirker ikke point)
     let rhyHtml = '';
-    { const pat = st.built.kind === 'chords' && !practice && !st.wait && !st.band ? M.strumOf(def) : null; // med band kan højttaleren lave falske anslag
+    { const pat = st.built.kind === 'chords' && def.strum && !practice && !st.wait && !st.band ? M.strumOf(def) : null; // kun når øvelsen har et rigtigt slagmønster // med band kan højttaleren lave falske anslag
       if (pat && st.allOns.length) { const ts = st.ts, tol = 0.13 / st.spb; let exp = 0, got = 0;
         for (let k = 0; k < st.built.beats * 2; k++) { const t = k / 2, ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch !== 'D' && ch !== 'U') continue;
           if (st.metro && k % 2 === 0) continue; // metronomens klik ligger på slagene – tæl kun opslagene imellem
