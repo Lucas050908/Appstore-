@@ -619,7 +619,7 @@
       "icon": "icons/takt.png",
       "color": "#E0564A",
       "platform": "Android",
-      "download": "https://raw.githubusercontent.com/Lucas050908/Appstore-/main/apks/Takt-1.12.0.apk",
+      "download": "https://raw.githubusercontent.com/Lucas050908/Appstore-/main/apks/Takt-1.13.0.apk",
       "added": "2026-11-12",
       "desc": "Takt lytter med og bedømmer hver tone og akkord, mens du spiller – som Yousician. Bygget til elguitar og guitar i standardstemning (E A D G B e) med telefonens mikrofon: den kan høre forskel på strengene, følger med selv med forvrængning, og hører hammer-ons, pull-offs, slides og bends. 139 øvelser, Din rejse med lektioner, rullende gribebræt, stemmeapparat, metronom med trommer og akkordbibliotek.",
       "features": [
@@ -633,7 +633,7 @@
       "whatsNew": "Nyt Teknik-kursus: hammer-on, pull-off, slide, bend, palm mute og vibrato – Takt hører også de toner, du ikke slår an. Tre nye numre i Din musik.",
       "version": "1.13.0",
       "build": "21",
-      "size": 322635,
+      "size": 326731,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
       "perms": [
