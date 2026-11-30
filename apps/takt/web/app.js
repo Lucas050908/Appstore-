@@ -778,7 +778,15 @@ function viewMe(v) {
       <div class="setrow"><div class="l"><div>Nyt i version ${VERSION}</div><div>Se hvad der er kommet til</div></div><button class="chip" id="sNews">Vis</button></div>
       <div class="setrow"><div class="l"><div>Nulstil fremskridt</div><div>Sletter stjerner, XP og streak</div></div><button class="chip" id="sReset" style="color:var(--bad)">Nulstil</button></div>
     </div>
-    <p class="mut small" style="text-align:center;margin:22px 0 6px">Takt ${VERSION} · Melodierne er traditionelle/fri af ophavsret</p>`;
+    <div class="section-t">Hjælp</div>
+    <div class="card" style="padding:4px 14px">${[
+      ['Takt hører mig ikke', 'Tjek at Takt må bruge mikrofonen, og hold telefonen 30–60 cm fra guitaren eller forstærkeren. Under Lyd kan du skrue op for følsomheden. Tryk "Test lyden" og se, om tonen dukker op.', 'hMic', 'Test lyden'],
+      ['Den tager den forkerte tone eller streng', 'Stem guitaren først – selv lidt ustemt kan give forkert tone. Dæmp de strenge, du ikke spiller, og slå tonen tydeligt an. Takt kan ikke se forskel på den samme tone på to strenge, men den siger det, hvis du rammer en anden tone.', 'hTune', 'Stem nu'],
+      ['Elguitar gennem telefonen', 'Spil gennem en forstærker og lad telefonen lytte, eller brug et kabel/interface. Forvrængning er fint – Takt er bygget til det.', null, null],
+      ['Noderne og lyden er ikke i takt', 'Mål forsinkelsen under Lyd → "Mål forsinkelse". Med kabel eller Bluetooth: justér den med − og + til "Perfekt" passer.', 'hCal', 'Mål nu'],
+      ['Trommerne forvirrer Takt', 'Trommer og bas skal bruges med høretelefoner. Ellers hører mikrofonen dem også.', null, null],
+    ].map(([q, a2, id, bl]) => `<details style="border-bottom:1px solid var(--line);padding:12px 0"><summary style="cursor:pointer;font-weight:600">${esc(q)}</summary><div class="small" style="line-height:1.5;color:#c9ccd1;margin-top:8px">${esc(a2)}</div>${id ? `<button class="chip" id="${id}" style="margin-top:10px">${bl}</button>` : ''}</details>`).join('')}</div>
+    <p class="mut small" style="text-align:center;margin:22px 0 6px">Takt ${VERSION} · Melodierne er traditionelle, klassiske eller skrevet til Takt</p>`;
   $('#sIn').onclick = pickInstrument;
   v.querySelectorAll('#sGoal button').forEach(b => b.onclick = () => { S.goal = +b.dataset.g; save(); render(); });
   $('#sH').onclick = () => { S.useH = true; M.setH(true); save(); render(); };
@@ -792,6 +800,7 @@ function viewMe(v) {
   $('#sLm').onclick = () => lat(-10); $('#sLp').onclick = () => lat(10);
   $('#sLat').onclick = calibrate;
   $('#sMic').onclick = micTest;
+  $('#hMic').onclick = micTest; $('#hCal').onclick = calibrate; $('#hTune').onclick = () => { tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
   $('#sBk').onclick = backupSheet; $('#sNews').onclick = showNews;
   $('#sReset').onclick = () => {
     openSheet(`<div class="serif" style="font-size:22px;font-weight:600">Nulstil alt fremskridt?</div><p class="mut">Stjerner, XP, øvetid og streak slettes. Indstillinger bevares.</p>
