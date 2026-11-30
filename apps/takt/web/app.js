@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.24.0';
+const VERSION = '1.24.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.24.0: Timing-tjek: kommer alle dine toner lige meget for sent, tilbyder Takt at justere telefonens forsinkelse med ét tryk',
+const NEWS = ['1.24.1: Minut-spillene tæller med i dagens øvetid',
+  'To nye mærker: Skift-mester og Halskender',
+  '1.24.0: Timing-tjek: kommer alle dine toner lige meget for sent, tilbyder Takt at justere telefonens forsinkelse med ét tryk',
   '1.23.0: Favoritsange: tryk på stjernen på en sang – find dine favoritter under ★ i Sange',
   '1.22.2: Stemmeapparatet viser strengene som E A D G B e på én linje',
   '1.22.1: Missede akkorder: Takt siger, hvilken streng der ikke klinger i grebet – fx Am: B-strengen klinger ikke',
@@ -738,7 +740,7 @@ function huntPick(instr) {
 function noteHunt(instr, mode) {
   const ins = M.INSTR[instr], ns = ins.strings.length, key = instr + ':' + mode, rec = (S.hunt || {})[key];
   const strs = mode === 'low' ? [0, 1] : [...Array(ns).keys()], sn = si => (ns === 6 && si === ns - 1) ? 'e' : M.name(ins.strings[si]).replace(/-?\d+$/, '');
-  let alive = true, raf = 0, phase = 'idle', t0 = 0, count = 0, tgt = null, run = 0, tgtT = 0;
+  let alive = true, raf = 0, phase = 'idle', t0 = 0, count = 0, tgt = null, run = 0, tgtT = 0, snap = null;
   huntOn = true;
   const pick = () => { let n; do { const si = strs[Math.floor(Math.random() * strs.length)], f = Math.floor(Math.random() * 12), m = ins.strings[si] + f; n = { si, f, m }; }
     while ((mode !== 'sharp' && M.pcName(n.m).includes('#')) || (tgt && tgt.m % 12 === n.m % 12)); tgt = n; tgtT = performance.now();
@@ -751,8 +753,9 @@ function noteHunt(instr, mode) {
     <div class="row sheetbar"><button class="btn pri" style="flex:1" id="hGo">${I.play}Start</button></div>`, () => { alive = false; huntOn = false; cancelAnimationFrame(raf); if (!(tab === 'tool' && toolSeg === 'fret')) { A.stopMic(); keepAwake(false); } });
   const finish = () => {
     phase = 'done'; cancelAnimationFrame(raf);
+    Game.addTime({ activeSec: 60 });
     if (!S.hunt) S.hunt = {}; const o = S.hunt[key] || (S.hunt[key] = { best: 0, hist: [] }), nb = count > o.best;
-    o.hist = (o.hist || []).concat(count).slice(-10); if (nb) o.best = count; save(); haptic(nb ? 60 : 20);
+    o.hist = (o.hist || []).concat(count).slice(-10); if (nb) o.best = count; save(); haptic(nb ? 60 : 20); newBadges(snap);
     $('#hRec').textContent = o.best; $('#hN').textContent = count; $('#hS').textContent = count === 1 ? 'tone fundet' : 'toner fundet';
     $('#hHint').textContent = ''; $('#hMsg').textContent = (nb && count ? 'Ny rekord! ' : '') + (count >= 25 ? 'Du kender halsen!' : count >= 12 ? 'Godt – det sidder mere og mere' : 'Bliv ved – hver dag gør en forskel');
     $('#hGo').innerHTML = I.restart + 'Igen'; $('#hGo').disabled = false;
@@ -769,7 +772,7 @@ function noteHunt(instr, mode) {
   $('#hGo').onclick = async () => {
     if (phase === 'count' || phase === 'run') return;
     if (!(await needMic(ins.minF)) || !alive) return;
-    keepAwake(true); count = 0; tgt = null; run = 0; $('#hC').textContent = '0'; $('#hT').textContent = '60'; $('#hMsg').textContent = ''; $('#hGo').disabled = true; phase = 'count';
+    keepAwake(true); count = 0; tgt = null; run = 0; snap = badgeSnap(); $('#hC').textContent = '0'; $('#hT').textContent = '60'; $('#hMsg').textContent = ''; $('#hGo').disabled = true; phase = 'count';
     for (const n of [3, 2, 1]) { if (!alive) return; $('#hN').textContent = n; $('#hS').textContent = 'Gør dig klar'; A.ensureCtx(); A.click(A.ctx.currentTime + 0.02, n === 1, 0.5); await new Promise(r => setTimeout(r, 700)); }
     if (!alive) return; phase = 'run'; t0 = performance.now(); pick(); loop();
   };
@@ -893,6 +896,8 @@ function viewChords(v, inTool) {
   v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => chordDetail(b.dataset.c, instr));
   if ($('#chgCard')) $('#chgCard').onclick = () => changePick(instr);
 }
+const badgeSnap = () => { try { return badges().filter(b => b.ok).map(b => b.t); } catch (err) { return null; } };
+function newBadges(snap) { if (!snap) return; const now = badgeSnap() || [], nw = now.filter(t => !snap.includes(t)); if (nw.length) setTimeout(() => toast('Nyt mærke: ' + nw.join(', '), 3000), 600); }
 // 1-minuts skift: skift mellem to akkorder så mange gange som muligt på et minut – Takt tæller hvert rent skift
 const CHG_PAIRS = [['Em', 'G'], ['G', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'E'], ['Am', 'C'], ['Em', 'Am'], ['G', 'D'], ['D', 'Em'], ['Am', 'E'], ['C', 'Am'], ['E5', 'A5'], ['A5', 'D5'], ['G5', 'C5'], ['Am', 'F'], ['E7', 'A7']];
 function changePick(instr) {
@@ -904,7 +909,7 @@ function changePick(instr) {
 }
 function changeTrainer(pair, instr) {
   const key = instr + ':' + pair.join('-'), rec = (S.chg || {})[key];
-  let alive = true, raf = 0, phase = 'idle', t0 = 0, count = 0, tgt = 0, okSince = 0, lastFlip = 0;
+  let alive = true, raf = 0, phase = 'idle', t0 = 0, count = 0, tgt = 0, okSince = 0, lastFlip = 0, snap = null;
   openSheet(`<div class="row"><div style="flex:1"><div class="kick">1-minuts skift</div><div class="disp" style="font-size:30px;line-height:1;text-transform:none">${pair.map(M.chordLabel).join(' ↔ ')}</div></div><div style="text-align:right"><div class="mut small">Rekord</div><div class="disp" style="font-size:26px" id="chRec">${rec ? rec.best : '–'}</div></div></div>
     <div style="display:flex;gap:10px;justify-content:center;margin:12px 0 4px">${pair.map((c, i) => `<div id="chD${i}" style="flex:1;max-width:160px;text-align:center;border-radius:14px;padding:6px;border:2px solid var(--line);transition:.15s">${chordSvg(c, instr, 120)}</div>`).join('')}</div>
     <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:12px 0 6px"><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1;color:var(--amber)" id="chN">0</div><div class="mut small">skift</div></div><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1" id="chT">60</div><div class="mut small">sekunder</div></div></div>
@@ -913,9 +918,10 @@ function changeTrainer(pair, instr) {
   const mark = () => pair.forEach((c, i) => { const d = $('#chD' + i); if (d) { d.style.borderColor = phase === 'run' && i === tgt ? 'var(--amber)' : 'var(--line)'; d.style.background = phase === 'run' && i === tgt ? 'rgba(255,178,62,.08)' : 'transparent'; } });
   const finish = () => {
     phase = 'done'; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); mark();
+    Game.addTime({ activeSec: 60 }); // et minuts øvetid tæller med i dagens mål
     if (!S.chg) S.chg = {}; const o = S.chg[key] || (S.chg[key] = { best: 0, hist: [] }), nb = count > o.best;
     o.hist = (o.hist || []).concat(count).slice(-10); if (nb) o.best = count; save();
-    $('#chRec').textContent = o.best; haptic(nb ? 60 : 20);
+    $('#chRec').textContent = o.best; haptic(nb ? 60 : 20); newBadges(snap);
     $('#chMsg').innerHTML = (nb && count ? 'Ny rekord! ' : '') + count + ' skift' + (count >= 30 ? ' – flot, det rækker til de fleste sange' : count >= 15 ? ' – godt, nu sidder de langsomme sange' : ' – bliv ved, det går hurtigt fremad');
     $('#chGo').innerHTML = I.restart + 'Igen'; $('#chGo').disabled = false;
   };
@@ -931,7 +937,7 @@ function changeTrainer(pair, instr) {
   $('#chGo').onclick = async () => {
     if (phase === 'count' || phase === 'run') return;
     if (!(await needMic()) || !alive) return;
-    keepAwake(true); count = 0; tgt = 0; okSince = 0; $('#chN').textContent = '0'; $('#chT').textContent = '60'; $('#chGo').disabled = true; phase = 'count';
+    keepAwake(true); count = 0; tgt = 0; okSince = 0; snap = badgeSnap(); $('#chN').textContent = '0'; $('#chT').textContent = '60'; $('#chGo').disabled = true; phase = 'count';
     for (const n of [3, 2, 1]) { if (!alive) return; $('#chMsg').textContent = n + ' …'; A.ensureCtx(); A.click(A.ctx.currentTime + 0.02, n === 1, 0.5); await new Promise(r => setTimeout(r, 700)); }
     if (!alive) return; phase = 'run'; t0 = performance.now(); lastFlip = 0; $('#chMsg').textContent = 'Slå ' + M.chordLabel(pair[0]) + ' an!'; mark(); loop();
   };
@@ -1022,6 +1028,8 @@ function badges() {
     { t: 'Din musik', d: 'Klar trinnet Din musik', ok: cd('Din musik') },
     { t: 'Rocker', d: 'Klar trinnet Rocksange', ok: cd('Rocksange') },
     { t: 'Første bend', d: '2 stjerner på Bends', ok: ((bestOf(S.instr, 'tk-b') || {}).stars || 0) >= 2 },
+    { t: 'Skift-mester', d: '30 akkordskift på et minut', ok: Object.entries(S.chg || {}).some(([k, o]) => k.startsWith(S.instr + ':') && o.best >= 30) },
+    { t: 'Halskender', d: '20 toner i Find tonen', ok: Object.entries(S.hunt || {}).some(([k, o]) => k.startsWith(S.instr + ':') && o.best >= 20) },
     { t: 'Teknikker', d: 'Klar trinnet Teknik', ok: cd('Teknik') },
     { t: 'Fra let til fuld', d: '3 stjerner på den lette version – og 1 på den fulde', ok: Object.keys(S.best).some(k => k.startsWith(S.instr + ':') && k.endsWith('~let') && S.best[k].stars >= 3 && ((S.best[k.slice(0, -4)] || {}).stars || 0) >= 1) },
     { t: 'Blåt blod', d: 'Klar trinnet Blues', ok: cd('Blues') },
