@@ -621,7 +621,7 @@ function tuner(el) {
 
 function metronome(el) {
   let bpm = A.metro.bpm || 90, beats = A.metro.beats || 4, taps = [], trainer = false, trainTop = 0, bars = 0;
-  A.metro.accent = S.accent !== false;
+  A.metro.accent = S.accent !== false; A.metro.drums = !!S.mDrums;
   const draw = () => {
     el.innerHTML = `<div class="postit tape" style="background:var(--blue);margin:8px 6px 0;text-align:center;padding-top:24px">
       <div class="ps">Slag pr. minut</div>
@@ -629,11 +629,12 @@ function metronome(el) {
       <div class="hand" style="font-size:96px;line-height:.9;min-width:150px" id="mB">${bpm}</div>
       <button class="btn dark" id="mP" style="width:52px;height:52px;padding:0;font-size:26px">+</button></div>
       <input type="range" min="30" max="240" value="${bpm}" id="mR" style="margin-top:10px">
-      <div class="row" id="mDots" style="justify-content:center;gap:10px;margin-top:14px">${Array.from({ length: beats }, (_, i) => `<span style="width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.15)"></span>`).join('')}</div>
+      <div class="row" id="mDots" style="justify-content:center;gap:10px;margin-top:14px">${Array.from({ length: beats }, (_, i) => `<span style="width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.08)"></span>`).join('')}</div>
     </div>
     <div style="margin:22px 0 8px;font-weight:600">Taktart</div>
     <div class="chips" id="mBeats">${[2,3,4,6].map(b => `<button class="chip ${b === beats ? 'on' : ''}" data-b="${b}">${b}/4</button>`).join('')}</div>
     <div class="row" style="margin-top:18px"><div style="flex:1"><div style="font-weight:600">Fremhæv 1-slaget</div><div class="mut small">Højere klik på første slag i takten</div></div><button class="toggle ${S.accent !== false ? 'on' : ''}" id="mAcc"></button></div>
+    <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Trommebeat</div><div class="mut small">Et rockbeat i stedet for klik – jam dine riffs til det</div></div><button class="toggle ${S.mDrums ? 'on' : ''}" id="mDrm"></button></div>
     <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Tempotræner</div><div class="mut small" id="mTrS">${trainer ? '+5 BPM for hver 4. takt – op til ' + trainTop : 'Skruer langsomt tempoet op, mens du øver'}</div></div><button class="toggle ${trainer ? 'on' : ''}" id="mTr"></button></div>
     <div class="row" style="margin-top:22px"><button class="btn" style="flex:1" id="mTap">Tap tempo</button><button class="btn pri" style="flex:1.4" id="mGo">${A.metro.on ? I.pause + 'Stop' : I.play + 'Start'}</button></div>`;
     const setB = b => { bpm = Math.max(30, Math.min(240, Math.round(b))); $('#mB').textContent = bpm; $('#mR').value = bpm; A.metroSet(bpm); };
@@ -643,11 +644,12 @@ function metronome(el) {
     $('#mTap').onclick = () => { const t = performance.now(); taps = taps.filter(x => t - x < 2500); taps.push(t); if (taps.length >= 2) { const d = (taps[taps.length - 1] - taps[0]) / (taps.length - 1); setB(60000 / d); } };
     $('#mGo').onclick = () => { if (A.metro.on) { A.metroStop(); keepAwake(false); } else { bars = 0; A.metroStart(bpm, beats, onBeat); keepAwake(true); } draw(); };
     $('#mAcc').onclick = ev => { S.accent = S.accent === false; ev.currentTarget.classList.toggle('on', S.accent); A.metro.accent = S.accent; save(); };
+    $('#mDrm').onclick = ev => { S.mDrums = !S.mDrums; ev.currentTarget.classList.toggle('on', S.mDrums); A.metro.drums = S.mDrums; save(); };
     $('#mTr').onclick = () => { trainer = !trainer; trainTop = Math.min(240, bpm + 40); bars = 0; draw(); };
     trainStep = () => { if (!trainer || !A.metro.on) return; if (bars++ && bars % 4 === 1) { if (bpm + 5 <= trainTop) setB(bpm + 5); else { trainer = false; draw(); toast('Toptempo nået – ' + bpm + ' BPM'); } } };
   };
   let trainStep = () => {};
-  const onBeat = b => { if (b === 0) trainStep(); const d = el.querySelectorAll('#mDots span'); d.forEach((s, i) => s.style.background = i === b ? (b === 0 ? '#1d1b17' : '#2b4bd8') : 'rgba(0,0,0,.15)'); };
+  const onBeat = b => { if (b === 0) trainStep(); const d = el.querySelectorAll('#mDots span'); d.forEach((s, i) => { s.style.background = i === b ? (b === 0 ? '#ffb23e' : '#e6e1d8') : 'rgba(255,255,255,.08)'; s.style.boxShadow = i === b && b === 0 ? '0 0 12px rgba(255,178,62,.7)' : 'none'; }); };
   if (A.metro.on) A.metro.onBeat = onBeat;
   draw();
   leaveView = () => { A.metroStop(); keepAwake(false); };

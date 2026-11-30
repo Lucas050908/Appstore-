@@ -354,13 +354,17 @@ const A = (() => {
   const synthKind = instr => instr === 'piano' ? 'piano' : instr === 'voice' ? 'voice' : instr === 'bass' ? 'bass' : instr === 'eguitar' ? 'egtr' : 'string';
 
   // ---------- Metronom (lookahead-skemalægning) ----------
-  const metro = { on: false, bpm: 90, beats: 4, next: 0, beat: 0, timer: null, onBeat: null, accent: true };
+  const metro = { on: false, bpm: 90, beats: 4, next: 0, beat: 0, timer: null, onBeat: null, accent: true, drums: false };
   function metroStart(bpm, beats, onBeat) {
     ensureCtx(); metroStop();
     Object.assign(metro, { on: true, bpm, beats, beat: 0, next: ctx.currentTime + 0.1, onBeat });
     const tick = () => {
       while (metro.next < ctx.currentTime + 0.15) {
-        const b = metro.beat; click(metro.next, b === 0 && metro.accent !== false, 0.7);
+        const b = metro.beat;
+        if (metro.drums) { const sp = 60 / metro.bpm; drum('hat', metro.next); drum('hat', metro.next + sp / 2, 0.6);
+          if (b === 0 || (metro.beats === 4 && b === 2)) drum('kick', metro.next); else drum('snare', metro.next, metro.beats === 3 ? 0.6 : 1);
+          if (metro.beats === 4 && b === 2) drum('kick', metro.next + sp / 2, 0.7); }
+        else click(metro.next, b === 0 && metro.accent !== false, 0.7);
         const t = metro.next; if (metro.onBeat) setTimeout(() => metro.on && metro.onBeat(b), Math.max(0, (t - ctx.currentTime) * 1000));
         metro.next += 60 / metro.bpm; metro.beat = (metro.beat + 1) % metro.beats;
       }
