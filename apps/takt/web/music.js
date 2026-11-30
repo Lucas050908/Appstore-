@@ -404,6 +404,9 @@ const M = (() => {
   };
   LESSONS.g4 = LESSONS.e7; LESSONS.g5 = LESSONS.e9; LESSONS.g6 = LESSONS.e8; LESSONS.g7 = LESSONS.e6; LESSONS.g8 = LESSONS.e10;
   for (const c of COURSES.guitar.concat(COURSES.eguitar)) if (LESSONS[c.id]) c.lesson = LESSONS[c.id];
+  const spider = () => ex('warm-1234', 'Fingeropvarmning', '1-2-3-4 i 1.–4. bånd på alle strenge', { kind:'notes', bpm:72, ts:4, pos:1, src:'F2 F#2 G2 G#2 A#2 B2 C3 C#3 D#3 E3 F3 F#3 G#3 A3 A#3 B3 C4 C#4 D4 D#4 F4 F#4 G4 G#4' });
+  COURSES.guitar.find(c => c.id === 'g1').items.push(spider());
+  COURSES.eguitar.find(c => c.id === 'e1').items.push(spider());
   COURSES.guitar.find(c => c.id === 'g2').items = folkSongs();
   COURSES.guitar.push(popCourse('g4'), classCourse('g5'), bluesCourse('g6'), rockCourse('g7'));
   COURSES.eguitar.find(c => c.id === 'e4').items = folkSongs();
