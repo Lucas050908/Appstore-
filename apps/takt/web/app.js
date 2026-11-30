@@ -56,6 +56,14 @@ function dailyState() {
 }
 // Dagens træning: opvarmning + næste lektion + en sang (fast for dagen)
 const WO_XP = 100;
+// Dagens minut-spil: skifter mellem akkordskift og Find tonen fra dag til dag
+function dailyGame(instr) {
+  const gs = instr === 'bass' ? [['hunt', 'low'], ['hunt', 'all']] : instr === 'eguitar' ? [['chg', 'E5-A5'], ['hunt', 'low'], ['chg', 'Em-G'], ['hunt', 'all'], ['chg', 'G-C'], ['chg', 'A5-D5'], ['chg', 'C-D'], ['hunt', 'low'], ['chg', 'Am-C']]
+    : instr === 'guitar' ? [['chg', 'Em-G'], ['hunt', 'low'], ['chg', 'G-C'], ['hunt', 'all'], ['chg', 'C-D'], ['chg', 'Am-C'], ['chg', 'D-A']] : null;
+  if (!gs) return null; const names = M.chordNames(instr);
+  const ok = gs.filter(g => g[0] === 'hunt' || g[1].split('-').every(c => names.includes(c)));
+  return ok.length ? ok[Math.floor(Date.now() / 864e5) % ok.length] : null;
+}
 function workout(instr = S.instr) {
   const D = dailyState(); if (!D.wo) D.wo = {}; if (!D.wdone) D.wdone = {};
   const all = M.allExercises(instr), have = id => all.some(e => e.id === id);
@@ -281,6 +289,8 @@ function viewOv(v) {
   wEx.forEach((e, i) => { const ok = !!W.done[e.id]; h += `<div class="item" data-wo="${e.id}"><div class="num ${ok ? 'done' : ''}">${ok ? I.check.replace('<svg', '<svg width="16" height="16"') : i + 1}</div>
       <div style="flex:1;min-width:0"><div class="lbl" style="color:${ok ? 'var(--mut2)' : 'var(--amber)'}">${wl[i] || 'Øvelse'}</div><div class="tt">${esc(e.title)}</div><div class="st">${esc(e.sub)}</div></div>${ok ? '' : `<span style="width:22px;height:22px;color:var(--mut)">${I.play.replace('<svg', '<svg width="20" height="20"')}</span>`}</div>`; });
   h += `</div>${wN < W.ids.length ? `<button class="btn block" id="woGo" style="margin-top:10px">${I.play}${wN ? 'Fortsæt dagens træning' : 'Start dagens træning'}</button>` : ''}`;
+  { const g = dailyGame(S.instr); if (g) { const rec = g[0] === 'chg' ? (S.chg || {})[S.instr + ':' + g[1]] : (S.hunt || {})[S.instr + ':' + g[1]], tt = g[0] === 'chg' ? 'Skift ' + g[1].split('-').map(M.chordLabel).join(' ↔ ') : 'Find tonen · ' + HUNT.find(x => x[0] === g[1])[1];
+    h += `<button class="card" id="dGame" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;text-align:left;color:var(--ink)"><span class="kick" style="flex:none">1 min</span><span style="flex:1;min-width:0"><span class="tt" style="display:block;font-weight:600">${esc(tt)}</span><span class="small mut">Dagens minut-spil${rec ? ' · rekord ' + rec.best : ''}</span></span><span style="width:22px;height:22px;color:var(--mut)">${I.play.replace('<svg', '<svg width="20" height="20"')}</span></button>`; } }
   h += `<div class="section-t">Din rejse</div><div class="jour"><div class="rail"><i style="height:${cs.length > 1 ? Math.round(cur / (cs.length - 1) * 100) : 0}%"></i></div>`;
   cs.forEach((c, i) => {
     const p = courseProg(S.instr, c), cls = p.done ? 'done' : i === cur ? 'cur' : i > cur + 1 ? 'lock' : '';
@@ -296,6 +306,7 @@ function viewOv(v) {
   $('#contBtn').onclick = () => openPre(n);
   v.querySelectorAll('[data-wo]').forEach(el => el.onclick = () => openPre(M.findEx(S.instr, el.dataset.wo)));
   if ($('#woGo')) $('#woGo').onclick = () => openPre(M.findEx(S.instr, W.ids.find(id => !W.done[id])));
+  if ($('#dGame')) $('#dGame').onclick = () => { const g = dailyGame(S.instr); if (g[0] === 'chg') changeTrainer(g[1].split('-'), S.instr); else noteHunt(S.instr, g[1]); };
   v.querySelectorAll('.jstep').forEach(el => el.onclick = () => openCourse(cs.find(c => c.id === el.dataset.c)));
 }
 function openCourse(c) {
@@ -618,7 +629,7 @@ function fretTool(el) {
       <div><div style="font-weight:600" id="fInfo">Spil en tone</div><div class="mut small" id="fSub">Takt viser, hvad den hedder, og hvor den ligger på halsen</div></div></div>
     <div style="overflow-x:auto;margin:16px -18px 0;padding:0 18px"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block" font-family="Inter, sans-serif">${g}<g id="fDots"></g><g id="fHit">${hits}</g></svg></div>
     <div class="mut small" style="margin-top:10px"><span style="color:var(--amber);font-weight:700">●</span> præcis den tone &nbsp; <span style="color:#e6e1d8;font-weight:700">○</span> samme tone i en anden oktav · tryk på halsen for at høre en tone</div>
-    ${['guitar', 'eguitar', 'bass'].includes(instr) ? `<div class="section-t">Find tonen</div><button class="hero" id="huntCard" style="display:block;width:100%;text-align:left;margin:0 0 4px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Gribebræt-spil</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">Hvor ligger C på A-strengen?</div><div class="small" style="color:#c9ccd1">Find så mange toner som muligt på et minut</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
+    ${['guitar', 'eguitar', 'bass'].includes(instr) ? `<div class="section-t">Find tonen</div><button class="hero" id="huntCard" style="display:block;width:100%;text-align:left;margin:0 0 4px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Gribebræt-spil</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">Find C på A-strengen</div><div class="small" style="color:#c9ccd1">Find så mange toner som muligt på et minut</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
     <div class="section-t">Jam</div>
     <div class="card" style="padding:14px"><div class="small" style="color:#c9ccd1;line-height:1.5;margin-bottom:10px">Takt spiller trommer, bas og akkorder. Improvisér med tonerne fra skalaen – de vises som ringe på halsen. Brug høretelefoner, så Takt kan høre dig.</div>
       <div class="chips" id="jSel">${JAMS.map(j => `<button class="chip" data-j="${j.id}">${esc(j.t)}</button>`).join('')}</div>
@@ -1514,7 +1525,7 @@ const Game = {
     }
     if (e.c) {
       const up = []; for (let j = i + 1; j < st.ev.length && up.length < 3; j++) if (st.ev[j].c && st.ev[j].c !== e.c && !up.includes(st.ev[j].c)) up.push(st.ev[j].c);
-      box.innerHTML = `<div class="chordN">${esc(M.chordLabel(e.c))}</div><div style="min-width:0"><div class="w1">${st.beat < e.b ? 'Næste akkord' : 'Slå an nu'}</div><div class="w2">${up.length ? 'derefter ' + up.map(c => esc(M.chordLabel(c))).join(' · ') : '&nbsp;'}</div></div>` + cmb;
+      box.innerHTML = `<div class="chordN">${esc(M.chordLabel(e.c))}</div><div style="min-width:0"><div class="w1">${st.beat < e.b ? 'Næste akkord' : 'Slå an nu'}</div><div class="w2">${up.length ? 'derefter ' + up.map(c => esc(M.chordLabel(c))).join(' · ') : '&nbsp;'}</div></div>` + (ins.view === 'tab' && st.instr !== 'bass' ? `<div style="margin-left:auto;display:flex;align-items:center;gap:12px"><div style="flex:none;color:var(--ink);opacity:.95">${chordSvg(e.c, st.instr === 'eguitar' ? 'guitar' : st.instr, 64)}</div>${cmb}</div>` : cmb);
       return;
     }
     const nxt = st.ev.slice(i + 1, i + 4).filter(x => !x.c);

@@ -1023,5 +1023,28 @@
   "min": 0.9,
   "max": 1,
   "rmin": 80
+ },
+ {
+  "n": "teknik: svag legato (25 %) mobil",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-hp",
+   "legLevel": 0.25,
+   "hp": 200,
+   "jitter": 30
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "teknik: svag legato (15 %) lick",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-lick",
+   "legLevel": 0.15,
+   "level": 0.5
+  },
+  "min": 0.8,
+  "max": 1
  }
 ]

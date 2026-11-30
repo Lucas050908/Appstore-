@@ -39,7 +39,7 @@ window.simRun = async function (o) {
     if (o.skipleg && leg) return; // spilleren glemmer hammer-on/pull-off – tonen kommer aldrig
     notes.forEach((m, k) => {
       const src = (o.long ? longTone(Math.round(m - bend)) : A.ksBuffer(Math.round(m - bend), kind).getChannelData(0)), t0 = x.t + k * 0.016;
-      const a = Math.floor(t0 * sr), len = Math.min(src.length - 2, Math.floor((end - t0) * sr)), g = lvl * (e.c ? 0.6 : 1) * (leg ? 0.55 : 1);
+      const a = Math.floor(t0 * sr), len = Math.min(src.length - 2, Math.floor((end - t0) * sr)), g = lvl * (e.c ? 0.6 : 1) * (leg ? (o.legLevel || 0.55) : 1);
       let pos = leg ? Math.floor(0.03 * sr) : 0; const R2 = Math.pow(2, bendTo / 12);
       for (let n = 0; n < len && a + n < N; n++) {
         const fade = Math.min(1, (len - n) / (0.012 * sr)), i0 = Math.floor(pos); if (i0 + 1 >= src.length) break;
