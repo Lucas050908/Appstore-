@@ -273,16 +273,18 @@ function openCourse(c) {
 }
 
 // ---------------- Sange ----------------
-let songGenre = 'alle';
+let songGenre = 'alle', songQ = '', songNew = false;
 const lvlBars = n => `<span class="lvl" title="Sværhed ${n} af 5">${'▮'.repeat(n)}<span style="opacity:.25">${'▮'.repeat(5 - n)}</span></span>`;
 function viewSongs(v) {
   const all = M.songs(S.instr).sort((a, b) => (a.lvl || 1) - (b.lvl || 1));
   const gs = M.GENRES.filter(([k]) => k === 'alle' || all.some(e => e.g === k));
   if (!gs.some(g => g[0] === songGenre)) songGenre = 'alle';
-  const shown = songGenre === 'alle' ? all : all.filter(e => e.g === songGenre);
+  const q = songQ.trim().toLowerCase();
+  const shown = (songGenre === 'alle' ? all : all.filter(e => e.g === songGenre)).filter(e => (!q || (e.title + ' ' + e.sub).toLowerCase().includes(q)) && (!songNew || !bestOf(S.instr, e.id)));
   const gl = k => (M.GENRES.find(g => g[0] === k) || [0, ''])[1];
   let h = `<div class="row" style="margin-bottom:6px"><h1 class="title">Sange</h1><span class="sp"></span><button class="chip" id="instrBtn">${M.INSTR[S.instr].name} ▾</button></div>
     <p class="mut small" style="margin:0 0 14px">${all.length} sange og riffs · frie melodier og Takts egne numre</p>
+    <div class="row" style="margin-bottom:10px"><input id="sQ" type="search" placeholder="Søg i sange" value="${esc(songQ)}" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text"><button class="chip ${songNew ? 'on' : ''}" id="sNew">Ikke spillet</button></div>
     <div class="filt" id="gFil">${gs.map(([k, l]) => `<button class="chip ${songGenre === k ? 'on' : ''}" data-g="${k}">${l}</button>`).join('')}</div>
     <div class="card list" style="margin-top:14px">`;
   for (const e of shown) {
@@ -291,10 +293,13 @@ function viewSongs(v) {
       <div style="flex:1;min-width:0"><div class="tt">${esc(e.title)}</div><div class="st">${esc(/^Takt/.test(e.sub) ? 'Takt-original' : e.sub)} · ${gl(e.g)}</div></div>
       <div style="text-align:right">${lvlBars(e.lvl || 1)}<div style="margin-top:4px">${b ? starsHtml(b.stars) : ''}</div></div></div>`;
   }
+  if (!shown.length) h += '<div class="item"><div class="mut">Ingen sange passer til søgningen</div></div>';
   h += '</div><div style="height:8px"></div>';
   v.innerHTML = h;
   $('#instrBtn').onclick = pickInstrument;
   v.querySelectorAll('#gFil button').forEach(b => b.onclick = () => { songGenre = b.dataset.g; render(); });
+  $('#sNew').onclick = () => { songNew = !songNew; render(); };
+  $('#sQ').oninput = ev => { songQ = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $('#sQ'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} } };
   v.querySelectorAll('[data-ex]').forEach(el => el.onclick = () => openPre(M.findEx(S.instr, el.dataset.ex)));
 }
 
@@ -347,6 +352,7 @@ function openPre(e) {
   const html = `<div class="row"><div style="flex:1"><div class="disp" style="font-size:30px;line-height:1">${esc(e.title)}</div>
       <div class="mut small">${esc(e.sub)} · ${ins.name} · ${e.bpm} BPM · ${n} ${e.kind === 'chords' ? 'anslag' : 'toner'} · ca. ${secs} sek</div></div>${b ? starsHtml(b.stars) : ''}</div>
     ${b ? `<div class="mut small" style="margin-top:6px">Bedste: ${b.score} point · ${Math.round(b.acc * 100)} % ramt</div>` : ''}
+    ${(() => { const hs = (S.hist || {})[S.instr + ':' + e.id]; if (!hs || hs.length < 2) return ''; return `<div style="margin-top:10px"><div class="lbl" style="margin-bottom:4px">Dine sidste ${hs.length} forsøg</div><div style="display:flex;gap:3px;align-items:flex-end;height:38px">${hs.map(v => `<div title="${v} %" style="flex:1;max-width:22px;border-radius:3px;height:${Math.max(10, v)}%;background:${v >= 90 ? 'var(--ok)' : v >= 60 ? 'var(--amber)' : 'var(--bad)'}"></div>`).join('')}</div></div>`; })()}
     ${ins.view === 'tab' && (!S.lastTune || Date.now() - S.lastTune > 12 * 3600e3) ? `<div class="card" style="margin-top:12px;padding:10px 12px;display:flex;gap:10px;align-items:center"><div style="flex:1" class="small"><b>Stem guitaren først</b><div class="mut">En stemt guitar giver meget bedre genkendelse</div></div><button class="chip" id="bTune">Stem</button></div>` : ''}
     ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) : ''}
     ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
@@ -1060,6 +1066,7 @@ const Game = {
     const capped = (st.speed < 1 || st.wait) && stars > 2; if (capped) stars = 2;
     const key = instr + ':' + def.id, prev = S.best[key];
     const isBest = !prev || st.score > prev.score || stars > prev.stars;
+    if (!S.hist) S.hist = {}; (S.hist[key] = (S.hist[key] || []).concat([Math.round(acc * 100)])).splice(0, Math.max(0, S.hist[key].length - 12));
     if (isBest) S.best[key] = { stars: Math.max(stars, prev ? prev.stars : 0), score: Math.max(st.score, prev ? prev.score : 0), acc: Math.max(acc, prev ? prev.acc : 0) };
     let xp = Math.round(st.score / 10) + stars * 10;
     const dBonus = stars >= 1 && dailyEx(instr).id === def.id && !dailyDone(instr);
