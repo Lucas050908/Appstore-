@@ -1447,5 +1447,53 @@
   },
   "min": 0.85,
   "max": 1
+ },
+ {
+  "n": "vent: rock-riff i vent-tilstand",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "set": {
+    "wait": true
+   }
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "vent: akkorder i vent-tilstand",
+  "o": {
+   "instr": "guitar",
+   "ex": "g-c-folk",
+   "set": {
+    "wait": true
+   }
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "vent: legato i vent-tilstand",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-hp",
+   "set": {
+    "wait": true
+   }
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "vent: gentagne toner (ode) i vent-tilstand",
+  "o": {
+   "instr": "guitar",
+   "ex": "song-ode",
+   "set": {
+    "wait": true
+   }
+  },
+  "min": 0.9,
+  "max": 1
  }
 ]
