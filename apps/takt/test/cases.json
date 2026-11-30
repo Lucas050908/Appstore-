@@ -870,5 +870,90 @@
   },
   "min": 0,
   "max": 0.56
+ },
+ {
+  "n": "rumklang: ode (elguitar)",
+  "o": {
+   "instr": "eguitar",
+   "ex": "song-ode",
+   "reverb": 0.6,
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "rumklang: rock-riff",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "reverb": 0.6,
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "rumklang: legato-lick",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-lick",
+   "reverb": 0.5
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "rumklang: forkerte toner",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "reverb": 0.6,
+   "wrong": "shift"
+  },
+  "min": 0,
+  "max": 0.3
+ },
+ {
+  "n": "riff: Blå tone (legato+vibrato)",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-bluelick",
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "riff: Glasskår dist20",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-glas",
+   "dist": 20,
+   "jitter": 30
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "riff: Spejlbillede dist30 (palm mute)",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-spejl",
+   "dist": 30,
+   "jitter": 20
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "riff: Sølvregn (slide)",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-soelvregn",
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
  }
 ]

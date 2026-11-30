@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.12.0';
+const VERSION = '1.13.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -61,7 +61,7 @@ function workout(instr = S.instr) {
   const all = M.allExercises(instr), have = id => all.some(e => e.id === id);
   if (D.wo[instr] && D.wo[instr].every(have)) return { ids: D.wo[instr], done: D.wdone[instr] || (D.wdone[instr] = {}) };
   const cs = M.COURSES[instr], dn = Math.floor(Date.now() / 864e5);
-  const warmPool = cs.slice(0, 3).flatMap(c => c.items).filter(e => !e.song && e.kind === 'notes');
+  const warmPool = cs.slice(0, 3).flatMap(c => c.items).filter(e => !e.song && e.kind === 'notes').concat(cs.filter(c => c.title === 'Teknik').flatMap(c => c.items).filter(e => (e.lvl || 1) <= 2));
   const warm = warmPool.length ? warmPool[dn % warmPool.length] : all[0];
   const les = nextLesson(instr);
   const dx = dailyEx(instr), mine = cs.filter(c => c.title === 'Din musik').flatMap(c => c.items);
@@ -102,7 +102,12 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.12.0: Dine strenge – Mig-skærmen viser, hvor godt du rammer hver streng, og foreslår en øvelse til den svageste',
+const NEWS = ['1.13.0: Nyt kursus: Teknik – hammer-on, pull-off, slide, bend, palm mute og vibrato, med tegn på scenen',
+  'Takt hører legato-toner, du ikke slår an, og bends helt op til måltonen',
+  'Resultatet viser, hvordan dine teknikker gik, med et tip til den svageste',
+  'Tre nye numre i Din musik: Spejlbillede, Glasskår og Sølvregn',
+  'Palm mute vist som PM-klamme i metal-riffs, og tætte sekstendedele overlapper ikke længere',
+  '1.12.0: Dine strenge – Mig-skærmen viser, hvor godt du rammer hver streng, og foreslår en øvelse til den svageste',
   'Ny fingeropvarmning: 1-2-3-4 i 1.–4. bånd på alle seks strenge',
   '1.11.1: Akkord-ekko i Gehør – Takt slår en akkord an, du slår den samme an bagefter',
   'Pause har nu tempo og "Vent på mig", og efter "Lyt først" kommer du direkte tilbage til Start. Jam har sit eget kort i Sange',
@@ -968,6 +973,9 @@ const Game = {
     for (const e of st.ev) { e.bar = Math.floor(e.b / st.ts); st.barTot[e.bar] = (st.barTot[e.bar] || 0) + 1; }
     for (let i = 1; i < st.ev.length; i++) { const e = st.ev[i], p = st.ev[i - 1]; if (e.t && !e.c && !p.c && Math.abs(p.b + p.d - e.b) < 0.01) e.pv = p; } // legato/slide fra tonen før
     st.hasTech = st.ev.some(e => e.t);
+    st.minGap = 1; for (let i = 1; i < st.ev.length; i++) { const g = st.ev[i].b - st.ev[i - 1].b; if (g > 0.01 && g < st.minGap) st.minGap = g; }
+    // palm mute vises som én klamme over en hel stribe dæmpede toner
+    st.pmRuns = []; { let r = null; for (const e of st.ev) { if (e.t === 'pm') { if (r && e.b - r.end <= 0.55) { r.b1 = e.b; r.end = e.b + e.d; } else st.pmRuns.push(r = { b0: e.b, b1: e.b, end: e.b + e.d, s: e.s }); } else if (!e.c) r = null; } }
     for (const e of st.ev) if (e.c) st.chordPcs[e.c] = [...new Set(M.shapeNotes(e.c, instr).map(m => ((m % 12) + 12) % 12))];
     const ctx = A.ctx;
     st.origin = ctx.currentTime + 0.5 + st.ts * spb; st.clickNext = -st.ts; st.firstBeat = 0;
@@ -1253,6 +1261,13 @@ const Game = {
       if (worst != null && miss[worst] >= 2) { const sn = (ins.strings.length === 6 && worst === 5) ? 'e' : M.name(ins.strings[worst]).replace(/-?\d+$/, '');
         strHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Streng</span><div class="small">Flest fejl på <b>${sn}-strengen</b> (${miss[worst]} af ${tot[worst]}). Kig på strengenavnet til venstre på scenen, før du slår an.</div></div>`; }
     } }
+    let techHtml = '';
+    if (st.hasTech) {
+      const TN = { h:'Hammer-on', p:'Pull-off', s:'Slide', b:'Bend' }, TT = { h:'Slå fingeren hårdt og hurtigt ned lige bag båndet – så klinger tonen uden nyt anslag.', p:'Træk fingeren lidt nedad mod gulvet, når du slipper – så plukker den strengen.', s:'Hold trykket hele vejen, og slip først, når du er fremme ved båndet.', b:'Spil måltonen to bånd højere først, så du ved, hvor du skal hen – og bøj med tre fingre.' };
+      const tt = {}; for (const e of st.ev) if (TN[e.t]) { const v = tt[e.t] || (tt[e.t] = [0, 0]); v[1]++; if (e.state === 'hit') v[0]++; }
+      const ks = Object.keys(tt); if (ks.length) { const weak = ks.filter(k => tt[k][0] / tt[k][1] < 0.75).sort((a, b) => tt[a][0] / tt[a][1] - tt[b][0] / tt[b][1])[0];
+        techHtml = `<div class="card" style="padding:12px 14px;margin-top:10px"><div style="display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Teknik</span><div class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px">${ks.map(k => `<span><b>${TN[k]}</b> <span style="color:${tt[k][0] / tt[k][1] >= 0.75 ? 'var(--ok)' : 'var(--bad)'}">${tt[k][0]}/${tt[k][1]}</span></span>`).join('')}</div></div>${weak ? `<div class="mut small" style="margin-top:6px">${TN[weak]}: ${TT[weak]}</div>` : ''}</div>`; }
+    }
     const prHtml = hard ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center;background:var(--paper2)"><div style="flex:1"><div style="font-weight:600;font-size:15px">Øv det svære stykke</div>
         <div class="mut small">Takt ${hard.from + 1}${hard.to !== hard.from ? '–' + (hard.to + 1) : ''} i 70 % tempo, tre gange i træk</div></div><button class="btn" id="rP" style="padding:10px 16px">Øv</button></div>` : '';
     openSheet(`<div style="text-align:center"><div class="disp" style="font-size:44px;line-height:1">${msg}</div>
@@ -1262,7 +1277,7 @@ const Game = {
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
-      ${barsHtml}${strHtml}${prHtml}
+      ${barsHtml}${strHtml}${techHtml}${prHtml}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b class="lvlglow" style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
       <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Fortsæt træning' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
@@ -1278,7 +1293,7 @@ const Game = {
     c.clearRect(0, 0, W, H);
     const ins = M.INSTR[st.instr];
     const nowX = Math.max(W * 0.2, 70 * d), beat = st.beat;
-    const pxB0 = 92 * d * Math.max(0.8, Math.min(1.4, st.spb / 0.6));
+    const pxB0 = 92 * d * Math.max(0.8, Math.min(1.4, st.spb / 0.6)) * (st.minGap <= 0.26 ? 1.3 : 1); // sekstendedele får lidt mere plads
     const pxB = st.built.kind === 'chords' ? Math.min(pxB0, (W - nowX) / 8.5) : pxB0; // pixels pr. taktslag – akkorder: mindst ~8 slag frem
     const X = b => nowX + (b - beat) * pxB;
     // takt-linjer
@@ -1371,6 +1386,13 @@ const Game = {
   // teknik-tegn: bue med h/p, skrå streg for slide, pil for bend, PM og vibrato-bølge
   drawTech(c, X, laneY, R, d, W) {
     const st = this.st; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const r of st.pmRuns) {
+      const x0 = X(r.b0), x1 = X(r.b1) + R * 0.6; if (x1 < -20 * d || x0 > W + 40 * d) continue;
+      const y = laneY(r.s) - R * 1.5, past = X(r.end) < X(st.beat);
+      c.strokeStyle = c.fillStyle = past ? 'rgba(230,232,236,.35)' : 'rgba(255,214,160,.9)';
+      c.font = `800 ${Math.max(R * 0.7, 12 * d)}px Barlow, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("PM", x0, y);
+      if (x1 > x0 + R * 1.6) { c.lineWidth = 1.6 * d; c.setLineDash([4 * d, 4 * d]); c.beginPath(); c.moveTo(x0 + R * 0.75, y); c.lineTo(x1, y); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(x1, y - R * 0.25); c.lineTo(x1, y + R * 0.25); c.stroke(); }
+    }
     for (const e of st.ev) {
       if (!e.t || e.c || e.s == null) continue;
       const x = X(e.b); if (x < -80 * d || x > W + 80 * d) continue;
@@ -1388,8 +1410,6 @@ const Game = {
         c.beginPath(); c.moveTo(x + R * 0.95, y - R * 0.15); c.quadraticCurveTo(ax, y - R * 0.3, ax, ay + R * 0.45); c.stroke();
         c.beginPath(); c.moveTo(ax - R * 0.38, ay + R * 0.5); c.lineTo(ax + R * 0.38, ay + R * 0.5); c.lineTo(ax, ay); c.closePath(); c.fill();
         c.font = `800 ${R * 0.75}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(e.bend === 2 ? 'HEL' : '½', ax, ay - 2 * d);
-      } else if (e.t === 'pm') {
-        c.font = `800 ${R * 0.62}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText('PM', x, y - R * 1.12);
       } else if (e.t === 'v') {
         const x0 = x + R * 1.25, len = Math.max(R * 1.4, Math.min(X(e.b + e.d) - x - R * 2.2, R * 4.5)), amp = R * 0.24, wl = R * 0.7;
         c.lineWidth = 2 * d; c.beginPath(); for (let k = 0; k <= len; k += 2 * d) { const yy = y - R * 1.25 + Math.sin(k / wl * Math.PI * 2) * amp; k ? c.lineTo(x0 + k, yy) : c.moveTo(x0 + k, yy); } c.stroke();
@@ -1422,7 +1442,7 @@ const Game = {
     c.drawImage(TC.strings, 0, 0);
     // nu-linje (ravgult rørlys)
     c.drawImage(TC.now, nowX - TC.now.width / 2, wt - 8 * d - TC.pad);
-    const R = Math.min(18 * d, gap * 0.4);
+    const R = Math.min(18 * d, gap * 0.4, Math.max(10 * d, pxB * st.minGap * 0.47)); // tætte toner må ikke overlappe
     if (st.hasTech) this.drawTech(c, X, laneY, R, d, W);
     for (const e of st.ev) {
       const x = X(e.b), x2 = X(e.b + e.d); if (x2 < -40 * d || x > W + 40 * d) continue;

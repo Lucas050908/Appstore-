@@ -45,6 +45,12 @@ window.simRun = async function (o) {
   });
   if (o.dist) for (let n = 0; n < N; n++) d[n] = Math.tanh(d[n] * o.dist) * 0.35;                 // forvrængning + kompression
   if (o.hp) for (let p = 0; p < 2; p++) { const RC = 1 / (2 * Math.PI * o.hp), al = RC / (RC + 1 / sr); let y = 0, px = 0; for (let n = 0; n < N; n++) { const v = d[n]; y = al * (y + v - px); px = v; d[n] = y; } } // telefonmikrofon: dybe frekvenser skæres væk
+  if (o.reverb) { // rumklang: fire parallelle kamfiltre + to allpass (Schroeder) – o.reverb = våd andel
+    const dry = Float32Array.from(d), wet = new Float32Array(N), cs = [1557, 1617, 1491, 1422].map(x => Math.round(x * sr / 44100)), fb = 0.8;
+    for (const L of cs) { const buf = new Float32Array(L); let k = 0; for (let n = 0; n < N; n++) { const y = buf[k]; buf[k] = dry[n] + y * fb; wet[n] += y * 0.25; k = (k + 1) % L; } }
+    for (const L of [225, 556].map(x => Math.round(x * sr / 44100))) { const buf = new Float32Array(L); let k = 0; for (let n = 0; n < N; n++) { const b = buf[k], y = -wet[n] * 0.5 + b; buf[k] = wet[n] + b * 0.5; wet[n] = y; k = (k + 1) % L; } }
+    for (let n = 0; n < N; n++) d[n] = dry[n] + wet[n] * o.reverb;
+  }
   if (o.hum) for (let n = 0; n < N; n++) { const t = n / sr; d[n] += o.hum * (Math.sin(2 * Math.PI * 50 * t) + 0.5 * Math.sin(2 * Math.PI * 100 * t) + 0.3 * Math.sin(2 * Math.PI * 150 * t)); }
   if (o.noise) for (let n = 0; n < N; n++) d[n] += o.noise * (rnd() * 2 - 1);
   applyInput(); A.useTestBuffer(buf, st.origin);

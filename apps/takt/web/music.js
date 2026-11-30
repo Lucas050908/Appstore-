@@ -179,13 +179,13 @@ const M = (() => {
   // Egne riffs og sange til guitar (skrevet til Takt)
   const RIFFS = {
     garage:  { t:'Garage', by:'Takt · rock', g:'rock', lvl:1, bpm:92, s:'E2 E2 G2 E2 A2:2 G2 E2 E2 E2 G2 E2 B2:2 A2 G2 E2:4' },
-    racer:   { t:'Café Racer', by:'Takt · rock', g:'rock', lvl:2, bpm:100, s:'A2:.5 A2:.5 C3 A2:.5 D3:.5 r:.5 D#3:.5 E3 D3 C3:.5 A2:.5 r:1 A2:.5 A2:.5 C3 A2:.5 D3:.5 r:.5 C3:.5 A2:4' },
+    racer:   { t:'Café Racer', by:'Takt · rock', g:'rock', lvl:2, bpm:100, s:'A2:.5 A2:.5 C3 A2:.5 D3:.5 r:.5 D#3:.5 E3:1:h D3 C3:.5 A2:.5 r:1 A2:.5 A2:.5 C3 A2:.5 D3:.5 r:.5 C3:.5 A2:4' },
     natkorsel:{ t:'Natkørsel', by:'Takt · rock', g:'rock', lvl:2, bpm:104, s:'E2:.5 E2:.5 E2:.5 E2:.5 G2:.5 E2:.5 A2:.5 E2:.5 E2:.5 E2:.5 E2:.5 E2:.5 A#2:.5 A2:.5 G2 E2:.5 E2:.5 E2:.5 E2:.5 G2:.5 E2:.5 A2:.5 E2:.5 D3:.5 C3:.5 B2:.5 A2:.5 G2:2' },
     galop:   { t:'Galop', by:'Takt · metal', g:'rock', lvl:3, bpm:120, s:'E2:.5 E2:.25 E2:.25 E2:.5 E2:.25 E2:.25 G2:.5 E2:.5 F2:1 E2:.5 E2:.25 E2:.25 E2:.5 E2:.25 E2:.25 A2:.5 G2:.5 F2:1 E2:.5 E2:.25 E2:.25 E2:.5 E2:.25 E2:.25 G2:.5 E2:.5 A#2:.5 A2:.5 G2:.5 F2:.5 E2:3' },
-    sortlak: { t:'Sort lak', by:'Takt · rock', g:'rock', lvl:3, bpm:96, pos:5, s:'A3:.5 C4:.5 D4 A3:.5 C4:.5 D#4:.5 D4 r:.5 A3:.5 C4:.5 D4 C4:.5 A3:.5 G3 A3:2 r:1 E4:.5 D4:.5 C4 D4:.5 C4:.5 A3 G3:.5 A3:.5 C4 A3:2' },
+    sortlak: { t:'Sort lak', by:'Takt · rock', g:'rock', lvl:3, bpm:96, pos:5, s:'A3:.5 C4:.5 D4 A3:.5 C4:.5 D#4:.5 D4:1:p r:.5 A3:.5 C4:.5 D4 C4:.5 A3:.5 G3 A3:2 r:1 E4:.5 D4:.5 C4 D4:.5 C4:.5 A3 G3:.5 A3:.5 C4 A3:2:v' },
     shuffle: { t:'Shuffle i A', by:'Takt · blues', g:'blues', lvl:2, bpm:88, s:'A2:.67 E3:.33 A2:.67 E3:.33 A2:.67 F#3:.33 A2:.67 F#3:.33 A2:.67 E3:.33 A2:.67 E3:.33 A2:.67 F#3:.33 A2:.67 F#3:.33 D3:.67 A3:.33 D3:.67 A3:.33 D3:.67 B3:.33 D3:.67 B3:.33 A2:.67 E3:.33 A2:.67 E3:.33 A2:.67 F#3:.33 A2:.67 F#3:.33 E3:.67 B3:.33 E3:.67 B3:.33 D3:.67 A3:.33 D3:.67 A3:.33 A2:.67 E3:.33 A2:.67 F#3:.33 E3:.67 B3:.33 E3:2' },
-    bluelick:{ t:'Blå tone', by:'Takt · blues', g:'blues', lvl:2, bpm:80, pos:5, s:'C4:.5 A3:.5 C4 D4:.5 D#4:.5 E4 C4:.5 A3:.5 G3 A3:2 r:1 E4:.5 G4:.5 E4 D4:.5 C4:.5 D4 C4:.5 A3:.5 C4 A3:3' },
-    turn:    { t:'Turnaround', by:'Takt · blues', g:'blues', lvl:3, bpm:76, pos:5, s:'A4:.5 G4:.5 E4:.5 D#4:.5 D4:.5 C4:.5 A3:.5 C4:.5 A3:.5 G#3:.5 G3:.5 F#3:.5 E3:2 r:2 A4:.5 G4:.5 E4:.5 D#4:.5 D4:.5 C4:.5 A3:.5 G3:.5 A3:4' },
+    bluelick:{ t:'Blå tone', by:'Takt · blues', g:'blues', lvl:2, bpm:80, pos:5, s:'C4:.5 A3:.5 C4 D4:.5 D#4:.5:h E4 C4:.5 A3:.5 G3 A3:2:v r:1 E4:.5 G4:.5 E4 D4:.5 C4:.5:p D4 C4:.5 A3:.5 C4 A3:3:v' },
+    turn:    { t:'Turnaround', by:'Takt · blues', g:'blues', lvl:3, bpm:76, pos:5, s:'A4:.5 G4:.5 E4:.5 D#4:.5 D4:.5 C4:.5 A3:.5 C4:.5 A3:.5 G#3:.5 G3:.5 F#3:.5 E3:2:v r:2 A4:.5 G4:.5 E4:.5 D#4:.5 D4:.5 C4:.5 A3:.5 G3:.5 A3:4:v' },
     arp:     { t:'Am-arpeggio', by:'Takt · fingerspil', g:'klassisk', lvl:2, bpm:70, s:'A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 C3:.5 G3:.5 C4:.5 E4:.5 G4:.5 E4:.5 C4:.5 G3:.5 D3:.5 A3:.5 D4:.5 F4:.5 A4:.5 F4:.5 D4:.5 A3:.5 E2:.5 B2:.5 E3:.5 G#3:.5 B3:.5 G#3:.5 E3:.5 B2:.5 A2:4' },
     vugge:   { t:'Vuggevise', by:'Takt · fingerspil', g:'klassisk', lvl:1, bpm:66, ts:3, s:'G2 D3 G3 B3:3 C3 G3 C4 E4:3 D3 A3 D4 F#4:3 G2 D3 G3 B3:3' },
   };
@@ -195,14 +195,17 @@ const M = (() => {
   });
   // "Din musik": egne numre i stilarterne fra brugerens Spotify (hård rock, alternativ metal, metal, drømmepop, singer-songwriter)
   Object.assign(RIFFS, {
-    knust:   { t:'Knust glas', by:'Takt · alternativ rock', g:'rock', lvl:2, bpm:96, s:'E2:.5 E2:.5 E2:.5 E2:.5 G2 E2:.5 E2:.5 E2:.5 E2:.5 A2 G2:.5 F#2:.5 E2:.5 E2:.5 E2:.5 E2:.5 G2 E2:.5 E2:.5 B2:.5 A2:.5 G2 E2:2 r:1' },
+    knust:   { t:'Knust glas', by:'Takt · alternativ rock', pm:true, g:'rock', lvl:2, bpm:96, s:'E2:.5 E2:.5 E2:.5 E2:.5 G2 E2:.5 E2:.5 E2:.5 E2:.5 A2 G2:.5 F#2:.5 E2:.5 E2:.5 E2:.5 E2:.5 G2 E2:.5 E2:.5 B2:.5 A2:.5 G2 E2:2 r:1' },
     hoejsp:  { t:'Højspænding', by:'Takt · hård rock', g:'rock', lvl:2, bpm:120, s:'A2:.5 r:.5 A2:.5 C3:.5 D3:.5 r:.5 A2:.5 G2:.5 A2:.5 r:.5 A2:.5 C3:.5 D3:.5 E3:.5 D3:.5 C3:.5 A2:2 G2 E2 A2:4' },
-    staal:   { t:'Stål', by:'Takt · metal', g:'rock', lvl:3, bpm:132, s:'E2:.25 E2:.25 E2:.25 E2:.25 F2:.5 E2:.5 E2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F#2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.5 F#2:.5 F2:.5 E2:.5 E2:2 r:2' },
+    staal:   { t:'Stål', by:'Takt · metal', pm:true, g:'rock', lvl:3, bpm:132, s:'E2:.25 E2:.25 E2:.25 E2:.25 F2:.5 E2:.5 E2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F#2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.5 F#2:.5 F2:.5 E2:.5 E2:2 r:2' },
     droem:   { t:'Drømmelys', by:'Takt · drømmepop', g:'klassisk', lvl:2, bpm:72, s:'C3:.5 G3:.5 C4:.5 E4:.5 G4:.5 E4:.5 C4:.5 G3:.5 A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 F2:.5 C3:.5 F3:.5 A3:.5 C4:.5 A3:.5 F3:.5 C3:.5 G2:.5 D3:.5 G3:.5 B3:.5 D4:.5 B3:.5 G3:.5 D3:.5 C3:4' },
-    brudt:   { t:'Brudt signal', by:'Takt · alternativ metal', g:'rock', lvl:3, bpm:100, s:'E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:.5 A#2:.5 A2:1 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 D3:.5 C3:.5 B2:.5 G2:.5 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:.5 A#2:.5 A2:1 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:2' },
+    brudt:   { t:'Brudt signal', by:'Takt · alternativ metal', pm:true, g:'rock', lvl:3, bpm:100, s:'E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:.5 A#2:.5 A2:1 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 D3:.5 C3:.5 B2:.5 G2:.5 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:.5 A#2:.5 A2:1 E2:.5 E2:.25 E2:.25 r:.25 E2:.25 G2:.5 E2:2' },
     graa:    { t:'Gråvejr', by:'Takt · post-grunge', g:'rock', lvl:2, bpm:80, s:'E2:.5 B2:.5 E3:.5 G3:.5 B3:.5 G3:.5 E3:.5 B2:.5 C3:.5 G3:.5 B3:.5 E4:.5 B3:.5 G3:.5 C3:.5 G3:.5 G2:.5 D3:.5 G3:.5 B3:.5 D4:.5 B3:.5 G3:.5 D3:.5 D3:.5 A3:.5 D4:.5 F#4:.5 D4:.5 A3:.5 F#3:.5 D3:.5 E2:4' },
     motorvej:{ t:'Motorvej', by:'Takt · hård rock', g:'rock', lvl:2, bpm:132, s:'A2:.5 C#3:.5 A2:.5 D3:.5 A2:.5 C#3:.5 A2:.5 D3:.5 D3:.5 F#3:.5 D3:.5 G3:.5 D3:.5 F#3:.5 D3:.5 G3:.5 E3:.5 G#3:.5 E3:.5 A3:.5 D3:.5 F#3:.5 D3:.5 G3:.5 A2:4' },
-    jernnat: { t:'Jernnat', by:'Takt · metal', g:'rock', lvl:3, bpm:140, s:'E2:.25 E2:.25 E2:.25 E2:.25 F2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.25 F#2:.25 F2:.25 E2:.25 E2:2 E2:.25 E2:.25 E2:.25 E2:.25 F2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.25 F#2:.25 F2:.25 E2:.25 E2:2' },
+    spejl:   { t:'Spejlbillede', by:'Takt · alternativ metal', g:'rock', lvl:3, bpm:104, pm:true, s:'E2:.5 E2:.5 E3:.5 E2:.5 r:.5 E2:.5 D3:.5 E2:.5 E2:.5 E2:.5 C3:.5 E2:.5 r:.5 E2:.5 B2:.5 A#2:.5 E2:.5 E2:.5 E3:.5 E2:.5 r:.5 E2:.5 D3:.5 E2:.5 G2:.5 G2:.5 A2:.5 A#2:.5 A2:.5 G2:.5 E2:1' },
+    glas:    { t:'Glasskår', by:'Takt · grunge', g:'rock', lvl:3, bpm:88, s:'E2:.5 G2:.5:h A2:.5 C3:.5:h D3:.5 E3:.5:h D3 A2:.5 C3:.5:h A2:.5:p G2:.5 E2:2 E2:.5 G2:.5:h A2:.5 C3:.5:h D3:.5 E3:.5:h D3 A2:.5 C3:.5:h D3:.5 E3:.5:h G3:.5 E3:.5 D3:1:p E2:4' },
+    soelvregn:{ t:'Sølvregn', by:'Takt · drømmepop', g:'klassisk', lvl:2, bpm:70, s:'A2:.5 E3:.5 G3:.5 E3:.5 C3:.5 D3:.5:s E3 F2:.5 C3:.5 G3:.5 C3:.5 A2:.5 G2:.5 E2 A2:.5 E3:.5 G3:.5 E3:.5 C3:.5 D3:.5:s E3:.5 G3:.5 F2:.5 C3:.5 F3:.5 A3:.5 G2:.5 D3:.5 G3:.5 B3:.5 A2:4' },
+    jernnat: { t:'Jernnat', by:'Takt · metal', pm:true, g:'rock', lvl:3, bpm:140, s:'E2:.25 E2:.25 E2:.25 E2:.25 F2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.25 F#2:.25 F2:.25 E2:.25 E2:2 E2:.25 E2:.25 E2:.25 E2:.25 F2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.25 F#2:.25 F2:.25 E2:.25 E2:2' },
     gadelys: { t:'Gadelys', by:'Takt · singer-songwriter', g:'pop', lvl:2, bpm:84, s:'G2:.5 D3:.5 B3:.5 D3:.5 G2:.5 D3:.5 B3:.5 D3:.5 E2:.5 B2:.5 G3:.5 B2:.5 E2:.5 B2:.5 G3:.5 B2:.5 C3:.5 G3:.5 E4:.5 G3:.5 D3:.5 A3:.5 F#4:.5 A3:.5 G2:4' },
   });
   // Akkordsange (egne progressioner) – pop/viser
@@ -235,7 +238,8 @@ const M = (() => {
     return e;
   }
   const songEx = (key, tr = 0, bpmF = 1) => { const S = SONGS[key]; return ex('song-' + key, S.t, S.by, { kind:'notes', bpm:Math.round(S.bpm * bpmF), ts:S.ts || 4, src:S.s, tr, song:true, g:S.g, lvl:S.lvl }); };
-  const riffEx = key => { const R = RIFFS[key]; return ex('riff-' + key, R.t, R.by, { kind:'notes', bpm:R.bpm, ts:R.ts || 4, src:R.s, pos:R.pos, song:true, g:R.g, lvl:R.lvl }); };
+  // pm:true – korte toner på den dybe E-streng spilles med palm mute (vises som PM over scenen)
+  const riffEx = key => { const R = RIFFS[key]; return ex('riff-' + key, R.t, R.by, { kind:'notes', bpm:R.bpm, ts:R.ts || 4, src:R.pm ? R.s.split(/\s+/).map(t => /^E2:\.(25|5)$/.test(t) ? t + ':pm' : t).join(' ') : R.s, pos:R.pos, song:true, g:R.g, lvl:R.lvl }); };
   const csEx = key => { const R = CSONGS[key]; return ex('cs-' + key, R.t, R.by, { kind:'chords', bpm:R.bpm, ts:R.ts || 4, src:R.src, song:true, g:R.g, lvl:R.lvl, strum:R.strum }); };
   const strumOf = e => e.kind !== 'chords' ? null : e.strum || ((e.ts || 4) === 4 ? 'D.D.D.D.' : (e.ts || 4) === 3 ? 'D.D.D.' : null);
 
@@ -444,8 +448,8 @@ const M = (() => {
     ] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e3') + 1, 0, techCourse('e12', true));
   COURSES.guitar.push(techCourse('g10', false));
-  const yourMusic = id => ({ id, title:'Din musik', color:'#ffb23e', tip:'Lavet ud fra det, du hører på Spotify: hård rock, alternativ metal, metal og stille, drømmende sange – 15 numre fra let til svært. Det er Takts egne numre i samme stil – ikke kopier. Til de tunge riffs: dæmp strengene let med håndkanten og hold anslaget stramt.',
-    items:[csEx('natlys'), riffEx('knust'), csEx('ballade'), riffEx('graa'), csEx('moerkt'), riffEx('hoejsp'), riffEx('motorvej'), riffEx('gadelys'), csEx('regnbyen'), csEx('hvisken'), riffEx('droem'), csEx('stadion'), riffEx('brudt'), riffEx('staal'), riffEx('jernnat')] });
+  const yourMusic = id => ({ id, title:'Din musik', color:'#ffb23e', tip:'Lavet ud fra det, du hører på Spotify: hård rock, alternativ metal, metal og stille, drømmende sange – 18 numre fra let til svært. Det er Takts egne numre i samme stil – ikke kopier. Til de tunge riffs: dæmp strengene let med håndkanten og hold anslaget stramt.',
+    items:[csEx('natlys'), riffEx('knust'), csEx('ballade'), riffEx('graa'), csEx('moerkt'), riffEx('hoejsp'), riffEx('motorvej'), riffEx('gadelys'), csEx('regnbyen'), csEx('hvisken'), riffEx('droem'), riffEx('soelvregn'), csEx('stadion'), riffEx('glas'), riffEx('spejl'), riffEx('brudt'), riffEx('staal'), riffEx('jernnat')] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e6') + 1, 0, yourMusic('e10'));
   COURSES.guitar.push(yourMusic('g8'));
   for (const c of COURSES.guitar.concat(COURSES.eguitar)) if (LESSONS[c.id]) c.lesson = LESSONS[c.id];
