@@ -1341,5 +1341,38 @@
   },
   "min": 0,
   "max": 0.3
+ },
+ {
+  "n": "power-sang: Tankstation dist30 slagmønster",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-tank",
+   "dist": 30,
+   "strum": true,
+   "strumJit": 20
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "power-sang: Mørkt vejr dist8",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-moerkt",
+   "dist": 8
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "power-sang: 12-takters rock mobil",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-rock12",
+   "dist": 30,
+   "hp": 200
+  },
+  "min": 0.9,
+  "max": 1
  }
 ]

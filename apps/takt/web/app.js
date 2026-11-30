@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.25.1';
+const VERSION = '1.26.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,12 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.25.1: Gentagne akkorder genkendes sikrere, også når metronomen høres i mikrofonen',
+const NEWS = ['1.26.0: Skarpere powerakkorder: Takt lytter også efter den dybeste tone, så D5 ikke forveksles med A5',
+  'Akkorder kræver lidt længere klang, før de tæller – færre tilfældige træffere',
+  'Gentagne toner genkendes sikrere, når trommerne høres i mikrofonen',
+  'Dagens minut-spil viser, når det er klaret',
+  'Flere svar under Hjælp: elguitar uden forstærker, teknikker, stemning og timing',
+  '1.25.1: Gentagne akkorder genkendes sikrere, også når metronomen høres i mikrofonen',
   'Rytme-scoren tæller også nedslagene, når du bruger høretelefoner',
   '1.25.0: Sangens side viser dit sidste forsøg takt for takt – tryk på en svær takt for at øve netop den',
   '1.24.1: Minut-spillene tæller med i dagens øvetid',
@@ -329,8 +334,8 @@ function viewOv(v) {
   wEx.forEach((e, i) => { const ok = !!W.done[e.id]; h += `<div class="item" data-wo="${e.id}"><div class="num ${ok ? 'done' : ''}">${ok ? I.check.replace('<svg', '<svg width="16" height="16"') : i + 1}</div>
       <div style="flex:1;min-width:0"><div class="lbl" style="color:${ok ? 'var(--mut2)' : 'var(--amber)'}">${wl[i] || 'Øvelse'}</div><div class="tt">${esc(e.title)}</div><div class="st">${esc(e.sub)}</div></div>${ok ? '' : `<span style="width:22px;height:22px;color:var(--mut)">${I.play.replace('<svg', '<svg width="20" height="20"')}</span>`}</div>`; });
   h += `</div>${wN < W.ids.length ? `<button class="btn block" id="woGo" style="margin-top:10px">${I.play}${wN ? 'Fortsæt dagens træning' : 'Start dagens træning'}</button>` : ''}`;
-  { const g = dailyGame(S.instr); if (g) { const rec = g[0] === 'chg' ? (S.chg || {})[S.instr + ':' + g[1]] : (S.hunt || {})[S.instr + ':' + g[1]], tt = g[0] === 'chg' ? 'Skift ' + g[1].split('-').map(M.chordLabel).join(' ↔ ') : 'Find tonen · ' + HUNT.find(x => x[0] === g[1])[1];
-    h += `<button class="card" id="dGame" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;text-align:left;color:var(--ink)"><span class="kick" style="flex:none">1 min</span><span style="flex:1;min-width:0"><span class="tt" style="display:block;font-weight:600">${esc(tt)}</span><span class="small mut">Dagens minut-spil${rec ? ' · rekord ' + rec.best : ''}</span></span><span style="width:22px;height:22px;color:var(--mut)">${I.play.replace('<svg', '<svg width="20" height="20"')}</span></button>`; } }
+  { const g = dailyGame(S.instr), dg = ((dailyState().game || {})[S.instr]); if (g) { const rec = g[0] === 'chg' ? (S.chg || {})[S.instr + ':' + g[1]] : (S.hunt || {})[S.instr + ':' + g[1]], tt = g[0] === 'chg' ? 'Skift ' + g[1].split('-').map(M.chordLabel).join(' ↔ ') : 'Find tonen · ' + HUNT.find(x => x[0] === g[1])[1];
+    h += `<button class="card" id="dGame" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;text-align:left;color:var(--ink)"><span class="kick" style="flex:none">1 min</span><span style="flex:1;min-width:0"><span class="tt" style="display:block;font-weight:600">${esc(tt)}</span><span class="small mut">Dagens minut-spil${dg != null ? ' · i dag ' + dg : ''}${rec ? ' · rekord ' + rec.best : ''}</span></span><span style="width:22px;height:22px;color:${dg != null ? 'var(--ok)' : 'var(--mut)'}">${dg != null ? I.check.replace('<svg', '<svg width="20" height="20"') : I.play.replace('<svg', '<svg width="20" height="20"')}</span></button>`; } }
   h += `<div class="section-t">Din rejse</div><div class="jour"><div class="rail"><i style="height:${cs.length > 1 ? Math.round(cur / (cs.length - 1) * 100) : 0}%"></i></div>`;
   cs.forEach((c, i) => {
     const p = courseProg(S.instr, c), cls = p.done ? 'done' : i === cur ? 'cur' : i > cur + 1 ? 'lock' : '';
@@ -755,10 +760,11 @@ function noteHunt(instr, mode) {
     <div style="text-align:center;margin:18px 0 6px"><div class="disp" style="font-size:110px;line-height:.95;color:var(--amber);text-transform:none" id="hN">?</div><div style="font-size:20px;font-weight:600" id="hS">Klar?</div><div class="mut small" style="min-height:20px;margin-top:6px" id="hHint"></div></div>
     <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:10px 0 6px"><div style="text-align:center"><div class="disp" style="font-size:54px;line-height:1" id="hC">0</div><div class="mut small">fundet</div></div><div style="text-align:center"><div class="disp" style="font-size:54px;line-height:1" id="hT">60</div><div class="mut small">sekunder</div></div></div>
     <div style="text-align:center;font-weight:600;min-height:24px" id="hMsg"></div>
-    <div class="row sheetbar"><button class="btn pri" style="flex:1" id="hGo">${I.play}Start</button></div>`, () => { alive = false; huntOn = false; cancelAnimationFrame(raf); if (!(tab === 'tool' && toolSeg === 'fret')) { A.stopMic(); keepAwake(false); } });
+    <div class="row sheetbar"><button class="btn pri" style="flex:1" id="hGo">${I.play}Start</button></div>`, () => { alive = false; huntOn = false; cancelAnimationFrame(raf); if (!(tab === 'tool' && toolSeg === 'fret')) { A.stopMic(); keepAwake(false); } if (phase === 'done' && (tab === 'ov' || tab === 'me')) render(); });
   const finish = () => {
     phase = 'done'; cancelAnimationFrame(raf);
     Game.addTime({ activeSec: 60 });
+    { const g = dailyGame(instr); if (g && g[0] === 'hunt' && g[1] === mode) { const D = dailyState(); if (!D.game) D.game = {}; D.game[instr] = Math.max(D.game[instr] || 0, count); } }
     if (!S.hunt) S.hunt = {}; const o = S.hunt[key] || (S.hunt[key] = { best: 0, hist: [] }), nb = count > o.best;
     o.hist = (o.hist || []).concat(count).slice(-10); if (nb) o.best = count; save(); haptic(nb ? 60 : 20); newBadges(snap);
     $('#hRec').textContent = o.best; $('#hN').textContent = count; $('#hS').textContent = count === 1 ? 'tone fundet' : 'toner fundet';
@@ -919,11 +925,12 @@ function changeTrainer(pair, instr) {
     <div style="display:flex;gap:10px;justify-content:center;margin:12px 0 4px">${pair.map((c, i) => `<div id="chD${i}" style="flex:1;max-width:160px;text-align:center;border-radius:14px;padding:6px;border:2px solid var(--line);transition:.15s">${chordSvg(c, instr, 120)}</div>`).join('')}</div>
     <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:12px 0 6px"><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1;color:var(--amber)" id="chN">0</div><div class="mut small">skift</div></div><div style="text-align:center"><div class="disp" style="font-size:64px;line-height:1" id="chT">60</div><div class="mut small">sekunder</div></div></div>
     <div style="text-align:center;font-family:Barlow,sans-serif;font-weight:700;font-size:22px;min-height:30px;margin-top:6px" id="chMsg">Klar? Læg fingrene på ${M.chordLabel(pair[0])}</div>
-    <div class="row sheetbar"><button class="btn pri" style="flex:1" id="chGo">${I.play}Start</button></div>`, () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); });
+    <div class="row sheetbar"><button class="btn pri" style="flex:1" id="chGo">${I.play}Start</button></div>`, () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); if (phase === 'done' && (tab === 'ov' || tab === 'me')) render(); });
   const mark = () => pair.forEach((c, i) => { const d = $('#chD' + i); if (d) { d.style.borderColor = phase === 'run' && i === tgt ? 'var(--amber)' : 'var(--line)'; d.style.background = phase === 'run' && i === tgt ? 'rgba(255,178,62,.08)' : 'transparent'; } });
   const finish = () => {
     phase = 'done'; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); mark();
     Game.addTime({ activeSec: 60 }); // et minuts øvetid tæller med i dagens mål
+    { const g = dailyGame(instr); if (g && g[0] === 'chg' && g[1] === pair.join('-')) { const D = dailyState(); if (!D.game) D.game = {}; D.game[instr] = Math.max(D.game[instr] || 0, count); } }
     if (!S.chg) S.chg = {}; const o = S.chg[key] || (S.chg[key] = { best: 0, hist: [] }), nb = count > o.best;
     o.hist = (o.hist || []).concat(count).slice(-10); if (nb) o.best = count; save();
     $('#chRec').textContent = o.best; haptic(nb ? 60 : 20); newBadges(snap);
@@ -1085,7 +1092,9 @@ function viewMe(v) {
     <div class="card" style="padding:4px 14px">${[
       ['Takt hører mig ikke', 'Tjek at Takt må bruge mikrofonen, og hold telefonen 30–60 cm fra guitaren eller forstærkeren. Under Lyd kan du skrue op for følsomheden. Tryk "Test lyden" og se, om tonen dukker op.', 'hMic', 'Test lyden'],
       ['Den tager den forkerte tone eller streng', 'Stem guitaren først – selv lidt ustemt kan give forkert tone. Dæmp de strenge, du ikke spiller, og slå tonen tydeligt an. Takt kan ikke se forskel på den samme tone på to strenge, men den siger det, hvis du rammer en anden tone.', 'hTune', 'Stem nu'],
-      ['Elguitar gennem telefonen', 'Spil gennem en forstærker og lad telefonen lytte, eller brug et kabel/interface. Forvrængning er fint – Takt er bygget til det.', null, null],
+      ['Elguitar gennem telefonen', 'Spil gennem en forstærker og lad telefonen lytte, eller brug et kabel/interface. Forvrængning er fint – Takt er bygget til det. Uden forstærker er en elguitar meget svag: læg telefonen tæt ved strengene (10–20 cm), så kan Takt godt høre den.', null, null],
+      ['Hammer-on, pull-off og bends bliver ikke talt', 'Slå hammer-on hårdt ned lige bag båndet, og træk ved pull-off fingeren lidt nedad, så strengen klinger. Ved bends skal tonen helt op til målet – spil måltonen to bånd højere først, så du kan høre, hvor du skal hen.', null, null],
+      ['Efter sangen står der noget om stemning eller timing', 'Takt lytter efter, om alle toner ligger lige meget for højt eller lavt (stemning), eller om alle kommer lige meget for sent (telefonens forsinkelse). Tryk på knappen på kortet for at rette det.', null, null],
       ['Noderne og lyden er ikke i takt', 'Mål forsinkelsen under Lyd → "Mål forsinkelse". Med kabel eller Bluetooth: justér den med − og + til "Perfekt" passer.', 'hCal', 'Mål nu'],
       ['Trommerne forvirrer Takt', 'Trommer og bas skal bruges med høretelefoner. Ellers hører mikrofonen dem også.', null, null],
     ].map(([q, a2, id, bl]) => `<details style="border-bottom:1px solid var(--line);padding:12px 0"><summary style="cursor:pointer;font-weight:600">${esc(q)}</summary><div class="small" style="line-height:1.5;color:#c9ccd1;margin-top:8px">${esc(a2)}</div>${id ? `<button class="chip" id="${id}" style="margin-top:10px">${bl}</button>` : ''}</details>`).join('')}</div>
@@ -1416,7 +1425,9 @@ const Game = {
       const inWin = (db >= e.b - eB && db <= e.b + lBe) || (st.wait && beat >= e.b - eB);
       if (inWin) {
         let match;
-        if (e.c) { const cm = A.chordMatch(r.chroma, e.c, st.instr); match = cm.ok; if (!cm.ok && r.chroma && cm.missing && cm.missing.length) e.cmMiss = cm.missing; else if (cm.ok) e.cmMiss = null; }
+        if (e.c) { const cm = A.chordMatch(r.chroma, e.c, st.instr); match = cm.ok; if (!cm.ok && r.chroma && cm.missing && cm.missing.length) e.cmMiss = cm.missing; else if (cm.ok) e.cmMiss = null;
+          // powerakkorder deler toner med naboerne (D5 = D+A, A5 = A+E): den dybeste tone skal høre til akkorden
+          if (match && M.CH[e.c] && M.CH[e.c].power) { const hp = r.npitch != null ? r.npitch : r.pitch; if (hp != null && !(st.chordPcs[e.c] || []).includes(((Math.round(hp) % 12) + 12) % 12)) match = false; } }
         else {
           // tonen i det nye anslag (npitch) går forud – strenge der stadig klinger, må ikke snyde
           // den nye tone tæller kun, hvis dens anslag ligger i denne tones vindue
@@ -1435,7 +1446,7 @@ const Game = {
         if (match) {
           e.mf++; if (e.first == null) e.first = db;
           // klangen efter anslaget kan være broget (klik, trommer, strenge der stadig klinger) – kræv et klart flertal, ikke et absolut
-          const ok = e.mf >= 2 && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) * 1.5 > (e.other || 0)));
+          const ok = e.mf >= (e.c ? 3 : 2) /* akkorder: mindst tre billeder, så et kort sammenfald i anslaget ikke tæller */ && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) * 1.5 > (e.other || 0)));
           if (ok) {
             const ob = leg ? e.first - 0.05 / spb : ons.length ? ons.reduce((a, b) => Math.abs(b - e.b) < Math.abs(a - e.b) ? b : a) : e.first;
             const off = st.wait ? 0 : (ob - e.b) * spb, wide = leg || e.t === 'b' ? 1.4 : 1;
