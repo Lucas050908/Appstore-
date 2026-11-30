@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.8.1';
+const VERSION = '1.9.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,10 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.8.1: Søg i sangene og find dem, du ikke har spillet. Se dine sidste forsøg før hver øvelse, og få at vide, hvilken streng du fejler mest på',
+const NEWS = ['1.9.0: Trommer og bas – spil med et lille band (slå til før du starter, brug høretelefoner)',
+  'Lyt først og gribebrættet lyder nu som en elguitar med let forvrængning, når du spiller elguitar',
+  'Kortere "Nyt i Takt" – ældre nyheder ligger foldet sammen',
+  '1.8.1: Søg i sangene og find dem, du ikke har spillet. Se dine sidste forsøg før hver øvelse, og få at vide, hvilken streng du fejler mest på',
   '1.8.0: Dagens træning på forsiden – opvarmning, lektion og en sang, ca. 10 minutter, +100 XP',
   '6 nye numre i Din musik (nu 15): Brudt signal, Gråvejr, Motorvej, Jernnat, Ballade og Regnbyen',
   'Mærker på Mig-skærmen – fx 3 dage i træk, 10 sange og Din musik',
@@ -365,6 +368,7 @@ function openPre(e) {
     <div class="mut small" style="margin-top:6px">Træneren starter i 70 % og går 10 % op, hver gang du rammer 90 %.</div>
     <div class="row" style="margin-top:16px"><div style="flex:1"><div style="font-weight:600">Vent på mig</div><div class="mut small">Pauser ved hver tone til du rammer den</div></div><button class="toggle ${S.wait ? 'on' : ''}" id="tWait"></button></div>
     <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Metronom</div><div class="mut small">Klik på hvert slag (bedst med høretelefoner)</div></div><button class="toggle ${S.metro ? 'on' : ''}" id="tMet"></button></div>
+    <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Trommer og bas</div><div class="mut small">Spil med et lille band – kun med høretelefoner, ellers forvirrer det lytningen</div></div><button class="toggle ${S.band ? 'on' : ''}" id="tBand"></button></div>
     <p class="mut small" style="margin:14px 0 0">Fulde 3 stjerner kræver 100 % tempo uden "Vent på mig".</p>
     ${Math.ceil(built.beats / built.ts) >= 3 ? `<button class="btn block" id="bPart" style="margin-top:14px;background:transparent">${I.restart}Øv et stykke (vælg takter)</button>` : ''}
     <div class="row" style="margin-top:10px"><button class="btn" id="bListen">${I.ear}Lyt først</button><button class="btn pri" style="flex:1" id="bStart">${I.play}Start</button></div>`;
@@ -372,6 +376,7 @@ function openPre(e) {
   $('#spd').querySelectorAll('button').forEach(x => x.onclick = () => { if (x.dataset.v === 'tr') S.trainer = true; else { S.trainer = false; S.speed = parseFloat(x.dataset.v); } save(); $('#spd').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); });
   $('#tWait').onclick = ev => { S.wait = !S.wait; ev.currentTarget.classList.toggle('on', S.wait); save(); };
   $('#tMet').onclick = ev => { S.metro = !S.metro; ev.currentTarget.classList.toggle('on', S.metro); save(); };
+  $('#tBand').onclick = ev => { S.band = !S.band; ev.currentTarget.classList.toggle('on', S.band); save(); if (S.band) toast('Husk høretelefoner – Takt lytter med mikrofonen'); };
   $('#bListen').onclick = () => { closeSheet(); Game.start(e, { listen: true }); };
   if ($('#bTune')) $('#bTune').onclick = () => { closeSheet(); tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
   if ($('#bPart')) $('#bPart').onclick = () => { closeSheet(); setTimeout(() => pickPart(e, built), 220); };
@@ -849,7 +854,7 @@ const Game = {
     if (!listen && !(await needMic())) return;
     const trainer = !practice && !listen && !!S.trainer, speed = practice ? practice.speed : trainer ? ((S.trSp || {})[def.id] || 0.7) : S.speed, spb = 60 / (built.bpm * speed);
     const st = this.st = {
-      def, instr, built, listen, practice, trainer, speed, spb, wait: !listen && S.wait, metro: S.metro && !listen, ts: built.ts,
+      def, instr, built, listen, practice, trainer, speed, spb, wait: !listen && S.wait, metro: S.metro && !listen, ts: built.ts, band: !!S.band && !(S.wait && !listen), drumNext: 0,
       ev: built.events.map(e => Object.assign({ state: 'pending', mf: 0, tot: 0, good: 0, heard: null, run: 0 }, e)),
       origin: 0, beat: -built.ts, paused: false, done: false, score: 0, mult: 1, hits: 0, perfect: 0, good: 0, ok: 0, miss: 0, combo: 0, bestCombo: 0,
       onsets: [], trail: [], clickNext: 0, firstBeat: 0, lastRealT: 0, activeSec: 0, fbText: '', fbColor: '', fbT: 0, heard: null, rms: 0, gate: 0.01,
@@ -966,6 +971,22 @@ const Game = {
       const k = st.clickNext, t = st.origin + k * spb;
       if (t > now - 0.02) A.click(t, ((k % st.ts) + st.ts) % st.ts === 0, k < st.firstBeat ? 0.6 : 0.35);
       st.clickNext++;
+    }
+    // trommer og bas (valgfrit, kun med høretelefoner)
+    if (st.band) {
+      while (st.drumNext < (beat + 0.35 / spb + 1) * 2 && st.drumNext < st.built.beats * 2) {
+        const k8 = st.drumNext, t = st.origin + k8 * 0.5 * spb, inBar = (k8 / 2) % st.ts;
+        if (t > now - 0.02 && k8 >= 0) {
+          A.drum('hat', t, k8 % 2 ? 0.6 : 1);
+          if (k8 % 2 === 0) {
+            if (inBar === 0 || (st.ts === 4 && inBar === 2)) A.drum('kick', t);
+            else if (st.ts !== 3 || inBar >= 1) A.drum('snare', t, st.ts === 3 ? 0.6 : 1);
+            const ch = st.built.kind === 'chords' && st.ev.find(e => e.c && e.b <= k8 / 2 + 1e-6 && e.b + e.d > k8 / 2 + 1e-6);
+            if (ch) { const r = ch.c.match(/^[A-G][#b]?/); if (r) { let m = M.parse(r[0] + '2'); while (m < 40) m += 12; while (m > 51) m -= 12; A.play(m, t, spb * 0.9, 'bass', 0.55); } }
+          }
+        }
+        st.drumNext++;
+      }
     }
     // analyse
     if (!st.listen) {

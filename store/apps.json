@@ -627,10 +627,10 @@
         "Siger hvilken streng du ramte, hvis du ramte forkert",
         "Dagens træning og Din rejse i 10 trin – også \"Din musik\"",
         "61 sange og riffs: rock, metal, pop og viser, blues, klassisk",
-        "Slagmønstre, \"Øv et stykke\", tempotræner og mærker",
+        "Trommer og bas, slagmønstre, \"Øv et stykke\" og tempotræner",
         "Stemmeapparat, metronom, akkorder og interaktivt gribebræt"
       ],
-      "whatsNew": "Søgning i sangene, oversigt over dine sidste forsøg og fejlanalyse pr. streng i resultatet. (1.8.0: Dagens træning, 15 numre i Din musik, mærker, Øv et stykke.)",
+      "whatsNew": "Trommer og bas – spil med et lille band (med høretelefoner). Elguitar-lyd med let forvrængning i \"Lyt først\". (1.8: Dagens træning, 15 numre i Din musik, mærker, søgning og fejlanalyse pr. streng.)",
       "version": "1.8.1",
       "build": "14",
       "size": 310347,

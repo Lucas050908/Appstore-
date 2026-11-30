@@ -335,6 +335,22 @@ const A = (() => {
     g.gain.setValueAtTime(0.25, t + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
   }
+  // Trommer (kun afspilning): stortromme, lilletromme og hihat syntetiseret
+  let noiseBuf = null;
+  function noiseB() { if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf; const n = ctx.sampleRate * 0.5, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return (noiseBuf = b); }
+  function drum(type, when, vol = 1) {
+    ensureCtx(); const t = Math.max(when, ctx.currentTime), g = ctx.createGain(); g.connect(master);
+    if (type === 'kick') {
+      const o = ctx.createOscillator(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      g.gain.setValueAtTime(0.9 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28); o.connect(g); o.start(t); o.stop(t + 0.3);
+    } else {
+      const src = ctx.createBufferSource(); src.buffer = noiseB(); const f = ctx.createBiquadFilter();
+      if (type === 'snare') { f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.7; g.gain.setValueAtTime(0.55 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = 185; og.gain.setValueAtTime(0.35 * vol, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.09); o.connect(og); og.connect(master); o.start(t); o.stop(t + 0.1); }
+      else { f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(0.16 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045); }
+      src.connect(f); f.connect(g); src.start(t); src.stop(t + 0.2);
+    }
+  }
   const synthKind = instr => instr === 'piano' ? 'piano' : instr === 'voice' ? 'voice' : instr === 'bass' ? 'bass' : instr === 'eguitar' ? 'egtr' : 'string';
 
   // ---------- Metronom (lookahead-skemalægning) ----------
@@ -355,6 +371,6 @@ const A = (() => {
   function metroSet(bpm, beats) { metro.bpm = bpm; if (beats) { metro.beats = beats; metro.beat = metro.beat % beats; } }
 
   return { ensureCtx, get ctx() { return ctx; }, startMic, stopMic, micOn, useTestBuffer, input, setInput, listInputs, analyze, yin, chordScore, chordMatch, template,
-           play, strum, click, tone, synthKind, ksBuffer, metro, metroStart, metroStop, metroSet,
+           play, strum, click, tone, drum, synthKind, ksBuffer, metro, metroStart, metroStop, metroSet,
            get noise() { return noise; } };
 })();
