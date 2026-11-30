@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.25.0';
+const VERSION = '1.25.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.25.0: Sangens side viser dit sidste forsøg takt for takt – tryk på en svær takt for at øve netop den',
+const NEWS = ['1.25.1: Gentagne akkorder genkendes sikrere, også når metronomen høres i mikrofonen',
+  'Rytme-scoren tæller også nedslagene, når du bruger høretelefoner',
+  '1.25.0: Sangens side viser dit sidste forsøg takt for takt – tryk på en svær takt for at øve netop den',
   '1.24.1: Minut-spillene tæller med i dagens øvetid',
   'To nye mærker: Skift-mester og Halskender',
   '1.24.0: Timing-tjek: kommer alle dine toner lige meget for sent, tilbyder Takt at justere telefonens forsinkelse med ét tryk',
@@ -1430,7 +1432,8 @@ const Game = {
         if (same && ons.length && (e.c ? r.chroma : (r.pitch != null || r.npitch != null))) { if (match) e.after = (e.after || 0) + 1; else e.other = (e.other || 0) + 1; }
         if (match) {
           e.mf++; if (e.first == null) e.first = db;
-          const ok = e.mf >= 2 && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) > (e.other || 0)));
+          // akkorder: klangen efter anslaget er mere broget (klik, strenge der stadig klinger) – kræv et klart flertal, ikke et absolut
+          const ok = e.mf >= 2 && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) * (e.c ? 1.5 : 1) > (e.other || 0)));
           if (ok) {
             const ob = leg ? e.first - 0.05 / spb : ons.length ? ons.reduce((a, b) => Math.abs(b - e.b) < Math.abs(a - e.b) ? b : a) : e.first;
             const off = st.wait ? 0 : (ob - e.b) * spb, wide = leg || e.t === 'b' ? 1.4 : 1;
@@ -1510,12 +1513,14 @@ const Game = {
     let rhyHtml = '';
     { const pat = st.built.kind === 'chords' && def.strum && !practice && !st.wait && !st.band ? M.strumOf(def) : null; // kun når øvelsen har et rigtigt slagmønster // med band kan højttaleren lave falske anslag
       if (pat && st.allOns.length) { const ts = st.ts, tol = 0.13 / st.spb; let exp = 0, got = 0;
+        // hører mikrofonen metronomens klik? (anslag på slagene under indtællingen) – så kan slagene ikke bruges
+        const clickHeard = st.metro && st.allOns.filter(o => o < -0.3 && Math.abs(o - Math.round(o)) < tol).length >= 2;
         for (let k = 0; k < st.built.beats * 2; k++) { const t = k / 2, ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch !== 'D' && ch !== 'U') continue;
-          if (st.metro && k % 2 === 0) continue; // metronomens klik ligger på slagene – tæl kun opslagene imellem
+          if (clickHeard && k % 2 === 0) continue; // metronomens klik ligger på slagene – tæl kun opslagene imellem
           if (!st.ev.some(e => e.c && e.b <= t + 1e-6 && t < e.b + e.d - 1e-6)) continue; exp++; if (st.allOns.some(o => Math.abs(o - t) <= tol)) got++; }
         // ekstra anslag uden for mønstret trækker ned (ellers kunne man bare slå hele tiden)
         // kun anslag, der ligger på en ottendedel med pause i mønstret, tæller som ekstra – tilfældige knas imellem ignoreres
-        let extra = 0; const onRest = o => { const k = Math.round(o * 2), t = k / 2; if (Math.abs(o - t) > tol * 0.7) return false; const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; return ch !== 'D' && ch !== 'U' && !(st.metro && k % 2 === 0); };
+        let extra = 0; const onRest = o => { const k = Math.round(o * 2), t = k / 2; if (Math.abs(o - t) > tol * 0.7) return false; const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; return ch !== 'D' && ch !== 'U' && !(clickHeard && k % 2 === 0); };
         for (let i = 0; i < st.allOns.length; i++) { const o = st.allOns[i]; if (o < 0 || o > st.built.beats || (i && o - st.allOns[i - 1] < 0.18 / st.spb)) continue; if (onRest(o) && st.ev.some(e => e.c && e.b <= o && o < e.b + e.d)) extra++; }
         if (exp >= 8) { const ra = got / (exp + extra); if (!S.rhy) S.rhy = {}; S.rhy[instr + ':' + def.id] = Math.round(ra * 100);
           rhyHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Rytme</span><div class="small"><b style="color:${ra >= 0.8 ? 'var(--ok)' : ra >= 0.55 ? 'var(--amber)' : 'var(--bad)'}">${Math.round(ra * 100)} %</b> af slagene i mønstret kom i takt.${ra < 0.8 ? ' Hold anslagshånden i gang hele tiden – ned på slaget, op imellem – også når du ikke rammer strengene.' : ' Flot, stram rytme!'}</div></div>`; } } }

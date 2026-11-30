@@ -1214,5 +1214,88 @@
   "min": 0.9,
   "max": 1,
   "lat": false
+ },
+ {
+  "n": "rytme: metronom høres i mikrofonen",
+  "o": {
+   "instr": "eguitar",
+   "ex": "st-pop",
+   "strum": true,
+   "strumJit": 20,
+   "clicks": true,
+   "set": {
+    "metro": true
+   }
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 75
+ },
+ {
+  "n": "rytme: metronom høres, kun ét slag",
+  "o": {
+   "instr": "eguitar",
+   "ex": "st-pop",
+   "clicks": true,
+   "set": {
+    "metro": true
+   }
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmax": 50
+ },
+ {
+  "n": "klik: G-C-D med hørbar metronom",
+  "o": {
+   "instr": "guitar",
+   "ex": "g-c-folk",
+   "clicks": true,
+   "set": {
+    "metro": true
+   }
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "klik: rock-riff med hørbar metronom",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "clicks": true,
+   "set": {
+    "metro": true
+   }
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "klik: ode med hørbar metronom",
+  "o": {
+   "instr": "guitar",
+   "ex": "song-ode",
+   "clicks": true,
+   "set": {
+    "metro": true
+   },
+   "jitter": 30
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "klik: Em-Am med hørbar metronom",
+  "o": {
+   "instr": "guitar",
+   "ex": "g-c-emam",
+   "clicks": true,
+   "set": {
+    "metro": true
+   }
+  },
+  "min": 0.9,
+  "max": 1
  }
 ]

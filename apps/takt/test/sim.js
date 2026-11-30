@@ -59,7 +59,12 @@ window.simRun = async function (o) {
   }
   if (o.hum) for (let n = 0; n < N; n++) { const t = n / sr; d[n] += o.hum * (Math.sin(2 * Math.PI * 50 * t) + 0.5 * Math.sin(2 * Math.PI * 100 * t) + 0.3 * Math.sin(2 * Math.PI * 150 * t)); }
   if (o.noise) for (let n = 0; n < N; n++) d[n] += o.noise * (rnd() * 2 - 1);
-  applyInput(); A.useTestBuffer(buf, st.origin);
+  if (o.clicks) { // metronomen høres i mikrofonen: klik på hvert slag – også under indtællingen (bufferen starter 3 slag før)
+    const pre = 3 * spb, N2 = N + Math.ceil(pre * sr), b2 = ctx.createBuffer(1, N2, sr), d2 = b2.getChannelData(0), off = Math.ceil(pre * sr);
+    for (let n = 0; n < N; n++) d2[n + off] = d[n];
+    for (let k = -3; k * spb < dur; k++) { const a = off + Math.floor(k * spb * sr); for (let n = 0; n < 0.015 * sr && a + n < N2; n++) d2[a + n] += (Math.sin(2 * Math.PI * 1500 * n / sr) > 0 ? 0.25 : -0.25) * (1 - n / (0.015 * sr)); }
+    applyInput(); A.useTestBuffer(b2, st.origin - off / sr);
+  } else { applyInput(); A.useTestBuffer(buf, st.origin); }
   const t0 = performance.now();
   while (!res && performance.now() - t0 < (dur + 15) * 1000) await new Promise(r => setTimeout(r, 200));
   return res || { timeout: true };
