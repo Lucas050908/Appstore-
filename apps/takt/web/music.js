@@ -341,8 +341,11 @@ const M = (() => {
 
   // ---------- Din rejse: guitar og elguitar ----------
   const gItems = id => COURSES.guitar.find(c => c.id === id).items;
-  const folkSongs = tr => [songEx('ode', tr), songEx('mary', tr), songEx('twinkle', tr), songEx('jakob', tr), songEx('birthday', tr), songEx('wheels', tr), songEx('oldmac', tr), songEx('jingle', tr), songEx('spider', tr), songEx('saints', tr), songEx('cucaracha', tr), songEx('susanna', tr), songEx('yankee', tr), songEx('sailor', -12), songEx('auld', tr), songEx('grace', tr)];
-  const classics = () => [riffEx('vugge'), riffEx('arp'), songEx('canon', -12), songEx('minuet', -12), songEx('mountain'), songEx('elise', -12), songEx('green'), songEx('korob', -12), songEx('entert', -12)];
+  // Melodier til guitar ligger så dybt som standardstemningen tillader (laveste tone ≥ dyb E), så de spilles på de tykke strenge
+  const lowTr = key => { const ms = mel(SONGS[key].s).events.map(e => e.m), mn = Math.min(...ms); let k = 0; while (mn + k - 12 >= 40) k -= 12; while (mn + k < 40) k += 12; return k; };
+  const lowSong = key => songEx(key, lowTr(key));
+  const folkSongs = () => ['ode','mary','twinkle','jakob','birthday','wheels','oldmac','jingle','spider','saints','cucaracha','susanna','yankee','sailor','auld','grace'].map(lowSong);
+  const classics = () => [riffEx('vugge'), riffEx('arp'), lowSong('canon'), lowSong('minuet'), lowSong('mountain'), lowSong('elise'), lowSong('green'), lowSong('korob'), lowSong('entert')];
   const popCourse = id => ({ id, title:'Pop og viser', color:'#9cc0ea', tip:'Slå akkorden an på det første slag i hver takt. Skift i god tid – det er helt i orden at løfte fingrene lidt før.', items:[csEx('lejrbaal'), csEx('kystvej'), csEx('sommer'), csEx('stjerne'), csEx('regn'), csEx('byenslys'), csEx('vejhjem'), csEx('rising')] });
   const bluesCourse = (id, eg) => ({ id, title:'Blues', color:'#9cc0ea', tip:'Blues swinger: den første ottendedel er lang, den anden kort – "dum-da dum-da". Hold 1. finger i 5. bånd til licksene.', items:[riffEx('shuffle'), riffEx('morgen'), csEx('blues12'), riffEx('bluelick'), riffEx('turn')].concat(eg ? [gById('g-c-blues')].filter(x => !COURSES.eguitar.some(c => c.id === 'e5')) : []) });
   const classCourse = id => ({ id, title:'Fingerspil og klassisk', color:'#c1b3ec', tip:'Brug tommelfingeren på de tre dybe strenge og pege-, lang- og ringfinger på de tre lyse. Spil langsomt – det er klangen, der tæller.', items: classics() });
@@ -358,9 +361,9 @@ const M = (() => {
     e5:'Placér alle fingre før du slår an, og tjek at hver streng klinger. Øv skiftene langsomt med "Vent på mig".',
   };
   for (const c of COURSES.guitar.concat(COURSES.eguitar)) if (TIPS[c.id]) c.tip = TIPS[c.id];
-  COURSES.guitar.find(c => c.id === 'g2').items = folkSongs(0);
+  COURSES.guitar.find(c => c.id === 'g2').items = folkSongs();
   COURSES.guitar.push(popCourse('g4'), classCourse('g5'), bluesCourse('g6'), rockCourse('g7'));
-  COURSES.eguitar.find(c => c.id === 'e4').items = folkSongs(0);
+  COURSES.eguitar.find(c => c.id === 'e4').items = folkSongs();
   {
     const E = id => COURSES.eguitar.find(c => c.id === id);
     COURSES.eguitar = [E('e1'), E('e4'), E('e2'), E('e3'), rockCourse('e6'), E('e5'), popCourse('e7'), bluesCourse('e8', true), classCourse('e9')];

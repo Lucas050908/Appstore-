@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -84,7 +84,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.7.0: Nyt trin på din rejse – Din musik: 9 egne numre i stilen fra din Spotify (hård rock, alternativ metal, metal og stille, drømmende sange)',
+const NEWS = ['1.7.1: Melodierne ligger nu dybere – på de tykke strenge (E, A, D) i stedet for den tynde e-streng. Alt er i standardstemning E A D G B e',
+  '1.7.0: Nyt trin på din rejse – Din musik: 9 egne numre i stilen fra din Spotify (hård rock, alternativ metal, metal og stille, drømmende sange)',
   'Slagmønstre til akkordsangene: pilene viser, om du skal slå ned ↓ eller op ↑, og den næste lyser ravgult',
   '1.6.0: Nyt værktøj – Gribebræt: spil en tone, og se hvad den hedder og hvor den ligger på halsen. Tryk på halsen for at høre tonerne',
   'Akkordsange viser nu akkordnavnet tydeligt og mere af det, der kommer',
