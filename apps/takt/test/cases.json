@@ -1613,5 +1613,50 @@
   },
   "min": 0,
   "max": 0.56
+ },
+ {
+  "n": "nyt nummer: Sumpen (swing) dist20",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-sumpen",
+   "dist": 20,
+   "jitter": 20
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "nyt nummer: Sumpen akustisk",
+  "o": {
+   "instr": "guitar",
+   "ex": "riff-sumpen",
+   "jitter": 15
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "nyt nummer: Blues i A med slag",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-bluesA",
+   "strum": true,
+   "strumJit": 20,
+   "dist": 8
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 75
+ },
+ {
+  "n": "nyt nummer: Mol-blues akustisk",
+  "o": {
+   "instr": "guitar",
+   "ex": "cs-molblues",
+   "strum": true,
+   "strumJit": 15
+  },
+  "min": 0.9,
+  "max": 1
  }
 ]

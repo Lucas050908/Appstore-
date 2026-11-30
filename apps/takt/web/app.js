@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.32.0';
+const VERSION = '1.33.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -80,21 +80,25 @@ function dailyState() {
 const WO_XP = 100;
 // Koncert: tre sange i træk fra din stil – stigende sværhed, samlet resultat til sidst
 let CONCERT = null; const CONCERT_XP = 150;
-function concertPick(instr) {
+function concertPick(instr, style = S.concStyle || 'din') {
   const all = M.songs(instr), din = new Set((M.COURSES[instr].find(c => c.title === 'Din musik') || { items: [] }).items.map(e => e.id));
   const n3 = all.filter(e => ((bestOf(instr, e.id) || {}).stars || 0) >= 3).length, maxLvl = n3 >= 8 ? 3 : 2;
-  let pool = all.filter(e => din.has(e.id) && (e.lvl || 1) <= maxLvl); if (pool.length < 3) pool = all.filter(e => (e.lvl || 1) <= maxLvl); if (pool.length < 3) pool = all;
+  const inSt = e => style === 'din' ? din.has(e.id) : e.g === style;
+  let pool = all.filter(e => inSt(e) && (e.lvl || 1) <= maxLvl); if (pool.length < 3) pool = all.filter(inSt); if (pool.length < 3) pool = all.filter(e => (e.lvl || 1) <= maxLvl); if (pool.length < 3) pool = all;
   const sh = pool.slice().sort(() => Math.random() - 0.5).slice(0, 3);
   return sh.sort((a, b) => (a.lvl || 1) - (b.lvl || 1)).map(e => e.id);
 }
 function concertSheet(ids) {
   const instr = S.instr; ids = ids || concertPick(instr); const ex = ids.map(id => M.findEx(instr, id)).filter(Boolean);
   const secs = ex.reduce((a, e) => { try { const b = M.build(e, instr); return a + b.beats * 60 / e.bpm; } catch (err) { return a; } }, 0);
+  const sts = [['din', 'Din musik']].concat(M.GENRES.filter(([k]) => k !== 'alle' && M.songs(instr).filter(e => e.g === k).length >= 3)), cur = S.concStyle || 'din';
   openSheet(`<div class="kick">Koncert</div><div class="disp" style="font-size:32px;line-height:1">Tre sange i træk</div>
-    <p class="mut small" style="margin:6px 0 12px">Takt har sat et lille sæt sammen fra din stil – fra let til svær. Over 80 % i snit giver +${CONCERT_XP} XP. Ca. ${Math.max(1, Math.round(secs / 60))} min.</p>
+    <div class="chips" id="cSt" style="margin:10px 0 2px">${sts.map(([k, l]) => `<button class="chip ${k === cur ? 'on' : ''}" data-st="${k}">${esc(l)}</button>`).join('')}</div>
+    <p class="mut small" style="margin:6px 0 12px">Takt har sat et lille sæt sammen – fra let til svær. Over 80 % i snit giver +${CONCERT_XP} XP. Ca. ${Math.max(1, Math.round(secs / 60))} min.</p>
     <div class="card list">${ex.map((e, k) => `<div class="item"><div class="mut" style="width:22px;font-weight:700">${k + 1}</div><div style="flex:1"><div class="tt">${esc(e.title)}</div><div class="st">${esc(/^Takt/.test(e.sub) ? 'Takt-original' : e.sub)} · ${e.bpm} BPM</div></div>${lvlBars(e.lvl || 1)}</div>`).join('')}</div>
     <div class="row sheetbar"><button class="btn" style="flex:1" id="cRe">${I.restart}Bland igen</button><button class="btn pri" style="flex:1.4" id="cGo">${I.play}Start koncert</button></div>`);
   $('#cRe').onclick = () => concertSheet();
+  document.querySelectorAll('#cSt [data-st]').forEach(b => b.onclick = () => { S.concStyle = b.dataset.st; save(); concertSheet(); });
   $('#cGo').onclick = () => { CONCERT = { ids: ex.map(e => e.id), i: 0, accs: [], stars: [] }; closeSheet(); Game.start(ex[0], { concert: true }); };
 }
 // Ugens udfordring: én sang pr. uge (mandag–søndag), der passer til dit niveau – 2 stjerner giver bonus
@@ -169,7 +173,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.32.0: Streak-skjold: for hver 7 dage i træk får du et skjold, der redder din stime, hvis du glemmer en dag – tryk på flammen for at se det',
+const NEWS = ['1.33.0: Tre nye blues-numre: 12-takters blues i A, Mol-blues og Sumpen (et tungt swing-riff på de dybe strenge)',
+  'Koncert: vælg selv stilen – Din musik, rock, blues, pop, klassisk eller folkemelodier',
+  '1.32.0: Streak-skjold: for hver 7 dage i træk får du et skjold, der redder din stime, hvis du glemmer en dag – tryk på flammen for at se det',
   'Find tonen har en ny bane: Løse strenge – lær navnene E A D G B e',
   'To nye numre i Din musik: Rust (hård rock med hammer-ons) og Asfalt (powerakkorder)',
   'Mig viser nu dine ugens udfordringer og koncerter',
@@ -492,7 +498,7 @@ function viewSongs(v) {
   const gl = k => (M.GENRES.find(g => g[0] === k) || [0, ''])[1];
   let h = `<div class="row" style="margin-bottom:6px"><h1 class="title">Sange</h1><span class="sp"></span><button class="chip" id="instrBtn">${M.INSTR[S.instr].name} ▾</button></div>
     <p class="mut small" style="margin:0 0 14px">${all.length} sange og riffs · frie melodier og Takts egne numre</p>
-    ${M.songs(S.instr).length >= 3 ? `<button class="card" id="concCard" style="display:flex;width:100%;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;text-align:left;color:var(--ink)"><span class="kick" style="flex:none">Koncert</span><span style="flex:1;min-width:0"><span class="tt" style="display:block;font-weight:600">Tre sange i træk</span><span class="small mut">Takt sætter et sæt sammen fra din stil${S.concerts ? ' · ' + S.concerts + ' stærke koncerter' : ''}</span></span><span style="width:22px;height:22px;color:var(--mut)">${I.play.replace('<svg', '<svg width="20" height="20"')}</span></button>` : ''}
+    ${M.songs(S.instr).length >= 3 ? `<button class="card" id="concCard" style="display:flex;width:100%;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;text-align:left;color:var(--ink)"><span class="kick" style="flex:none">Koncert</span><span style="flex:1;min-width:0"><span class="tt" style="display:block;font-weight:600">Tre sange i træk</span><span class="small mut">Takt sætter et sæt sammen – ${esc((S.concStyle && S.concStyle !== 'din' ? (M.GENRES.find(g => g[0] === S.concStyle) || [0, 'din stil'])[1] : 'din stil').toLowerCase())}${S.concerts ? ' · ' + S.concerts + (S.concerts === 1 ? ' stærk koncert' : ' stærke koncerter') : ''}</span></span><span style="width:22px;height:22px;color:var(--mut)">${I.play.replace('<svg', '<svg width="20" height="20"')}</span></button>` : ''}
     ${M.INSTR[S.instr].view === 'tab' ? `<button class="hero" id="jamCard" style="display:block;width:100%;text-align:left;margin:0 0 14px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Jam</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">Improvisér til et band</div><div class="small" style="color:#c9ccd1">Blues, rock, metal, pop eller ballade – skalaen vises på halsen</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
     <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><input id="sQ" type="search" placeholder="Søg i sange" value="${esc(songQ)}" style="flex:1 1 100%;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text"><button class="chip ${songNew ? 'on' : ''}" id="sNew">Ikke spillet</button><button class="chip" id="sSort" title="Sortér" style="flex:none">${['Let → svær', 'Senest', 'A–Å'][songSort]}</button><button class="chip" id="sRnd" title="Overrask mig" aria-label="Overrask mig" style="flex:none">🎲</button></div>
     <div class="filt" id="gFil">${gs.map(([k, l]) => `<button class="chip ${songGenre === k ? 'on' : ''}" data-g="${k}">${l}</button>`).join('')}</div>

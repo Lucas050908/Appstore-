@@ -191,6 +191,7 @@ const M = (() => {
   };
   Object.assign(RIFFS, {
     stempel: { t:'Stempelslag', by:'Takt · rock', g:'rock', lvl:2, bpm:108, s:'E2:.5 E2:.5 B2:.5 E2:.5 D3:.5 E2:.5 C#3:.5 B2:.5 E2:.5 E2:.5 B2:.5 E2:.5 G2:.5 A2:.5 B2 E2:.5 E2:.5 B2:.5 E2:.5 D3:.5 E2:.5 C#3:.5 B2:.5 A2 G2 F#2 E2' },
+    sumpen:  { t:'Sumpen', by:'Takt · blues', g:'blues', lvl:2, bpm:76, s:'E2:.67 E2:.33 G2:.67 E2:.33 A2:.67 A#2:.33 B2 D3:.67 B2:.33 A2:.67 G2:.33 E2:2 E2:.67 E2:.33 G2:.67 E2:.33 A2:.67 A#2:.33 B2 D3:.67 B2:.33 A2:.67 G2:.33 E2:2 A2:.67 A2:.33 C3:.67 A2:.33 D3:.67 D#3:.33 E3 D3:.67 B2:.33 A2:.67 G2:.33 E2:2 B2:.67 A2:.33 G2:.67 A2:.33 B2 D3 E2:4' },
     morgen:  { t:'Morgenblues i E', by:'Takt · blues', g:'blues', lvl:2, bpm:84, s:'E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 A2:.67 C#3:.33 E3:.67 F#3:.33 G3:.67 F#3:.33 E3:.67 C#3:.33 E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 B2:.67 D#3:.33 F#3:.67 D#3:.33 A2:.67 C#3:.33 E3:.67 C#3:.33 E2:4' },
   });
   // "Din musik": egne numre i stilarterne fra brugerens Spotify (hård rock, alternativ metal, metal, drømmepop, singer-songwriter)
@@ -232,6 +233,8 @@ const M = (() => {
     natbus:   { t:'Natbus', by:'Takt · pop-funk', g:'pop', lvl:2, bpm:88, src:'Am:4 F:4 C:4 G:4 Am:4 F:4 C:4 G:4 F:4 G:4 Am:4 Am:4', strum:'D.DUXUDU' },
     asfalt:   { t:'Asfalt', by:'Takt · hård rock', g:'rock', lvl:2, bpm:108, src:'E5:2 G5:2 A5:4 E5:2 G5:2 D5:2 C5:2 E5:2 G5:2 A5:4 C5:2 D5:2 E5:4 A5:4 C5:2 D5:2 E5:8', strum:'DDDDDDDD' },
     rock12:   { t:'12-takters rock', by:'Takt · rock', g:'rock', lvl:2, bpm:96, src:'A5:4 A5:4 A5:4 A5:4 D5:4 D5:4 A5:4 A5:4 E5:4 D5:4 A5:4 E5:4', strum:'DDDDDDDD' },
+    bluesA:   { t:'12-takters blues i A', by:'Takt · blues', g:'blues', lvl:2, bpm:80, src:'A7:4 D7:4 A7:4 A7:4 D7:4 D7:4 A7:4 A7:4 E7:4 D7:4 A7:4 E7:4', strum:'D.DUD.DU' },
+    molblues: { t:'Mol-blues', by:'Takt · blues', g:'blues', lvl:2, bpm:72, src:'Am:4 Am:4 Am:4 Am:4 Dm:4 Dm:4 Am:4 Am:4 E7:4 Dm:4 Am:4 E7:4', strum:'D.DU.UDU' },
     blues12:  { t:'12-takters blues i E', by:'Takt · blues', g:'blues', lvl:3, bpm:84, src:'E7:4 E7:4 E7:4 E7:4 A7:4 A7:4 E7:4 E7:4 B7:4 A7:4 E7:4 B7:4', strum:'D.D.D.D.' },
   };
 
@@ -376,7 +379,7 @@ const M = (() => {
   const strumPop = () => ex('st-pop', 'Slagmønstret', 'Ned, ned-op, op-ned-op – Takt måler din rytme', { kind:'chords', bpm:72, lvl:1, src:'Em:4 Em:4 Em:4 Em:4 G:4 G:4 Em:4 Em:4', strum:'D.DU.UDU' });
   const strumRock = () => ex('st-rock', 'Ottendedele', 'Nedslag på alle ottendedele – stram rockrytme', { kind:'chords', bpm:84, lvl:1, src:'E5:4 E5:4 A5:4 A5:4 E5:4 G5:4 A5:4 E5:4', strum:'DDDDDDDD' });
   const popCourse = id => ({ id, title:'Pop og viser', color:'#9cc0ea', tip:'Slå akkorden an på det første slag i hver takt. Skift i god tid – det er helt i orden at løfte fingrene lidt før.', items:[strumPop(), csEx('lejrbaal'), csEx('kystvej'), csEx('sommer'), csEx('stjerne'), csEx('regn'), csEx('byenslys'), csEx('vejhjem'), csEx('rising')] });
-  const bluesCourse = (id, eg) => ({ id, title:'Blues', color:'#9cc0ea', tip:'Blues swinger: den første ottendedel er lang, den anden kort – "dum-da dum-da". Hold 1. finger i 5. bånd til licksene.', items:[riffEx('shuffle'), riffEx('morgen'), csEx('blues12'), riffEx('bluelick'), riffEx('turn')].concat(eg ? [gById('g-c-blues')].filter(x => !COURSES.eguitar.some(c => c.id === 'e5')) : []) });
+  const bluesCourse = (id, eg) => ({ id, title:'Blues', color:'#9cc0ea', tip:'Blues swinger: den første ottendedel er lang, den anden kort – "dum-da dum-da". Hold 1. finger i 5. bånd til licksene.', items:[riffEx('shuffle'), csEx('bluesA'), riffEx('morgen'), riffEx('sumpen'), csEx('molblues'), csEx('blues12'), riffEx('bluelick'), riffEx('turn')].concat(eg ? [gById('g-c-blues')].filter(x => !COURSES.eguitar.some(c => c.id === 'e5')) : []) });
   const classCourse = id => ({ id, title:'Fingerspil og klassisk', color:'#c1b3ec', tip:'Brug tommelfingeren på de tre dybe strenge og pege-, lang- og ringfinger på de tre lyse. Spil langsomt – det er klangen, der tæller.', items: classics() });
   const rockCourse = id => ({ id, title:'Rocksange', color:'#f0a868', tip:'Dæmp strengene let med håndkanten ved stolen (palm mute) for den stramme rocklyd. Hold anslagshånden i gang hele tiden.', items:[riffEx('garage'), riffEx('racer'), csEx('rock12'), riffEx('stempel'), csEx('tank'), riffEx('natkorsel'), riffEx('sortlak'), riffEx('galop')] });
   const TIPS = {
