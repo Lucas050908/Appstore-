@@ -124,8 +124,10 @@ const NEWS = ['1.8.1: Søg i sangene og find dem, du ikke har spillet. Se dine s
   'Tempotræner, resultat takt for takt og "Øv det svære stykke" i 70 % tempo',
   'Skarpere genkendelse: en tone på den forkerte streng en oktav forkert tæller ikke længere. Akkorderne ligger under Værktøj'];
 function showNews() {
-  openSheet(`<div class="serif" style="font-size:24px;font-weight:600">Nyt i Takt ${VERSION}</div>
-    <ul style="margin:12px 0 18px;padding-left:20px;line-height:1.45">${NEWS.map(t => `<li style="margin:7px 0">${esc(t)}</li>`).join('')}</ul>
+  const top = NEWS.slice(0, 6), rest = NEWS.slice(6), li = t => `<li style="margin:8px 0">${esc(t.replace(/^\d+\.\d+\.\d+: /, ''))}</li>`;
+  openSheet(`<div class="kick">Version ${VERSION}</div><div class="disp" style="font-size:34px;line-height:1;margin-top:4px">Nyt i Takt</div>
+    <ul style="margin:12px 0 10px;padding-left:20px;line-height:1.45">${top.map(li).join('')}</ul>
+    ${rest.length ? `<details style="margin:0 0 16px"><summary class="mut small" style="cursor:pointer">Tidligere nyheder (${rest.length})</summary><ul class="mut small" style="padding-left:20px;line-height:1.45">${rest.map(li).join('')}</ul></details>` : ''}
     <button class="btn pri" style="width:100%" id="nOk">Fint</button>`);
   $('#nOk').onclick = closeSheet;
 }
