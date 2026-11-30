@@ -59,6 +59,13 @@ window.simRun = async function (o) {
   }
   if (o.hum) for (let n = 0; n < N; n++) { const t = n / sr; d[n] += o.hum * (Math.sin(2 * Math.PI * 50 * t) + 0.5 * Math.sin(2 * Math.PI * 100 * t) + 0.3 * Math.sin(2 * Math.PI * 150 * t)); }
   if (o.noise) for (let n = 0; n < N; n++) d[n] += o.noise * (rnd() * 2 - 1);
+  if (o.drums) { // bandets trommer høres i mikrofonen (hi-hat på ottendedele, stortromme 1+3, lilletromme 2+4)
+    let sd = 99; const nz = () => (sd = (sd * 16807) % 2147483647) / 2147483647 * 2 - 1;
+    for (let k8 = 0; k8 * 0.5 * spb < dur - 1; k8++) { const t = k8 * 0.5 * spb, a = Math.floor(t * sr), inBar = (k8 / 2) % st.ts;
+      for (let n = 0; n < 0.04 * sr && a + n < N; n++) d[a + n] += nz() * 0.06 * o.drums * Math.exp(-n / (0.008 * sr)); // hat
+      if (k8 % 2 === 0 && (inBar === 0 || inBar === 2)) for (let n = 0; n < 0.25 * sr && a + n < N; n++) d[a + n] += Math.sin(2 * Math.PI * (55 + 60 * Math.exp(-n / (0.02 * sr))) * n / sr) * 0.5 * o.drums * Math.exp(-n / (0.08 * sr)); // kick
+      if (k8 % 2 === 0 && (inBar === 1 || inBar === 3)) for (let n = 0; n < 0.2 * sr && a + n < N; n++) d[a + n] += (nz() * 0.25 + Math.sin(2 * Math.PI * 190 * n / sr) * 0.2) * o.drums * Math.exp(-n / (0.05 * sr)); } // snare
+  }
   if (o.clicks) { // metronomen høres i mikrofonen: klik på hvert slag – også under indtællingen (bufferen starter 3 slag før)
     const pre = 3 * spb, N2 = N + Math.ceil(pre * sr), b2 = ctx.createBuffer(1, N2, sr), d2 = b2.getChannelData(0), off = Math.ceil(pre * sr);
     for (let n = 0; n < N; n++) d2[n + off] = d[n];

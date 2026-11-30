@@ -1429,11 +1429,13 @@ const Game = {
         const same = prev && (e.c ? prev.c === e.c : prev.m === e.m) && (e.b - (prev.b + prev.d)) < 1.01;
         const ons = st.onsets.filter(o => o >= e.b - eB - 0.05 / spb && o <= db + 0.02);
         // ved gentaget tone tæller kun frames efter et nyt anslag, og de rigtige skal være i overtal
-        if (same && ons.length && (e.c ? r.chroma : (r.pitch != null || r.npitch != null))) { if (match) e.after = (e.after || 0) + 1; else e.other = (e.other || 0) + 1; }
+        // (en "anden" tone under strengenes område – fx en stortromme fra højttaleren – tæller ikke imod)
+        const lowS = M.INSTR[st.instr].strings ? M.INSTR[st.instr].strings[0] - 0.6 : 0, hpv = r.npitch != null ? r.npitch : r.pitch;
+        if (same && ons.length && (e.c ? r.chroma : (hpv != null && hpv >= lowS))) { if (match) e.after = (e.after || 0) + 1; else e.other = (e.other || 0) + 1; }
         if (match) {
           e.mf++; if (e.first == null) e.first = db;
-          // akkorder: klangen efter anslaget er mere broget (klik, strenge der stadig klinger) – kræv et klart flertal, ikke et absolut
-          const ok = e.mf >= 2 && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) * (e.c ? 1.5 : 1) > (e.other || 0)));
+          // klangen efter anslaget kan være broget (klik, trommer, strenge der stadig klinger) – kræv et klart flertal, ikke et absolut
+          const ok = e.mf >= 2 && (!same || (ons.length > 0 && (e.after || 0) >= 2 && (e.after || 0) * 1.5 > (e.other || 0)));
           if (ok) {
             const ob = leg ? e.first - 0.05 / spb : ons.length ? ons.reduce((a, b) => Math.abs(b - e.b) < Math.abs(a - e.b) ? b : a) : e.first;
             const off = st.wait ? 0 : (ob - e.b) * spb, wide = leg || e.t === 'b' ? 1.4 : 1;

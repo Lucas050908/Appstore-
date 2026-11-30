@@ -1297,5 +1297,49 @@
   },
   "min": 0.9,
   "max": 1
+ },
+ {
+  "n": "trommer: rock-riff med hørbare trommer",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "drums": 1,
+   "jitter": 20
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "trommer: ode med hørbare trommer",
+  "o": {
+   "instr": "guitar",
+   "ex": "song-ode",
+   "drums": 1,
+   "jitter": 30
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "trommer: akkorder med hørbare trommer",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-sommer",
+   "drums": 1,
+   "strum": true
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "trommer: forkerte toner – ingen snyd",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "drums": 1,
+   "wrong": "shift"
+  },
+  "min": 0,
+  "max": 0.3
  }
 ]
