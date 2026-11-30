@@ -182,19 +182,31 @@ const M = (() => {
     stempel: { t:'Stempelslag', by:'Takt · rock', g:'rock', lvl:2, bpm:108, s:'E2:.5 E2:.5 B2:.5 E2:.5 D3:.5 E2:.5 C#3:.5 B2:.5 E2:.5 E2:.5 B2:.5 E2:.5 G2:.5 A2:.5 B2 E2:.5 E2:.5 B2:.5 E2:.5 D3:.5 E2:.5 C#3:.5 B2:.5 A2 G2 F#2 E2' },
     morgen:  { t:'Morgenblues i E', by:'Takt · blues', g:'blues', lvl:2, bpm:84, s:'E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 A2:.67 C#3:.33 E3:.67 F#3:.33 G3:.67 F#3:.33 E3:.67 C#3:.33 E2:.67 G#2:.33 B2:.67 C#3:.33 D3:.67 C#3:.33 B2:.67 G#2:.33 B2:.67 D#3:.33 F#3:.67 D#3:.33 A2:.67 C#3:.33 E3:.67 C#3:.33 E2:4' },
   });
+  // "Din musik": egne numre i stilarterne fra brugerens Spotify (hård rock, alternativ metal, metal, drømmepop, singer-songwriter)
+  Object.assign(RIFFS, {
+    knust:   { t:'Knust glas', by:'Takt · alternativ rock', g:'rock', lvl:2, bpm:96, s:'E2:.5 E2:.5 E2:.5 E2:.5 G2 E2:.5 E2:.5 E2:.5 E2:.5 A2 G2:.5 F#2:.5 E2:.5 E2:.5 E2:.5 E2:.5 G2 E2:.5 E2:.5 B2:.5 A2:.5 G2 E2:2 r:1' },
+    hoejsp:  { t:'Højspænding', by:'Takt · hård rock', g:'rock', lvl:2, bpm:120, s:'A2:.5 r:.5 A2:.5 C3:.5 D3:.5 r:.5 A2:.5 G2:.5 A2:.5 r:.5 A2:.5 C3:.5 D3:.5 E3:.5 D3:.5 C3:.5 A2:2 G2 E2 A2:4' },
+    staal:   { t:'Stål', by:'Takt · metal', g:'rock', lvl:3, bpm:132, s:'E2:.25 E2:.25 E2:.25 E2:.25 F2:.5 E2:.5 E2:.25 E2:.25 E2:.25 E2:.25 G2:.5 F#2:.5 E2:.25 E2:.25 E2:.25 E2:.25 A#2:.5 A2:.5 G2:.5 F#2:.5 F2:.5 E2:.5 E2:2 r:2' },
+    droem:   { t:'Drømmelys', by:'Takt · drømmepop', g:'klassisk', lvl:2, bpm:72, s:'C3:.5 G3:.5 C4:.5 E4:.5 G4:.5 E4:.5 C4:.5 G3:.5 A2:.5 E3:.5 A3:.5 C4:.5 E4:.5 C4:.5 A3:.5 E3:.5 F2:.5 C3:.5 F3:.5 A3:.5 C4:.5 A3:.5 F3:.5 C3:.5 G2:.5 D3:.5 G3:.5 B3:.5 D4:.5 B3:.5 G3:.5 D3:.5 C3:4' },
+    gadelys: { t:'Gadelys', by:'Takt · singer-songwriter', g:'pop', lvl:2, bpm:84, s:'G2:.5 D3:.5 B3:.5 D3:.5 G2:.5 D3:.5 B3:.5 D3:.5 E2:.5 B2:.5 G3:.5 B2:.5 E2:.5 B2:.5 G3:.5 B2:.5 C3:.5 G3:.5 E4:.5 G3:.5 D3:.5 A3:.5 F#4:.5 A3:.5 G2:4' },
+  });
   // Akkordsange (egne progressioner) – pop/viser
   const CSONGS = {
-    lejrbaal: { t:'Lejrbål', by:'Takt · vise', g:'pop', lvl:1, bpm:76, src:'G:4 D:4 Em:4 C:4 G:4 D:4 C:4 G:4' },
-    sommer:   { t:'Sommervise', by:'Takt · pop', g:'pop', lvl:2, bpm:80, src:'C:4 Am:4 F:4 G:4 C:4 Am:4 F:2 G:2 C:4' },
-    regn:     { t:'Regnvejr', by:'Takt · pop', g:'pop', lvl:2, bpm:84, src:'Am:4 F:4 C:4 G:4 Am:4 F:4 C:2 G:2 Am:4' },
-    vejhjem:  { t:'Vejen hjem', by:'Takt · pop', g:'pop', lvl:3, bpm:88, src:'D:2 D:2 A:2 A:2 Bm:2 Bm:2 G:2 G:2 D:2 A:2 G:4 D:4' },
-    rising:   { t:'Mol-vals i Am', by:'Traditionel progression', g:'folk', lvl:3, bpm:100, ts:3, src:'Am:3 C:3 D:3 F:3 Am:3 C:3 E:6 Am:3 C:3 D:3 F:3 Am:3 E:3 Am:6' },
-    kystvej:  { t:'Kystvej', by:'Takt · pop', g:'pop', lvl:1, bpm:84, src:'G:4 C:4 Em:4 D:4 G:4 C:4 D:4 G:4' },
-    stjerne:  { t:'Stjernenat', by:'Takt · vise', g:'pop', lvl:2, bpm:76, src:'Am:4 G:4 F:4 E:4 Am:4 G:4 F:2 E:2 Am:4' },
-    byenslys: { t:'Byens lys', by:'Takt · pop', g:'pop', lvl:2, bpm:92, src:'Em:2 Em:2 C:2 C:2 G:2 G:2 D:2 D:2 Em:2 C:2 G:2 D:2 Em:4' },
-    tank:     { t:'Tankstation', by:'Takt · rock', g:'rock', lvl:2, bpm:104, src:'A5:2 A5:2 C5:2 D5:2 A5:2 A5:2 G5:2 D5:2 A5:2 C5:2 D5:2 G5:2 A5:4' },
-    rock12:   { t:'12-takters rock', by:'Takt · rock', g:'rock', lvl:2, bpm:96, src:'A5:4 A5:4 A5:4 A5:4 D5:4 D5:4 A5:4 A5:4 E5:4 D5:4 A5:4 E5:4' },
-    blues12:  { t:'12-takters blues i E', by:'Takt · blues', g:'blues', lvl:3, bpm:84, src:'E7:4 E7:4 E7:4 E7:4 A7:4 A7:4 E7:4 E7:4 B7:4 A7:4 E7:4 B7:4' },
+    lejrbaal: { t:'Lejrbål', by:'Takt · vise', g:'pop', lvl:1, bpm:76, src:'G:4 D:4 Em:4 C:4 G:4 D:4 C:4 G:4', strum:'D.D.D.D.' },
+    sommer:   { t:'Sommervise', by:'Takt · pop', g:'pop', lvl:2, bpm:80, src:'C:4 Am:4 F:4 G:4 C:4 Am:4 F:2 G:2 C:4', strum:'D.DU.UDU' },
+    regn:     { t:'Regnvejr', by:'Takt · pop', g:'pop', lvl:2, bpm:84, src:'Am:4 F:4 C:4 G:4 Am:4 F:4 C:2 G:2 Am:4', strum:'D.DU.UDU' },
+    vejhjem:  { t:'Vejen hjem', by:'Takt · pop', g:'pop', lvl:3, bpm:88, src:'D:2 D:2 A:2 A:2 Bm:2 Bm:2 G:2 G:2 D:2 A:2 G:4 D:4', strum:'D.DU.UDU' },
+    rising:   { t:'Mol-vals i Am', by:'Traditionel progression', g:'folk', lvl:3, bpm:100, ts:3, src:'Am:3 C:3 D:3 F:3 Am:3 C:3 E:6 Am:3 C:3 D:3 F:3 Am:3 E:3 Am:6', strum:'D.DUDU' },
+    kystvej:  { t:'Kystvej', by:'Takt · pop', g:'pop', lvl:1, bpm:84, src:'G:4 C:4 Em:4 D:4 G:4 C:4 D:4 G:4', strum:'D.D.D.D.' },
+    stjerne:  { t:'Stjernenat', by:'Takt · vise', g:'pop', lvl:2, bpm:76, src:'Am:4 G:4 F:4 E:4 Am:4 G:4 F:2 E:2 Am:4', strum:'D.D.DUDU' },
+    byenslys: { t:'Byens lys', by:'Takt · pop', g:'pop', lvl:2, bpm:92, src:'Em:2 Em:2 C:2 C:2 G:2 G:2 D:2 D:2 Em:2 C:2 G:2 D:2 Em:4', strum:'D.DUDUDU' },
+    tank:     { t:'Tankstation', by:'Takt · rock', g:'rock', lvl:2, bpm:104, src:'A5:2 A5:2 C5:2 D5:2 A5:2 A5:2 G5:2 D5:2 A5:2 C5:2 D5:2 G5:2 A5:4', strum:'DDDDDDDD' },
+    moerkt:   { t:'Mørkt vejr', by:'Takt · alternativ rock', g:'rock', lvl:2, bpm:92, src:'E5:2 E5:2 C5:2 D5:2 E5:2 E5:2 G5:2 D5:2 C5:4 D5:4 E5:8', strum:'DDDDDDDD' },
+    natlys:   { t:'Natlys', by:'Takt · drømmepop', g:'pop', lvl:1, bpm:66, src:'C:4 Am:4 F:4 G:4 C:4 Am:4 F:4 G:4', strum:'D.D.D.D.' },
+    hvisken:  { t:'Hvisken', by:'Takt · mørk pop', g:'pop', lvl:2, bpm:74, src:'Am:4 F:4 C:4 E:4 Am:4 F:4 E:8', strum:'D.DU.UDU' },
+    stadion:  { t:'Stadion', by:'Takt · arenarock', g:'pop', lvl:2, bpm:110, src:'D:4 A:4 Bm:4 G:4 D:4 A:4 G:4 G:4', strum:'D.DUDUDU' },
+    rock12:   { t:'12-takters rock', by:'Takt · rock', g:'rock', lvl:2, bpm:96, src:'A5:4 A5:4 A5:4 A5:4 D5:4 D5:4 A5:4 A5:4 E5:4 D5:4 A5:4 E5:4', strum:'DDDDDDDD' },
+    blues12:  { t:'12-takters blues i E', by:'Takt · blues', g:'blues', lvl:3, bpm:84, src:'E7:4 E7:4 E7:4 E7:4 A7:4 A7:4 E7:4 E7:4 B7:4 A7:4 E7:4 B7:4', strum:'D.D.D.D.' },
   };
 
   // ---------- Kurser ----------
@@ -207,7 +219,8 @@ const M = (() => {
   }
   const songEx = (key, tr = 0, bpmF = 1) => { const S = SONGS[key]; return ex('song-' + key, S.t, S.by, { kind:'notes', bpm:Math.round(S.bpm * bpmF), ts:S.ts || 4, src:S.s, tr, song:true, g:S.g, lvl:S.lvl }); };
   const riffEx = key => { const R = RIFFS[key]; return ex('riff-' + key, R.t, R.by, { kind:'notes', bpm:R.bpm, ts:R.ts || 4, src:R.s, pos:R.pos, song:true, g:R.g, lvl:R.lvl }); };
-  const csEx = key => { const R = CSONGS[key]; return ex('cs-' + key, R.t, R.by, { kind:'chords', bpm:R.bpm, ts:R.ts || 4, src:R.src, song:true, g:R.g, lvl:R.lvl }); };
+  const csEx = key => { const R = CSONGS[key]; return ex('cs-' + key, R.t, R.by, { kind:'chords', bpm:R.bpm, ts:R.ts || 4, src:R.src, song:true, g:R.g, lvl:R.lvl, strum:R.strum }); };
+  const strumOf = e => e.kind !== 'chords' ? null : e.strum || ((e.ts || 4) === 4 ? 'D.D.D.D.' : (e.ts || 4) === 3 ? 'D.D.D.' : null);
 
   const COURSES = {
     guitar: [
@@ -353,6 +366,11 @@ const M = (() => {
     COURSES.eguitar = [E('e1'), E('e4'), E('e2'), E('e3'), rockCourse('e6'), E('e5'), popCourse('e7'), bluesCourse('e8', true), classCourse('e9')];
     COURSES.eguitar.find(c => c.id === 'e5').title = 'Åbne akkorder';
   }
+  const yourMusic = id => ({ id, title:'Din musik', color:'#ffb23e', tip:'Lavet ud fra det, du hører på Spotify: hård rock, alternativ metal, metal og stille, drømmende sange. Det er Takts egne numre i samme stil – ikke kopier. Til de tunge riffs: dæmp strengene let med håndkanten og hold anslaget stramt.',
+    items:[csEx('natlys'), riffEx('knust'), csEx('moerkt'), riffEx('hoejsp'), riffEx('gadelys'), csEx('hvisken'), riffEx('droem'), csEx('stadion'), riffEx('staal')] });
+  COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e6') + 1, 0, yourMusic('e10'));
+  COURSES.guitar.push(yourMusic('g8'));
+
   // Sangbibliotek: alle sange/riffs på tværs af instrumentets kurser
   function songs(instr) {
     const seen = new Set(), out = [];
@@ -379,7 +397,7 @@ const M = (() => {
   function findEx(instr, id) { return allExercises(instr).find(e => e.id === id); }
 
   return { parse, name, pcName, chordLabel, freq, midiOf, INSTR, STRING_COLORS, CH, chordRoot, shapeNotes, pianoChordNotes, shapeKey, chordNames, tunings,
-           mel, chords, fretify, SONGS, COURSES, build, allExercises, findEx, songs, GENRES,
+           mel, chords, fretify, SONGS, COURSES, build, allExercises, findEx, songs, GENRES, strumOf,
            setH(v) { useH = !!v; }, get useH() { return useH; } };
 })();
 if (typeof module !== 'undefined') module.exports = M;

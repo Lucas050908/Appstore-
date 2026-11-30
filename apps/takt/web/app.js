@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -84,15 +84,17 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.6.0: Nyt værktøj – Gribebræt: spil en tone, og se hvad den hedder og hvor den ligger på halsen. Tryk på halsen for at høre tonerne',
+const NEWS = ['1.7.0: Nyt trin på din rejse – Din musik: 9 egne numre i stilen fra din Spotify (hård rock, alternativ metal, metal og stille, drømmende sange)',
+  'Slagmønstre til akkordsangene: pilene viser, om du skal slå ned ↓ eller op ↑, og den næste lyser ravgult',
+  '1.6.0: Nyt værktøj – Gribebræt: spil en tone, og se hvad den hedder og hvor den ligger på halsen. Tryk på halsen for at høre tonerne',
   'Akkordsange viser nu akkordnavnet tydeligt og mere af det, der kommer',
   'Stemmeapparatet lyser grønt, når strengen er stemt, og Takt opdager bedre, når du slår den samme streng an igen',
   'Kort vejledning første gang du spiller',
   'Nyt design i Palisander-stil – sort lak, krom, perlemor og palisander, inspireret af Yamaha Revstar. Også nyt ikon og nye widgets',
   'Ny spilskærm: strenge og bånd som på en rigtig guitar, gnister når du rammer, og serier giver op til ×4 point. Drej telefonen for at spille på langs',
   'Takt siger nu, hvilken streng du ramte, hvis du ramte forkert – fx "Du ramte A-strengen – spil e-strengen"',
-  'Din rejse: 9 trin fra de første toner til rock, blues og klassisk – med tips og næste lektion klar på forsiden',
-  'Sange: 46 sange og riffs – rock, pop og viser, blues, klassisk og folkemelodier – med sværhedsgrad',
+  'Din rejse: 10 trin fra de første toner til rock, blues og klassisk – med tips og næste lektion klar på forsiden',
+  'Sange: 55 sange og riffs – rock, pop og viser, blues, klassisk og folkemelodier – med sværhedsgrad',
   'Gribebræt før hver øvelse, der viser præcis hvilke strenge og bånd du skal bruge',
   'Tempotræner, resultat takt for takt og "Øv det svære stykke" i 70 % tempo',
   'Skarpere genkendelse: en tone på den forkerte streng en oktav forkert tæller ikke længere. Akkorderne ligger under Værktøj'];
@@ -317,6 +319,7 @@ function openPre(e) {
       <div class="mut small">${esc(e.sub)} · ${ins.name} · ${e.bpm} BPM · ${n} ${e.kind === 'chords' ? 'anslag' : 'toner'} · ca. ${secs} sek</div></div>${b ? starsHtml(b.stars) : ''}</div>
     ${b ? `<div class="mut small" style="margin-top:6px">Bedste: ${b.score} point · ${Math.round(b.acc * 100)} % ramt</div>` : ''}
     ${e.kind !== 'chords' && ins.view === 'tab' ? fretMap(built, S.instr) : ''}
+    ${M.strumOf(e) && ins.view === 'tab' ? (() => { const pt = M.strumOf(e); return `<div style="margin:14px 0 2px"><div class="lbl" style="margin-bottom:6px">Slagmønster</div><div style="display:flex;gap:4px">${[...pt].map((ch, i) => `<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${ch === '.' ? 'transparent' : 'var(--paper2)'};border:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:${ch === 'D' ? 'var(--ink)' : 'var(--amber)'}">${ch === 'D' ? '↓' : ch === 'U' ? '↑' : '·'}</div><div class="mut" style="font-size:11px">${i % 2 ? 'og' : i / 2 + 1}</div></div>`).join('')}</div><div class="mut small" style="margin-top:6px">↓ slå ned · ↑ slå op · hold hånden i gang i takt, også når du ikke rammer</div></div>`; })() : ''}
     ${chordList.length && (M.INSTR[S.instr].view === 'tab' ? S.instr !== 'bass' : S.instr === 'piano') ? `<div style="display:flex;gap:12px;overflow-x:auto;margin:14px -4px 0;padding:4px">${chordList.map(c => `<div style="flex:none;text-align:center">${chordSvg(c, S.instr, 92)}</div>`).join('')}</div>` : ''}
     <div style="margin:18px 0 8px;font-weight:600">Tempo</div>
     <div class="chips" id="spd">${[[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']].map(([v, l]) => `<button class="chip ${!S.trainer && S.speed === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}<button class="chip ${S.trainer ? 'on' : ''}" data-v="tr">Træner ${Math.round(((S.trSp || {})[e.id] || 0.7) * 100)} %</button></div>
@@ -1129,6 +1132,20 @@ const Game = {
       } else { c.fillStyle = this.noteColor(e, '#eef0f3'); c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
       c.fillStyle = e.state === 'miss' ? '#9aa0a8' : '#0a0a0b'; c.font = `800 ${R * 1.0}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(e.f), x, y + 1 * d);
+    }
+    // slag-mønster (akkorder): ↓ ned, ↑ op, på ottendedele
+    const pat = st.built.kind === 'chords' && !st.practice ? M.strumOf(st.def) : null;
+    if (pat) {
+      const ys = wt > 34 * d ? wt - 17 * d : H - wb > 34 * d ? wb + 17 * d : top + gap * 1.5, ts = st.ts, A2 = 7 * d;
+      for (let b = Math.floor(beat - nowX / pxB); b < beat + (W - nowX) / pxB + 1; b++) for (let k = 0; k < 2; k++) {
+        const t = b + k * 0.5; if (t < 0 || t >= st.built.beats) continue;
+        const ch = pat[Math.round((((t % ts) + ts) % ts) * 2) % pat.length]; if (ch !== 'D' && ch !== 'U') continue;
+        const x = X(t); if (x < 34 * d) continue;
+        const near = Math.abs(t - beat) < 0.25, dn = ch === 'D', sz = (k ? 0.8 : 1) * A2;
+        c.strokeStyle = c.fillStyle = near ? '#ffb23e' : t < beat ? 'rgba(201,204,209,.35)' : '#c9ccd1'; c.lineWidth = 2.2 * d;
+        c.beginPath(); c.moveTo(x, ys - sz * (dn ? 1 : -1)); c.lineTo(x, ys + sz * (dn ? 1 : -1) * 0.4); c.stroke();
+        c.beginPath(); const ty = ys + sz * (dn ? 1 : -1); c.moveTo(x - sz * 0.7, ty - sz * 0.75 * (dn ? 1 : -1)); c.lineTo(x + sz * 0.7, ty - sz * 0.75 * (dn ? 1 : -1)); c.lineTo(x, ty); c.closePath(); c.fill();
+      }
     }
     // gnister ved nu-linjen
     const tnow = performance.now();
