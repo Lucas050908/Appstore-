@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.11.0';
+const VERSION = '1.11.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,9 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.11.0: Jam (under Værktøj → Gribebræt): Takt spiller trommer, bas og akkorder – blues, rock, pop eller ballade – og viser skalaen, du kan improvisere i',
+const NEWS = ['1.11.1: Akkord-ekko i Gehør – Takt slår en akkord an, du slår den samme an bagefter',
+  'Pause har nu tempo og "Vent på mig", og efter "Lyt først" kommer du direkte tilbage til Start. Jam har sit eget kort i Sange',
+  '1.11.0: Jam (under Værktøj → Gribebræt): Takt spiller trommer, bas og akkorder – blues, rock, pop eller ballade – og viser skalaen, du kan improvisere i',
   'Start-knappen sidder nu altid nederst i arket, så du ikke skal rulle efter den',
   '1.10.0: Nyt trin – Gehør: Takt spiller en lille figur, og du spiller den bagefter',
   'Lektioner i hvert trin på rejsen – korte forklaringer med greb og gribebræt (fx powerakkorder, palm mute, pentatonik)',
@@ -967,11 +969,13 @@ const Game = {
   pause() {
     const st = this.st; if (!st || st.done || st.paused || st.listen) return;
     st.paused = true; st.pausedBeat = st.beat;
-    $('#pauseL').innerHTML = `<div class="hand" style="font-size:48px">Pause</div>
+    $('#pauseL').innerHTML = `<div class="disp" style="font-size:48px">Pause</div>
       <button class="btn pri block" style="max-width:320px" id="pz1">${I.play}Fortsæt</button>
       <button class="btn block" style="max-width:320px" id="pz2">${I.restart}Start forfra</button>
+      ${st.practice ? '' : `<div class="chips" id="pzSp" style="justify-content:center;max-width:320px">${[[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']].map(([v, l]) => `<button class="chip ${!st.trainer && Math.abs(st.speed - v) < 0.01 ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}<button class="chip ${S.wait ? 'on' : ''}" id="pzW">Vent på mig</button></div><div class="mut small" style="text-align:center;max-width:320px">Tempo og "Vent på mig" gælder, når du starter forfra</div>`}
       <button class="btn block" style="max-width:320px" id="pz3">${I.close}Afslut</button>`;
     $('#pauseL').classList.add('show');
+    if ($('#pzSp')) { $('#pzSp').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.trainer = false; S.speed = +b.dataset.v; save(); $('#pzSp').querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); }); $('#pzW').onclick = ev => { S.wait = !S.wait; save(); ev.currentTarget.classList.toggle('on', S.wait); }; }
     $('#pz1').onclick = () => this.resume(); $('#pz2').onclick = () => { const d = st.def, pr = st.practice; this.stop(true); this.start(d, pr ? { practice: pr } : {}); }; $('#pz3').onclick = () => this.stop();
   },
   async resume() {
@@ -1147,7 +1151,7 @@ const Game = {
   },
   finish() {
     const st = this.st; cancelAnimationFrame(this.raf);
-    if (st.listen) { this.stop(); return; }
+    if (st.listen) { const d = st.def; this.stop(); setTimeout(() => openPre(d), 250); return; }
     st.done = true;
     const total = st.ev.length, acc = total ? st.hits / total : 0;
     const def = st.def, instr = st.instr, practice = st.practice;
