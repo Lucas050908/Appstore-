@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Jam med band, Dagens træning, \"Øv et stykke\", stemmeapparat og metronom"
       ],
-      "whatsNew": "Let version af alle hurtige sange og riffs – kun tonerne på slagene. (1.13: Teknik-kursus med hammer-on, pull-off, slide, bend og palm mute.)",
-      "version": "1.14.0",
-      "build": "22",
+      "whatsNew": "Større gribebræt og toner, statistik for dine teknikker, tre nye mærker. (1.14: let version af hurtige sange. 1.13: Teknik-kursus.)",
+      "version": "1.15.0",
+      "build": "23",
       "size": 326731,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",

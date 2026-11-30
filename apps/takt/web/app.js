@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.14.0';
+const VERSION = '1.15.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -65,7 +65,9 @@ function workout(instr = S.instr) {
   const warm = warmPool.length ? warmPool[dn % warmPool.length] : all[0];
   const les = nextLesson(instr);
   const dx = dailyEx(instr), mine = cs.filter(c => c.title === 'Din musik').flatMap(c => c.items);
-  const songPool = M.songs(instr).filter(e => !((bestOf(instr, e.id) || {}).stars >= 3));
+  // sværhed efter, hvor langt du er: start på niveau 2 (lidt øvet), og gå op, efterhånden som sangene sidder
+  const n3 = M.songs(instr).filter(e => ((bestOf(instr, e.id) || {}).stars || 0) >= 3).length, maxLvl = n3 >= 8 ? 3 : 2;
+  const songPool0 = M.songs(instr).filter(e => !((bestOf(instr, e.id) || {}).stars >= 3)), songPool = songPool0.filter(e => (e.lvl || 1) <= maxLvl).length ? songPool0.filter(e => (e.lvl || 1) <= maxLvl) : songPool0;
   const pref = songPool.filter(e => mine.some(m => m.id === e.id));
   const song = dx.song ? dx : (pref.length ? pref[dn % pref.length] : songPool.length ? songPool[dn % songPool.length] : dx);
   const ids = []; for (const e of [warm, les, song]) if (e && !ids.includes(e.id)) ids.push(e.id);
@@ -102,7 +104,11 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.14.0: Let version af hurtige sange og riffs: kun tonerne på slagene – vælg den på sangens side',
+const NEWS = ['1.15.0: Større gribebræt og større toner på telefonen – og feedback-teksten dækker ikke længere E-strengen',
+  'Dine teknikker på Mig-skærmen: hammer-on, pull-off, slide og bend med forslag til øvelse',
+  'Tre nye mærker: Første bend, Teknikker og Fra let til fuld',
+  'Dagens træning vælger sange, der passer til dit niveau',
+  '1.14.0: Let version af hurtige sange og riffs: kun tonerne på slagene – vælg den på sangens side',
   'Går det for stærkt, foreslår resultatet den lette version',
   'Teknik-toner tæller ikke med i streng-statistikken',
   '1.13.0: Nyt kursus: Teknik – hammer-on, pull-off, slide, bend, palm mute og vibrato, med tegn på scenen',
@@ -787,6 +793,17 @@ function chordDetail(c, instr) {
 }
 
 // ---------------- Mig ----------------
+function techStatsHtml() {
+  const ts = (S.techStats || {})[S.instr]; if (!ts) return '';
+  const TN = [['h', 'Hammer-on', 'tk-h'], ['p', 'Pull-off', 'tk-p'], ['s', 'Slide', 'tk-s'], ['b', 'Bend', 'tk-b']].filter(([k]) => ts[k] && ts[k][1] >= 4);
+  if (!TN.length) return '';
+  const weak = TN.filter(([k]) => ts[k][0] / ts[k][1] < 0.85).sort((a, b) => ts[a[0]][0] / ts[a[0]][1] - ts[b[0]][0] / ts[b[0]][1])[0];
+  window._techRec = weak ? M.findEx(S.instr, weak[2]) : null;
+  return `<div class="section-t">Dine teknikker</div><div class="card" style="padding:14px">${TN.map(([k, n]) => { const a = ts[k][0] / ts[k][1]; return `<div class="row" style="gap:10px;margin:5px 0"><span class="small" style="width:84px;font-weight:600;color:${weak && weak[0] === k ? 'var(--amber)' : 'var(--ink)'}">${n}</span>
+      <div style="flex:1;height:10px;border-radius:9px;background:var(--paper2);overflow:hidden"><div style="height:100%;width:${Math.round(a * 100)}%;background:${a >= 0.9 ? 'var(--ok)' : a >= 0.7 ? 'var(--amber)' : 'var(--bad)'}"></div></div>
+      <span class="small mut" style="width:48px;text-align:right">${Math.round(a * 100)} %</span></div>`; }).join('')}
+    ${weak && window._techRec ? `<div class="row" style="margin-top:10px;gap:10px"><div class="small mut" style="flex:1">${weak[1]} halter lidt – øv den for sig selv.</div><button class="chip" id="techRec">Øv ${weak[1].toLowerCase()}</button></div>` : ''}</div>`;
+}
 function strStatsHtml() {
   const ins = M.INSTR[S.instr], ss = (S.strStats || {})[S.instr];
   if (ins.view !== 'tab' || !ss) return '';
@@ -824,6 +841,9 @@ function badges() {
     { t: 'Perfektionist', d: '3 stjerner på 10 øvelser', ok: n3 >= 10 },
     { t: 'Din musik', d: 'Klar trinnet Din musik', ok: cd('Din musik') },
     { t: 'Rocker', d: 'Klar trinnet Rocksange', ok: cd('Rocksange') },
+    { t: 'Første bend', d: '2 stjerner på Bends', ok: ((bestOf(S.instr, 'tk-b') || {}).stars || 0) >= 2 },
+    { t: 'Teknikker', d: 'Klar trinnet Teknik', ok: cd('Teknik') },
+    { t: 'Fra let til fuld', d: '3 stjerner på den lette version – og 1 på den fulde', ok: Object.keys(S.best).some(k => k.startsWith(S.instr + ':') && k.endsWith('~let') && S.best[k].stars >= 3 && ((S.best[k.slice(0, -4)] || {}).stars || 0) >= 1) },
     { t: 'Blåt blod', d: 'Klar trinnet Blues', ok: cd('Blues') },
     { t: 'Klassiker', d: 'Klar Fingerspil og klassisk', ok: cd('Fingerspil og klassisk') },
     { t: 'Hele rejsen', d: 'Klar alle trin', ok: M.COURSES[S.instr].every(c => courseProg(S.instr, c).done) },
@@ -842,7 +862,7 @@ function viewMe(v) {
     </div>
     <div class="postit" style="background:var(--yellow);margin-top:18px"><div class="row"><div class="pt">Denne uge</div><span class="sp"></span><span class="ps">${doneN} øvelser · ${starsN} ★${S.dailyN ? ' · ' + S.dailyN + ' dagens' : ''}</span></div>
       <div class="weekbars" style="margin-top:10px">${week.map(w => `<div><b style="height:${Math.max(3, w.m / mx * 70)}px;${w.m >= S.goal ? '' : 'opacity:.45'}"></b>${w.l}</div>`).join('')}</div></div>
-    ${strStatsHtml()}
+    ${strStatsHtml()}${techStatsHtml()}
     <div class="section-t">Mærker <span class="lbl" style="margin-left:auto">${badges().filter(b => b.ok).length}/${badges().length}</span></div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${badges().map(b => `<div class="card" style="padding:12px 8px;text-align:center;${b.ok ? '' : 'opacity:.45'}">
       <div style="width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;${b.ok ? 'background:var(--pearl);box-shadow:0 0 16px rgba(255,178,62,.25)' : 'border:1.5px solid var(--line)'}"><span style="width:24px;height:24px;display:inline-block">${I.star(b.ok ? '#c97d10' : '#3a3d42')}</span></div>
@@ -891,6 +911,7 @@ function viewMe(v) {
   $('#sLat').onclick = calibrate;
   $('#sMic').onclick = micTest;
   if ($('#strRec')) $('#strRec').onclick = () => window._strRec && openPre(window._strRec);
+  if ($('#techRec')) $('#techRec').onclick = () => window._techRec && openPre(window._techRec);
   $('#hMic').onclick = micTest; $('#hCal').onclick = calibrate; $('#hTune').onclick = () => { tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
   $('#sBk').onclick = backupSheet; $('#sNews').onclick = showNews;
   $('#sReset').onclick = () => {
@@ -1239,6 +1260,8 @@ const Game = {
     const isBest = !prev || st.score > prev.score || stars > prev.stars;
     if (M.INSTR[instr].view === 'tab' && st.built.kind !== 'chords') { if (!S.strStats) S.strStats = {}; const ss = S.strStats[instr] || (S.strStats[instr] = {});
       for (const e of st.ev) if (e.s != null && !(e.t && e.t !== 'pm' && e.t !== 'v')) { const v = ss[e.s] || (ss[e.s] = [0, 0]); v[1]++; if (e.state === 'hit') v[0]++; } }
+      if (st.hasTech && !practice) { if (!S.techStats) S.techStats = {}; const ts = S.techStats[instr] || (S.techStats[instr] = {});
+        for (const e of st.ev) if (e.t === 'h' || e.t === 'p' || e.t === 's' || e.t === 'b') { const v = ts[e.t] || (ts[e.t] = [0, 0]); v[1]++; if (e.state === 'hit') v[0]++; } }
     if (!S.hist) S.hist = {}; (S.hist[key] = (S.hist[key] || []).concat([Math.round(acc * 100)])).splice(0, Math.max(0, S.hist[key].length - 12));
     if (isBest) S.best[key] = { stars: Math.max(stars, prev ? prev.stars : 0), score: Math.max(st.score, prev ? prev.score : 0), acc: Math.max(acc, prev ? prev.acc : 0) };
     let xp = Math.round(st.score / 10) + stars * 10;
@@ -1374,7 +1397,7 @@ const Game = {
     }
     const pad = 22 * d, nowH = wb - wt + 16 * d, now = mk(4 * d + pad * 2, nowH + pad * 2), n2 = now.getContext('2d');
     n2.shadowColor = 'rgba(255,178,62,.85)'; n2.shadowBlur = 18 * d; n2.fillStyle = '#ffb23e'; n2.fillRect(pad, pad, 4 * d, nowH);
-    const R = Math.min(18 * d, gap * 0.4), ball = (glow) => {
+    const R = Math.min(20 * d, gap * 0.4), ball = (glow) => {
       const m = glow ? 24 * d : 2, cc = mk(R * 2 + m * 2, R * 2 + m * 2), x2 = cc.getContext('2d'), cx = cc.width / 2;
       if (glow) { x2.shadowColor = 'rgba(255,178,62,.9)'; x2.shadowBlur = 20 * d; x2.fillStyle = '#ffb23e'; }
       else { const g = x2.createRadialGradient(cx - R * 0.3, cx - R * 0.35, 1, cx, cx, R); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#e6e1d8'); g.addColorStop(1, '#a8a196'); x2.fillStyle = g; }
@@ -1382,7 +1405,7 @@ const Game = {
     };
     const inlay = mk(16 * d, 16 * d), i2 = inlay.getContext('2d'), pg = i2.createRadialGradient(6 * d, 6 * d, 1, 8 * d, 8 * d, 8 * d);
     pg.addColorStop(0, '#fff'); pg.addColorStop(0.5, '#d9d4cb'); pg.addColorStop(1, '#a8a196'); i2.fillStyle = pg; i2.beginPath(); i2.arc(8 * d, 8 * d, 7 * d, 0, Math.PI * 2); i2.fill();
-    return { k: [W, H, ns, d].join('x'), wood, strings, now, pad, pearl: ball(false), amber: ball(true), inlay };
+    return { k: [W, H, ns, d, gap].join('x'), R, wood, strings, now, pad, pearl: ball(false), amber: ball(true), inlay };
   },
   noteColor(e, base) {
     if (e.state === 'hit' && e.rating !== 'listen') return e.rating === 'perfekt' ? '#8fd694' : e.rating === 'god' ? '#c9e58f' : '#ffd27a';
@@ -1424,13 +1447,13 @@ const Game = {
   },
   drawTab(c, W, H, d, X, nowX, pxB) {
     const st = this.st, ins = M.INSTR[st.instr], ns = ins.strings.length;
-    const padT = 26 * d, padB = 26 * d;
-    const gap = Math.min(84 * d, (H - padT - padB) / (ns - 1)), mid = H / 2 + 6 * d, top = mid - gap * (ns - 1) / 2, bot = mid + gap * (ns - 1) / 2;
+    const padT = 26 * d, padB = 52 * d; // forneden er der plads til feedback-teksten
+    const gap = Math.min((st.built.kind === 'chords' ? 84 : 96) * d, (H - padT - padB) / (ns - 1)), mid = (padT + H - padB) / 2 + 6 * d, top = mid - gap * (ns - 1) / 2, bot = mid + gap * (ns - 1) / 2;
     const laneY = s => bot - s * gap; // dybeste streng nederst
     // palisander
     const wt = top - 22 * d, wb = bot + 22 * d;
     // faste lag (træ, strenge, glød, perlemor) tegnes én gang og genbruges – skyggeeffekter er dyre på telefoner
-    const ck = [W, H, ns, d].join('x'); if (!this.tc || this.tc.k !== ck) this.tc = this.tabCache(W, H, d, ns, wt, wb, laneY, gap);
+    const ck = [W, H, ns, d, gap].join('x'); if (!this.tc || this.tc.k !== ck) this.tc = this.tabCache(W, H, d, ns, wt, wb, laneY, gap);
     const TC = this.tc;
     c.drawImage(TC.wood, 0, wt);
     // bånd (krom) på hvert taktslag og perlemorsprikker på hver anden takt
@@ -1448,7 +1471,7 @@ const Game = {
     c.drawImage(TC.strings, 0, 0);
     // nu-linje (ravgult rørlys)
     c.drawImage(TC.now, nowX - TC.now.width / 2, wt - 8 * d - TC.pad);
-    const R = Math.min(18 * d, gap * 0.4, Math.max(10 * d, pxB * st.minGap * 0.47)); // tætte toner må ikke overlappe
+    const R = Math.min(20 * d, gap * 0.4, Math.max(10 * d, pxB * st.minGap * 0.47)); // tætte toner må ikke overlappe
     if (st.hasTech) this.drawTech(c, X, laneY, R, d, W);
     for (const e of st.ev) {
       const x = X(e.b), x2 = X(e.b + e.d); if (x2 < -40 * d || x > W + 40 * d) continue;
@@ -1467,7 +1490,7 @@ const Game = {
       if (e.d > 1.05) { c.fillStyle = this.noteColor(e, '#eef0f3'); c.globalAlpha = 0.22; this.rr(c, x, y - R * 0.5, Math.max(0, x2 - x - 8 * d), R, R * 0.5); c.fill(); c.globalAlpha = 1; }
       const rr = R * (1 + pop * 0.35);
       if (e.state === 'pending') {
-        const sp = isCur ? TC.amber : TC.pearl, k = rr / R; c.drawImage(sp, x - sp.width * k / 2, y - sp.height * k / 2, sp.width * k, sp.height * k);
+        const sp = isCur ? TC.amber : TC.pearl, k = rr / TC.R; c.drawImage(sp, x - sp.width * k / 2, y - sp.height * k / 2, sp.width * k, sp.height * k);
       } else { c.fillStyle = this.noteColor(e, '#eef0f3'); c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
       c.fillStyle = e.state === 'miss' ? '#9aa0a8' : '#0a0a0b'; c.font = `800 ${R * 1.0}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(e.f), x, y + 1 * d);
