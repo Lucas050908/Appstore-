@@ -770,6 +770,23 @@ function chordDetail(c, instr) {
 }
 
 // ---------------- Mig ----------------
+function strStatsHtml() {
+  const ins = M.INSTR[S.instr], ss = (S.strStats || {})[S.instr];
+  if (ins.view !== 'tab' || !ss) return '';
+  const ns = ins.strings.length, tot = Object.values(ss).reduce((a, v) => a + v[1], 0); if (tot < 20) return '';
+  const sn = si => (ns === 6 && si === ns - 1) ? 'e' : M.name(ins.strings[si]).replace(/-?\d+$/, '');
+  const rows = []; for (let si = ns - 1; si >= 0; si--) { const v = ss[si]; rows.push({ si, n: v ? v[1] : 0, a: v && v[1] ? v[0] / v[1] : null }); }
+  const cand = rows.filter(r => r.n >= 8).sort((x, y) => x.a - y.a), weak = cand[0];
+  let rec = null;
+  if (weak && weak.a < 0.9) {
+    let best = 0; for (const e of M.allExercises(S.instr)) { if (e.kind !== 'notes' || e.echo) continue; try { const b = M.build(e, S.instr); const sh = b.events.filter(x => x.s === weak.si).length / b.events.length; if (sh > best) { best = sh; rec = e; } } catch (err) {} }
+  }
+  window._strRec = rec;
+  return `<div class="section-t">Dine strenge</div><div class="card" style="padding:14px">${rows.map(r => `<div class="row" style="gap:10px;margin:5px 0"><span class="disp" style="width:16px;font-size:16px;text-transform:none;color:${weak && r.si === weak.si ? 'var(--amber)' : '#c9ccd1'}">${sn(r.si)}</span>
+      <div style="flex:1;height:10px;border-radius:9px;background:var(--paper2);overflow:hidden"><div style="height:100%;width:${r.a == null ? 0 : Math.round(r.a * 100)}%;background:${r.a == null ? 'transparent' : r.a >= 0.9 ? 'var(--ok)' : r.a >= 0.7 ? 'var(--amber)' : 'var(--bad)'}"></div></div>
+      <span class="small mut" style="width:62px;text-align:right">${r.a == null ? '–' : Math.round(r.a * 100) + ' %'}</span></div>`).join('')}
+    ${weak && weak.a < 0.9 ? `<div class="small" style="margin-top:10px;color:#c9ccd1">Svageste: <b>${sn(weak.si)}-strengen</b> (${Math.round(weak.a * 100)} % ramt).${rec ? ` Øv den med <b>${esc(rec.title)}</b>.` : ''}</div>${rec ? '<button class="chip" id="strRec" style="margin-top:10px">Øv nu</button>' : ''}` : '<div class="small mut" style="margin-top:8px">Du rammer alle strenge flot.</div>'}</div>`;
+}
 function maxStreak() {
   const ks = Object.keys(S.days).filter(k => S.days[k] >= 60).sort(); let best = 0, run = 0, prev = null;
   for (const k of ks) { const d = new Date(k + 'T12:00:00'); run = prev && Math.round((d - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }
@@ -808,6 +825,7 @@ function viewMe(v) {
     </div>
     <div class="postit" style="background:var(--yellow);margin-top:18px"><div class="row"><div class="pt">Denne uge</div><span class="sp"></span><span class="ps">${doneN} øvelser · ${starsN} ★${S.dailyN ? ' · ' + S.dailyN + ' dagens' : ''}</span></div>
       <div class="weekbars" style="margin-top:10px">${week.map(w => `<div><b style="height:${Math.max(3, w.m / mx * 70)}px;${w.m >= S.goal ? '' : 'opacity:.45'}"></b>${w.l}</div>`).join('')}</div></div>
+    ${strStatsHtml()}
     <div class="section-t">Mærker <span class="lbl" style="margin-left:auto">${badges().filter(b => b.ok).length}/${badges().length}</span></div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${badges().map(b => `<div class="card" style="padding:12px 8px;text-align:center;${b.ok ? '' : 'opacity:.45'}">
       <div style="width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;${b.ok ? 'background:var(--pearl);box-shadow:0 0 16px rgba(255,178,62,.25)' : 'border:1.5px solid var(--line)'}"><span style="width:24px;height:24px;display:inline-block">${I.star(b.ok ? '#c97d10' : '#3a3d42')}</span></div>
@@ -855,6 +873,7 @@ function viewMe(v) {
   $('#sLm').onclick = () => lat(-10); $('#sLp').onclick = () => lat(10);
   $('#sLat').onclick = calibrate;
   $('#sMic').onclick = micTest;
+  if ($('#strRec')) $('#strRec').onclick = () => window._strRec && openPre(window._strRec);
   $('#hMic').onclick = micTest; $('#hCal').onclick = calibrate; $('#hTune').onclick = () => { tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
   $('#sBk').onclick = backupSheet; $('#sNews').onclick = showNews;
   $('#sReset').onclick = () => {
@@ -1180,6 +1199,8 @@ const Game = {
     const capped = (st.speed < 1 || st.wait) && stars > 2; if (capped) stars = 2;
     const key = instr + ':' + def.id, prev = S.best[key];
     const isBest = !prev || st.score > prev.score || stars > prev.stars;
+    if (M.INSTR[instr].view === 'tab' && st.built.kind !== 'chords') { if (!S.strStats) S.strStats = {}; const ss = S.strStats[instr] || (S.strStats[instr] = {});
+      for (const e of st.ev) if (e.s != null) { const v = ss[e.s] || (ss[e.s] = [0, 0]); v[1]++; if (e.state === 'hit') v[0]++; } }
     if (!S.hist) S.hist = {}; (S.hist[key] = (S.hist[key] || []).concat([Math.round(acc * 100)])).splice(0, Math.max(0, S.hist[key].length - 12));
     if (isBest) S.best[key] = { stars: Math.max(stars, prev ? prev.stars : 0), score: Math.max(st.score, prev ? prev.score : 0), acc: Math.max(acc, prev ? prev.acc : 0) };
     let xp = Math.round(st.score / 10) + stars * 10;
