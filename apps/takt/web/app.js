@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.28.0';
+const VERSION = '1.28.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.28.0: To nye licks i Teknik: Rock-lick med bend og Slide-lick i E-mol',
+const NEWS = ['1.28.1: Klarer du et trin på Din rejse, fejrer resultatet det og viser det næste',
+  '1.28.0: To nye licks i Teknik: Rock-lick med bend og Slide-lick i E-mol',
   '1.27.1: Hører Takt kun svag lyd, foreslår resultatet at skrue op for følsomheden med ét tryk',
   '1.27.0: Ny jam: Metal i E – tunge powerakkorder i 126 BPM med E frygisk skala på halsen',
   '1.26.2: Minut-spillene passer på skærmen, også når telefonen ligger ned',
@@ -1508,6 +1509,7 @@ const Game = {
     if (!S.hist) S.hist = {}; (S.hist[key] = (S.hist[key] || []).concat([Math.round(acc * 100)])).splice(0, Math.max(0, S.hist[key].length - 12));
     if (!S.played) S.played = {}; S.played[instr + ':' + (def.base || def.id)] = Date.now();
     if (!S.lastBars) S.lastBars = {}; if (bars.length > 1) S.lastBars[key] = bars.map(x => [x.b, Math.round(x.acc * 100)]); // takt for takt – vises på sangens side
+    const inCourses = M.COURSES[instr].filter(c => c.items.some(x => x.id === def.id)), doneBefore = inCourses.filter(c => courseProg(instr, c).done).map(c => c.id);
     if (isBest) S.best[key] = { stars: Math.max(stars, prev ? prev.stars : 0), score: Math.max(st.score, prev ? prev.score : 0), acc: Math.max(acc, prev ? prev.acc : 0) };
     let xp = Math.round(st.score / 10) + stars * 10;
     const dBonus = stars >= 1 && dailyEx(instr).id === def.id && !dailyDone(instr);
@@ -1593,6 +1595,8 @@ const Game = {
       ${capped ? '<div class="mut small">Spil i 100 % tempo uden "Vent på mig" for 3 stjerner</div>' : ''}
       ${dBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--amber);color:var(--amber);font-weight:700;font-size:13px">Dagens øvelse klaret · +${DAILY_XP} XP</div>` : ''}
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
+      ${(() => { const nd = inCourses.filter(c => !doneBefore.includes(c.id) && courseProg(instr, c).done); if (!nd.length) return ''; const cs = M.COURSES[instr], nx = cs.find(c => !courseProg(instr, c).done);
+        return `<div class="lvlglow" style="margin-top:10px;font-weight:700;color:var(--amber)">Trinnet «${esc(nd[0].title)}» er klaret!${nx ? ` <span class="mut" style="font-weight:500">Næste: ${esc(nx.title)}</span>` : ''}</div>`; })()}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
       ${barsHtml}${sensHtml}${tuneHtml}${latHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
