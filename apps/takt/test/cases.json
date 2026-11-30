@@ -1142,5 +1142,30 @@
   "min": 0.9,
   "max": 1,
   "rmax": 80
+ },
+ {
+  "n": "ny sang: Neonnat med slagmønster",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-neon",
+   "strum": true,
+   "strumJit": 25,
+   "dist": 8
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 75
+ },
+ {
+  "n": "ny sang: Sidste tog 3/4",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-tog",
+   "strum": true,
+   "strumJit": 25
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 75
  }
 ]

@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.20.0';
+const VERSION = '1.21.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,10 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.20.0: Nyt trin: Slagmønstre – otte øvelser for anslagshånden fra Fire ned til Synkoper og Tre-tre-to',
+const NEWS = ['1.21.0: Akkordark på sangens side – hele sangen som takter med akkorder',
+  'To nye akkordsange i Din musik: Neonnat og Sidste tog',
+  'Efter en opdatering viser Nyt i Takt de største nyheder siden sidst',
+  '1.20.0: Nyt trin: Slagmønstre – otte øvelser for anslagshånden fra Fire ned til Synkoper og Tre-tre-to',
   'Rytme-scoren tæller nu også ekstra slag, der falder i mønstrets pauser',
   '1.19.0: Stemnings-tjek: Takt hører, hvis guitaren eller en enkelt streng er ude af stemning, og siger det efter sangen',
   'Akkordgrebet vises ved siden af næste akkord, mens du spiller',
@@ -175,11 +178,29 @@ const NEWS = ['1.20.0: Nyt trin: Slagmønstre – otte øvelser for anslagshånd
   'Gribebræt før hver øvelse, der viser præcis hvilke strenge og bånd du skal bruge',
   'Tempotræner, resultat takt for takt og "Øv det svære stykke" i 70 % tempo',
   'Skarpere genkendelse: en tone på den forkerte streng en oktav forkert tæller ikke længere. Akkorderne ligger under Værktøj'];
-function showNews() {
-  const top = NEWS.slice(0, 6), rest = NEWS.slice(6), li = t => `<li style="margin:8px 0">${esc(t.replace(/^\d+\.\d+\.\d+: /, ''))}</li>`;
+// Nyheder: efter en opdatering vises alt nyt siden den version, du havde før (ikke kun de seneste)
+const verNum = v => (v || '0').split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
+// De største nyheder – vises øverst, når der er kommet mange opdateringer siden sidst
+const NEWS_HL = [
+  ['1.13.0', 'Teknik', 'Hammer-on, pull-off, slide, bend, palm mute og vibrato – Takt hører også de toner, du ikke slår an'],
+  ['1.20.0', 'Slagmønstre', 'Nyt trin for anslagshånden, og en rytme-score efter hver akkordsang'],
+  ['1.16.0', 'Minut-spil', '1-minuts skift og Find tonen – med rekorder og et nyt spil hver dag på forsiden'],
+  ['1.19.0', 'Stemnings-tjek', 'Takt siger til, hvis guitaren eller en enkelt streng er ude af stemning'],
+  ['1.14.0', 'Let version', 'Alle hurtige sange og riffs har en let udgave med kun tonerne på slagene'],
+  ['1.15.0', 'Større scene', 'Større gribebræt og toner – og statistik for dine strenge og teknikker på Mig'],
+  ['1.13.0', 'Nye numre', 'Spejlbillede, Glasskår, Sølvregn, Neonnat og Sidste tog i Din musik'],
+  ['1.17.0', 'Ren elguitar-lyd', 'Pop og klassisk lyder rent, rock og blues forvrænget'],
+];
+function showNews(since) {
+  let n = 6;
+  if (since) { let cur = VERSION; n = 0; for (const t of NEWS) { const m = /^(\d+\.\d+\.\d+): /.exec(t); if (m) cur = m[1]; if (verNum(cur) <= verNum(since)) break; n++; } n = Math.max(3, Math.min(n, 40)); }
+  const hl = since && n > 8 ? NEWS_HL.filter(h => verNum(h[0]) > verNum(since)) : [];
+  const top = NEWS.slice(0, n), rest = NEWS.slice(n), li = t => `<li style="margin:8px 0">${esc(t.replace(/^\d+\.\d+\.\d+: /, ''))}</li>`;
   openSheet(`<div class="kick">Version ${VERSION}</div><div class="disp" style="font-size:34px;line-height:1;margin-top:4px">Nyt i Takt</div>
-    <ul style="margin:12px 0 10px;padding-left:20px;line-height:1.45">${top.map(li).join('')}</ul>
-    ${rest.length ? `<details style="margin:0 0 16px"><summary class="mut small" style="cursor:pointer">Tidligere nyheder (${rest.length})</summary><ul class="mut small" style="padding-left:20px;line-height:1.45">${rest.map(li).join('')}</ul></details>` : ''}
+    ${hl.length ? `<div style="margin:14px 0 6px">${hl.map(h => `<div style="display:flex;gap:12px;margin:10px 0;align-items:flex-start"><span style="flex:none;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-top:8px;box-shadow:0 0 8px var(--amber)"></span><div><b>${esc(h[1])}</b><div class="mut small">${esc(h[2])}</div></div></div>`).join('')}</div>
+      <details style="margin:4px 0 16px"><summary class="mut small" style="cursor:pointer">Alle ændringer (${top.length})</summary><ul class="mut small" style="padding-left:20px;line-height:1.45">${top.map(li).join('')}</ul></details>`
+    : `<ul style="margin:12px 0 10px;padding-left:20px;line-height:1.45">${top.map(li).join('')}</ul>
+    ${rest.length ? `<details style="margin:0 0 16px"><summary class="mut small" style="cursor:pointer">Tidligere nyheder (${rest.length})</summary><ul class="mut small" style="padding-left:20px;line-height:1.45">${rest.map(li).join('')}</ul></details>` : ''}`}
     <button class="btn pri" style="width:100%" id="nOk">Fint</button>`);
   $('#nOk').onclick = closeSheet;
 }
@@ -1062,7 +1083,7 @@ function viewMe(v) {
   v.querySelectorAll('[data-hunt]').forEach(el => el.onclick = () => noteHunt(S.instr, el.dataset.hunt));
   v.querySelectorAll('[data-chg]').forEach(el => el.onclick = () => changeTrainer(el.dataset.chg.split('-'), S.instr === 'voice' ? 'piano' : S.instr));
   $('#hMic').onclick = micTest; $('#hCal').onclick = calibrate; $('#hTune').onclick = () => { tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
-  $('#sBk').onclick = backupSheet; $('#sNews').onclick = showNews;
+  $('#sBk').onclick = backupSheet; $('#sNews').onclick = () => showNews();
   $('#sReset').onclick = () => {
     openSheet(`<div class="serif" style="font-size:22px;font-weight:600">Nulstil alt fremskridt?</div><p class="mut">Stjerner, XP, øvetid og streak slettes. Indstillinger bevares.</p>
       <div class="row"><button class="btn" style="flex:1" id="rN">Annullér</button><button class="btn" style="flex:1;background:var(--bad);color:#2a0d08;border:0" id="rY">Nulstil</button></div>`);
@@ -1863,11 +1884,11 @@ window.taktOpen = (action, arg) => {
 // ---------------- Start ----------------
 (function boot() {
   // ny dag → widgets skal vide det
-  const upgraded = S.onboarded && S.ver !== VERSION;
+  const upgraded = S.onboarded && S.ver !== VERSION, prevVer = S.ver;
   if (!S.onboarded) { render(); onboarding(); }
   else render();
   if (S.ver !== VERSION) { S.ver = VERSION; save(); }
-  if (upgraded) showNews();
+  if (upgraded) showNews(prevVer);
   pushWidgets();
   try { const a = NATIVE && NATIVE.consumeLaunch ? NATIVE.consumeLaunch() : ''; if (a) { const [act, arg] = a.split(':'); setTimeout(() => window.taktOpen(act, arg), 50); } } catch (e) {}
 })();
