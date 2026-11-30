@@ -295,6 +295,20 @@ const A = (() => {
     }
     synthCache.set(key, buf); return buf;
   }
+  // Elguitar: samme strenglyd, men gennem en let forvrængning og en 'kabinet'-tone (kun til afspilning – påvirker ikke genkendelsen)
+  let drive = null;
+  function driveIn() {
+    if (drive && drive.context === ctx) return drive;
+    const ws = ctx.createWaveShaper(), n = 1024, cv = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(x * 5) / Math.tanh(5); }
+    ws.curve = cv; ws.oversample = '2x';
+    const pre = ctx.createGain(); pre.gain.value = 2.2;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400; lp.Q.value = 0.8;
+    const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 900; mid.gain.value = 3;
+    const out = ctx.createGain(); out.gain.value = 0.42;
+    pre.connect(ws); ws.connect(mid); mid.connect(lp); lp.connect(out); out.connect(master);
+    drive = pre; return pre;
+  }
   function play(midi, when, dur, kind, vol = 1) {
     ensureCtx();
     const src = ctx.createBufferSource(); src.buffer = ksBuffer(Math.round(midi), kind);
@@ -302,7 +316,7 @@ const A = (() => {
     g.gain.setValueAtTime(vol, t0);
     const end = t0 + Math.max(0.15, dur || 1.2);
     g.gain.setValueAtTime(vol, end - 0.08); g.gain.linearRampToValueAtTime(0.0001, end);
-    src.connect(g); g.connect(master); src.start(t0); src.stop(end + 0.02);
+    src.connect(g); g.connect(kind === 'egtr' ? driveIn() : master); src.start(t0); src.stop(end + 0.02);
     return src;
   }
   function strum(notes, when, dur, kind, vol = 0.8) { notes.forEach((m, i) => play(m, (when || ctx.currentTime) + i * 0.018, dur, kind, vol / Math.sqrt(notes.length) * 1.4)); }
@@ -321,7 +335,7 @@ const A = (() => {
     g.gain.setValueAtTime(0.25, t + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
   }
-  const synthKind = instr => instr === 'piano' ? 'piano' : instr === 'voice' ? 'voice' : instr === 'bass' ? 'bass' : 'string';
+  const synthKind = instr => instr === 'piano' ? 'piano' : instr === 'voice' ? 'voice' : instr === 'bass' ? 'bass' : instr === 'eguitar' ? 'egtr' : 'string';
 
   // ---------- Metronom (lookahead-skemalægning) ----------
   const metro = { on: false, bpm: 90, beats: 4, next: 0, beat: 0, timer: null, onBeat: null, accent: true };

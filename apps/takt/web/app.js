@@ -530,7 +530,7 @@ function fretTool(el) {
     }
     $('#fDots').innerHTML = d; $('#fSub').textContent = pos.length ? 'Ligger på: ' + pos.join(' · ') : 'Uden for halsen her';
   };
-  el.querySelectorAll('#fHit rect').forEach(r => r.onclick = () => { const m = +r.dataset.m; A.tone(m, 1.2, ins.electric ? 'sawtooth' : 'triangle'); show(m, 'trykket'); hold = performance.now() + 1500; });
+  el.querySelectorAll('#fHit rect').forEach(r => r.onclick = () => { const m = +r.dataset.m; A.play(m, 0, 1.4, A.synthKind(instr)); show(m, 'trykket'); hold = performance.now() + 1500; });
   let raf = 0, alive = true, last = null, same = 0, hold = 0;
   leaveView = () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); };
   (async () => {
