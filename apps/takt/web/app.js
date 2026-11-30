@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.29.3';
+const VERSION = '1.29.4';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -69,7 +69,8 @@ function workout(instr = S.instr) {
   const all = M.allExercises(instr), have = id => all.some(e => e.id === id);
   if (D.wo[instr] && D.wo[instr].every(have)) return { ids: D.wo[instr], done: D.wdone[instr] || (D.wdone[instr] = {}) };
   const cs = M.COURSES[instr], dn = Math.floor(Date.now() / 864e5);
-  const warmPool = cs.slice(0, 3).flatMap(c => c.items).filter(e => !e.song && e.kind === 'notes').concat(cs.filter(c => c.title === 'Teknik').flatMap(c => c.items).filter(e => (e.lvl || 1) <= 2));
+  const started = cs[0] && cs[0].items.filter(e => (bestOf(instr, e.id) || {}).stars >= 1).length >= 3; // teknik-opvarmning først, når de første øvelser sidder
+  const warmPool = cs.slice(0, 3).flatMap(c => c.items).filter(e => !e.song && e.kind === 'notes').concat(started ? cs.filter(c => c.title === 'Teknik').flatMap(c => c.items).filter(e => (e.lvl || 1) <= 2) : []);
   const warm = warmPool.length ? warmPool[dn % warmPool.length] : all[0];
   const les = nextLesson(instr);
   const dx = dailyEx(instr), mine = cs.filter(c => c.title === 'Din musik').flatMap(c => c.items);
@@ -112,7 +113,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.29.3: Liggende: feedback-teksten dækker ikke længere den dybe E-streng',
+const NEWS = ['1.29.4: Dagens opvarmning tager teknik-øvelser med, først når de første skridt sidder',
+  '1.29.3: Liggende: feedback-teksten dækker ikke længere den dybe E-streng',
   '1.29.2: Akkorder tæller igen lige så hurtigt som før – også på langsommere telefoner',
   '1.29.1: Overrask mig: terningen i Sange vælger en tilfældig sang, du ikke har styr på endnu',
   'Søgefeltet i Sange har fået sin egen linje',

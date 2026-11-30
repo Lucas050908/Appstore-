@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil, jam med band (også metal), stemmeapparat og metronom"
       ],
-      "whatsNew": "Små rettelser på spilskærmen. (1.29: tonernes afstand, terning i Sange, hurtigere akkorder.)",
-      "version": "1.29.3",
-      "build": "50",
+      "whatsNew": "Små justeringer af Dagens træning. (1.29: tonernes afstand, terning i Sange, hurtigere akkorder.)",
+      "version": "1.29.4",
+      "build": "51",
       "size": 343115,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
