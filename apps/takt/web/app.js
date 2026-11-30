@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.8.0: Dagens træning på forsiden – opvarmning, lektion og en sang, ca. 10 minutter, +100 XP',
+const NEWS = ['1.8.1: Søg i sangene og find dem, du ikke har spillet. Se dine sidste forsøg før hver øvelse, og få at vide, hvilken streng du fejler mest på',
+  '1.8.0: Dagens træning på forsiden – opvarmning, lektion og en sang, ca. 10 minutter, +100 XP',
   '6 nye numre i Din musik (nu 15): Brudt signal, Gråvejr, Motorvej, Jernnat, Ballade og Regnbyen',
   'Mærker på Mig-skærmen – fx 3 dage i træk, 10 sange og Din musik',
   'Øv et stykke: vælg takterne, og spil dem tre gange i træk i roligt tempo. Og Takt minder dig om at stemme guitaren',
@@ -1105,7 +1106,7 @@ const Game = {
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
       ${barsHtml}${strHtml}${prHtml}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
-      <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Næste i træningen' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
+      <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Fortsæt træning' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
     if ($('#rN')) $('#rN').onclick = () => { sheetClose = null; closeSheet(); render(); openPre(nxt); };
     if ($('#rD')) $('#rD').onclick = closeSheet;

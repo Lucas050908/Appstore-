@@ -630,7 +630,7 @@
         "Slagmønstre, \"Øv et stykke\", tempotræner og mærker",
         "Stemmeapparat, metronom, akkorder og interaktivt gribebræt"
       ],
-      "whatsNew": "Dagens træning (opvarmning, lektion og sang), 6 nye numre i Din musik, mærker, \"Øv et stykke\" med valgfrie takter og påmindelse om at stemme guitaren.",
+      "whatsNew": "Søgning i sangene, oversigt over dine sidste forsøg og fejlanalyse pr. streng i resultatet. (1.8.0: Dagens træning, 15 numre i Din musik, mærker, Øv et stykke.)",
       "version": "1.8.0",
       "build": "13",
       "size": 310347,
