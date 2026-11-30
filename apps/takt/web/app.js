@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.31.0';
+const VERSION = '1.32.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -18,11 +18,33 @@ M.setH(S.useH);
 const pad = n => (n < 10 ? '0' : '') + n;
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const realDay = k => (S.days[k] || 0) >= 60, frozenDay = k => !!(S.frozen || {})[k];
 function streak() {
   let d = new Date(), n = 0;
-  if (!((S.days[dayKey(d)] || 0) >= 60)) d = addDays(d, -1);
-  while ((S.days[dayKey(d)] || 0) >= 60) { n++; d = addDays(d, -1); }
+  if (!realDay(dayKey(d))) d = addDays(d, -1);
+  while (realDay(dayKey(d)) || frozenDay(dayKey(d))) { if (realDay(dayKey(d))) n++; d = addDays(d, -1); }
   return n;
+}
+// Streak-skjold: ét for hver 7 dage i træk (højst 2). Glemmer du en dag, bruges et automatisk, så stimen holder.
+const SHIELD_MAX = 2;
+function streakSheet() {
+  const st = streak(), sh = S.shields || 0, best = maxStreak(), left = 7 - (st % 7);
+  const dots = Array.from({ length: 7 }, (_, i) => { const d = addDays(new Date(), i - 6), k = dayKey(d), r = realDay(k), f = frozenDay(k) && !r;
+    return `<div style="flex:1;text-align:center"><div style="height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:${r ? 'var(--amber)' : f ? '#3a4150' : 'var(--paper2)'};color:${r ? '#2a1a05' : '#c9ccd1'}">${r ? I.flame.replace('<svg', '<svg width="16" height="16"') : f ? I.shield.replace('<svg', '<svg width="15" height="15"') : ''}</div><div class="mut small" style="margin-top:4px">${'smtotfl'[d.getDay()].toUpperCase()}</div></div>`; }).join('');
+  openSheet(`<div class="kick">Din stime</div><div class="row" style="align-items:baseline;gap:10px"><div class="disp" style="font-size:54px;line-height:1;color:var(--amber)">${st}</div><div style="font-size:18px;font-weight:600">${st === 1 ? 'dag' : 'dage'} i træk</div><span class="sp"></span><div class="mut small">Bedste: ${best}</div></div>
+    <div style="display:flex;gap:6px;margin:16px 0 14px">${dots}</div>
+    <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center"><div style="color:#c9ccd1">${I.shield.replace('<svg', '<svg width="30" height="30"')}</div><div style="flex:1"><div style="font-weight:600">Streak-skjold: ${sh} af ${SHIELD_MAX}</div>
+      <div class="mut small">Du får et skjold for hver 7 dage i træk${sh < SHIELD_MAX && st > 0 ? ` – ${left} ${left === 1 ? 'dag' : 'dage'} til det næste` : ''}. Glemmer du at øve en dag, bruges det automatisk, så stimen holder.</div></div></div>
+    <p class="mut small" style="margin:12px 0 14px">En dag tæller, når du har øvet mindst et minut.</p>
+    <button class="btn" style="width:100%" id="stOk">Fint</button>`);
+  $('#stOk').onclick = closeSheet;
+}
+function useShields() {
+  const gap = []; let d = addDays(new Date(), -1);
+  while (!realDay(dayKey(d)) && !frozenDay(dayKey(d)) && gap.length <= SHIELD_MAX) { gap.push(dayKey(d)); d = addDays(d, -1); }
+  if (!gap.length || gap.length > (S.shields || 0) || !(realDay(dayKey(d)) || frozenDay(dayKey(d)))) return 0;
+  S.frozen = S.frozen || {}; for (const k of gap) S.frozen[k] = 1;
+  S.shields -= gap.length; save(); return gap.length;
 }
 const todaySec = () => S.days[dayKey()] || 0;
 const totalSec = () => Object.values(S.days).reduce((a, b) => a + b, 0);
@@ -42,7 +64,7 @@ function nextExercise(instr = S.instr) {
 function pushWidgets() {
   if (!NATIVE || !NATIVE.widgets) return;
   const n = nextLesson();
-  const days = {}; for (let i = 0; i < 60; i++) { const k = dayKey(addDays(new Date(), -i)); if (S.days[k]) days[k] = S.days[k]; }
+  const days = {}; for (let i = 0; i < 60; i++) { const k = dayKey(addDays(new Date(), -i)); if (S.days[k]) days[k] = S.days[k]; if (frozenDay(k) && !realDay(k)) days[k] = 60; }
   try { NATIVE.widgets(JSON.stringify({ days, goalMin: S.goal, instr: S.instr, instrName: M.INSTR[S.instr].name,
     nextId: n.id, nextTitle: n.title, nextSub: n.sub, xp: S.xp, level: level().l })); } catch (e) {}
 }
@@ -147,7 +169,11 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.31.0: Koncert: tre sange i træk fra din stil, fra let til svær – over 80 % i snit giver +150 XP (under Sange)',
+const NEWS = ['1.32.0: Streak-skjold: for hver 7 dage i træk får du et skjold, der redder din stime, hvis du glemmer en dag – tryk på flammen for at se det',
+  'Find tonen har en ny bane: Løse strenge – lær navnene E A D G B e',
+  'To nye numre i Din musik: Rust (hård rock med hammer-ons) og Asfalt (powerakkorder)',
+  'Mig viser nu dine ugens udfordringer og koncerter',
+  '1.31.0: Koncert: tre sange i træk fra din stil, fra let til svær – over 80 % i snit giver +150 XP (under Sange)',
   'To nye numre i Din musik: Torden (metal med palm mute og legato) og Natbus (pop-funk med dæmpede slag)',
   'Galop viser nu palm mute',
   'Nyt mærke: På scenen',
@@ -259,6 +285,9 @@ const NEWS = ['1.31.0: Koncert: tre sange i træk fra din stil, fra let til svæ
 const verNum = v => (v || '0').split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
 // De største nyheder – vises øverst, når der er kommet mange opdateringer siden sidst
 const NEWS_HL = [
+  ['1.32.0', 'Streak-skjold', 'Tryk på flammen – for hver 7 dage i træk får du et skjold, der redder stimen, hvis du glemmer en dag'],
+  ['1.31.0', 'Koncert', 'Tre sange i træk fra din stil – med samlet resultat og bonus (under Sange)'],
+  ['1.30.0', 'Ugens udfordring', 'En ny sang i din stil hver uge – 2 stjerner giver +250 XP'],
   ['1.13.0', 'Teknik', 'Hammer-on, pull-off, slide, bend, palm mute og vibrato – Takt hører også de toner, du ikke slår an'],
   ['1.20.0', 'Slagmønstre', 'Nyt trin for anslagshånden, og en rytme-score efter hver akkordsang'],
   ['1.16.0', 'Minut-spil', '1-minuts skift og Find tonen – med rekorder og et nyt spil hver dag på forsiden'],
@@ -310,6 +339,7 @@ const I = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
   star:c=>`<svg viewBox="0 0 24 24"><path fill="${c}" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>`,
+  shield:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6.1c0 5 3.4 9.4 8 10.9 4.6-1.5 8-5.9 8-10.9V5l-8-3z"/></svg>',
   flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5.5 6 5.5 11.2A5.5 5.5 0 0 1 12 19a5.5 5.5 0 0 1-5.5-5.8c0-2.4 1.3-4 2.6-5.3.2 1.8.9 3 2.2 3.6C11 9 10.9 5.4 12 2z"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
   tabOv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
@@ -379,7 +409,7 @@ function viewOv(v) {
   const sl = M.songs(S.instr), songsDone = sl.filter(e => (bestOf(S.instr, e.id) || {}).stars >= 1).length;
   let h = `<div class="row" style="align-items:flex-end;margin-bottom:14px">
       <div><div class="mut small">${greet()}</div><h1 class="title" style="font-size:40px">Takt</h1></div><span class="sp"></span>
-      <span class="chip" style="color:var(--amber)">${I.flame.replace('<svg', '<svg width="15" height="15"')}${st}</span><span class="chip">Niv. ${lv.l}</span></div>
+      <span class="chip" id="stChip" style="color:var(--amber)">${I.flame.replace('<svg', '<svg width="15" height="15"')}${st}${S.shields ? `<span style="display:inline-flex;align-items:center;gap:2px;margin-left:6px;color:#c9ccd1">${I.shield.replace('<svg', '<svg width="13" height="13"')}${S.shields}</span>` : ''}</span><span class="chip">Niv. ${lv.l}</span></div>
     <button class="chip" id="instrBtn" style="margin-bottom:14px"><span style="width:18px;height:18px;display:inline-block">${I.instr[S.instr].replace('<svg', '<svg width="18" height="18"')}</span>${ins.name} ▾</button>
     <div class="hero"><div class="str" style="top:30%"></div><div class="str" style="top:45%"></div><div class="str" style="top:60%;height:2px"></div><div class="str" style="top:75%;height:2px"></div>
       <button class="in" id="contBtn"><div style="flex:1;min-width:0"><div class="kick">Næste lektion · ca. ${exMin(n)} min</div>
@@ -409,6 +439,7 @@ function viewOv(v) {
     <p class="mut small" style="text-align:center;margin:26px 0 6px">${ins.electric ? 'Takt lytter via mikrofonen eller et kabel – også med forvrængning.' : 'Takt lytter via mikrofonen – spil på dit rigtige instrument.'}</p>`;
   v.innerHTML = h;
   $('#instrBtn').onclick = pickInstrument;
+  $('#stChip').onclick = streakSheet;
   $('#contBtn').onclick = () => openPre(n);
   v.querySelectorAll('[data-wo]').forEach(el => el.onclick = () => openPre(M.findEx(S.instr, el.dataset.wo)));
   if ($('#woGo')) $('#woGo').onclick = () => openPre(M.findEx(S.instr, W.ids.find(id => !W.done[id])));
@@ -812,7 +843,7 @@ function fretTool(el) {
 
 // Find tonen: Takt beder om en tone på en bestemt streng – spil den så hurtigt du kan. Et minut, så mange som muligt.
 let huntOn = false;
-const HUNT = [['low', 'E- og A-strengen', 'Stamtonerne – grundtonerne til powerakkorder'], ['all', 'Alle strenge', 'Stamtonerne på hele halsen op til 12. bånd'], ['sharp', 'Alle toner', 'Også # – for den, der vil kunne det hele']];
+const HUNT = [['open', 'Løse strenge', 'Lær strengenes navne: E A D G B e'], ['low', 'E- og A-strengen', 'Stamtonerne – grundtonerne til powerakkorder'], ['all', 'Alle strenge', 'Stamtonerne på hele halsen op til 12. bånd'], ['sharp', 'Alle toner', 'Også # – for den, der vil kunne det hele']];
 function huntPick(instr) {
   const rec = S.hunt || {};
   openSheet(`<div class="disp" style="font-size:30px;line-height:1">Find tonen</div>
@@ -825,10 +856,10 @@ function noteHunt(instr, mode) {
   const strs = mode === 'low' ? [0, 1] : [...Array(ns).keys()], sn = si => (ns === 6 && si === ns - 1) ? 'e' : M.name(ins.strings[si]).replace(/-?\d+$/, '');
   let alive = true, raf = 0, phase = 'idle', t0 = 0, count = 0, tgt = null, run = 0, tgtT = 0, snap = null;
   huntOn = true;
-  const pick = () => { let n; do { const si = strs[Math.floor(Math.random() * strs.length)], f = Math.floor(Math.random() * 12), m = ins.strings[si] + f; n = { si, f, m }; }
-    while ((mode !== 'sharp' && M.pcName(n.m).includes('#')) || (tgt && tgt.m % 12 === n.m % 12)); tgt = n; tgtT = performance.now();
-    $('#hN').textContent = M.pcName(tgt.m); $('#hS').textContent = 'på ' + sn(tgt.si) + '-strengen'; $('#hHint').textContent = ''; };
-  const ok = m => { const pc = ((tgt.m % 12) + 12) % 12; for (let f = 0; f <= 12; f++) { const x = ins.strings[tgt.si] + f; if (x % 12 === pc && Math.abs(m - x) < 0.45) return true; } return false; };
+  const pick = () => { let n; do { const si = strs[Math.floor(Math.random() * strs.length)], f = mode === 'open' ? 0 : Math.floor(Math.random() * 12), m = ins.strings[si] + f; n = { si, f, m }; }
+    while ((mode !== 'sharp' && mode !== 'open' && M.pcName(n.m).includes('#')) || (tgt && (mode === 'open' ? tgt.si === n.si : tgt.m % 12 === n.m % 12))); tgt = n; tgtT = performance.now();
+    if (mode === 'open') { $('#hN').textContent = sn(tgt.si); $('#hS').textContent = 'løs streng'; } else { $('#hN').textContent = M.pcName(tgt.m); $('#hS').textContent = 'på ' + sn(tgt.si) + '-strengen'; } $('#hHint').textContent = ''; };
+  const ok = m => { if (mode === 'open') return Math.abs(m - tgt.m) < 0.45 || Math.abs(m - tgt.m - 12) < 0.45; const pc = ((tgt.m % 12) + 12) % 12; for (let f = 0; f <= 12; f++) { const x = ins.strings[tgt.si] + f; if (x % 12 === pc && Math.abs(m - x) < 0.45) return true; } return false; };
   openSheet(`<div class="row"><div style="flex:1"><div class="kick">Find tonen · ${HUNT.find(h => h[0] === mode)[1]}</div></div><div style="text-align:right"><div class="mut small">Rekord</div><div class="disp" style="font-size:26px" id="hRec">${rec ? rec.best : '–'}</div></div></div>
     <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 28px">
     <div style="text-align:center;margin:18px 0 6px;flex:1 1 200px;max-width:340px"><div class="disp" style="font-size:110px;line-height:.95;color:var(--amber);text-transform:none" id="hN">?</div><div style="font-size:20px;font-weight:600" id="hS">Klar?</div><div class="mut small" style="min-height:20px;margin-top:6px" id="hHint"></div></div>
@@ -849,7 +880,7 @@ function noteHunt(instr, mode) {
     if (!alive || phase !== 'run') return; raf = requestAnimationFrame(loop);
     const now = performance.now(), left = Math.max(0, 60 - (now - t0) / 1000); $('#hT').textContent = Math.ceil(left);
     if (left <= 0) { finish(); return; }
-    if (now - tgtT > 7000 && !$('#hHint').textContent) $('#hHint').textContent = 'Tip: ' + (tgt.f === 0 ? 'løs streng' : tgt.f + '. bånd');
+    if (now - tgtT > 7000 && !$('#hHint').textContent) $('#hHint').textContent = 'Tip: ' + (mode === 'open' ? (ns - tgt.si) + '. streng' + (tgt.si === 0 ? ' – den tykkeste' : tgt.si === ns - 1 ? ' – den tyndeste' : ' (1. er den tyndeste)') : tgt.f === 0 ? 'løs streng' : tgt.f + '. bånd');
     const r = A.analyze(analyzeOpts(instr, false)); if (!r) return;
     const p = r.npitch != null ? r.npitch : r.pitch;
     if (p != null && ok(p)) { if (++run >= 3) { count++; run = 0; $('#hC').textContent = count; $('#hMsg').textContent = '✓ ' + M.pcName(tgt.m); haptic(12); pick(); } } else run = 0;
@@ -1062,8 +1093,9 @@ function chordDetail(c, instr) {
 // ---------------- Mig ----------------
 function chgHtml() {
   const instr = S.instr, all = Object.entries(S.chg || {}).filter(([k]) => k.startsWith(instr + ':')), hu = Object.entries(S.hunt || {}).filter(([k]) => k.startsWith(instr + ':'));
-  if (!all.length && !hu.length) return '';
-  return `<div class="section-t">Minut-rekorder</div><div class="card list">${hu.map(([k, o]) => { const h = HUNT.find(x => x[0] === k.split(':')[1]); return h ? `<div class="item" data-hunt="${h[0]}"><div style="flex:1"><div class="tt">Find tonen · ${h[1]}</div><div class="st">Sidst ${(o.hist || []).slice(-1)[0] ?? '–'} · ${(o.hist || []).length} ${(o.hist || []).length === 1 ? 'gang' : 'gange'}</div></div><div style="text-align:right"><div class="disp" style="font-size:24px;line-height:1">${o.best}</div><div class="mut small">rekord</div></div></div>` : ''; }).join('')}${all.sort((a, b) => b[1].best - a[1].best).slice(0, 6).map(([k, o]) => { const p = k.split(':')[1].split('-'), h = o.hist || [];
+  const extra = (S.concerts || S.weekDone) ? `<div class="item"><div style="flex:1"><div class="tt">Udfordringer</div><div class="st">${S.weekDone ? (S.weekDone + ' ' + (S.weekDone === 1 ? 'ugens udfordring' : 'ugens udfordringer')) : 'Ingen ugens udfordringer endnu'} · ${S.concerts ? S.concerts + (S.concerts === 1 ? ' stærk koncert' : ' stærke koncerter') : 'ingen stærke koncerter endnu'}</div></div></div>` : '';
+  if (!all.length && !hu.length && !extra) return '';
+  return `<div class="section-t">${extra ? 'Rekorder og udfordringer' : 'Minut-rekorder'}</div><div class="card list">${extra}${hu.map(([k, o]) => { const h = HUNT.find(x => x[0] === k.split(':')[1]); return h ? `<div class="item" data-hunt="${h[0]}"><div style="flex:1"><div class="tt">Find tonen · ${h[1]}</div><div class="st">Sidst ${(o.hist || []).slice(-1)[0] ?? '–'} · ${(o.hist || []).length} ${(o.hist || []).length === 1 ? 'gang' : 'gange'}</div></div><div style="text-align:right"><div class="disp" style="font-size:24px;line-height:1">${o.best}</div><div class="mut small">rekord</div></div></div>` : ''; }).join('')}${all.sort((a, b) => b[1].best - a[1].best).slice(0, 6).map(([k, o]) => { const p = k.split(':')[1].split('-'), h = o.hist || [];
     return `<div class="item" data-chg="${esc(k.split(':')[1])}"><div style="flex:1"><div class="tt">Skift · ${p.map(M.chordLabel).join(' ↔ ')}</div><div class="st">Sidst ${h[h.length - 1] ?? '–'} · ${h.length} ${h.length === 1 ? 'gang' : 'gange'}</div></div><div style="text-align:right"><div class="disp" style="font-size:24px;line-height:1">${o.best}</div><div class="mut small">rekord</div></div></div>`; }).join('')}</div>`;
 }
 function techStatsHtml() {
@@ -1095,8 +1127,8 @@ function strStatsHtml() {
     ${weak && weak.a < 0.9 ? `<div class="small" style="margin-top:10px;color:#c9ccd1">Svageste: <b>${sn(weak.si)}-strengen</b> (${Math.round(weak.a * 100)} % ramt).${rec ? ` Øv den med <b>${esc(rec.title)}</b>.` : ''}</div>${rec ? '<button class="chip" id="strRec" style="margin-top:10px">Øv nu</button>' : ''}` : '<div class="small mut" style="margin-top:8px">Du rammer alle strenge flot.</div>'}</div>`;
 }
 function maxStreak() {
-  const ks = Object.keys(S.days).filter(k => S.days[k] >= 60).sort(); let best = 0, run = 0, prev = null;
-  for (const k of ks) { const d = new Date(k + 'T12:00:00'); run = prev && Math.round((d - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+  const ks = [...new Set(Object.keys(S.days).filter(realDay).concat(Object.keys(S.frozen || {})))].sort(); let best = 0, run = 0, prev = null;
+  for (const k of ks) { const d = new Date(k + 'T12:00:00'), r = realDay(k) ? 1 : 0; run = prev && Math.round((d - prev) / 864e5) === 1 ? run + r : r; best = Math.max(best, run); prev = d; }
   return best;
 }
 function badges() {
@@ -1118,7 +1150,7 @@ function badges() {
     { t: 'Ugens helt', d: 'Klar en ugens udfordring', ok: (S.weekDone || 0) >= 1 },
     { t: 'På scenen', d: 'Spil en koncert med over 80 % i snit', ok: (S.concerts || 0) >= 1 },
     { t: 'Skift-mester', d: '30 akkordskift på et minut', ok: Object.entries(S.chg || {}).some(([k, o]) => k.startsWith(S.instr + ':') && o.best >= 30) },
-    { t: 'Halskender', d: '20 toner i Find tonen', ok: Object.entries(S.hunt || {}).some(([k, o]) => k.startsWith(S.instr + ':') && o.best >= 20) },
+    { t: 'Halskender', d: '20 toner i Find tonen', ok: Object.entries(S.hunt || {}).some(([k, o]) => k.startsWith(S.instr + ':') && !k.endsWith(':open') && o.best >= 20) },
     { t: 'Teknikker', d: 'Klar trinnet Teknik', ok: cd('Teknik') },
     { t: 'Fra let til fuld', d: '3 stjerner på den lette version – og 1 på den fulde', ok: Object.keys(S.best).some(k => k.startsWith(S.instr + ':') && k.endsWith('~let') && S.best[k].stars >= 3 && ((S.best[k.slice(0, -4)] || {}).stars || 0) >= 1) },
     { t: 'Blåt blod', d: 'Klar trinnet Blues', ok: cd('Blues') },
@@ -1135,7 +1167,7 @@ function viewMe(v) {
     <div class="grid2">
       <div class="postit tape tilt-l" style="background:var(--lilac)"><div class="ps">Niveau</div><div class="pt" style="font-size:40px">${lv.l}</div>
         <div style="height:6px;background:var(--paper2);border-radius:9px;margin-top:6px"><div style="height:100%;width:${(lv.cur / lv.need * 100).toFixed(0)}%;background:var(--chrome);border-radius:9px"></div></div><div class="ps" style="margin-top:4px">${lv.cur}/${lv.need} XP</div></div>
-      <div class="postit tilt-r" style="background:var(--green)"><div class="ps">Øvet i alt</div><div class="pt" style="font-size:40px">${tot}</div><div class="ps">minutter · ${st} ${st === 1 ? 'dag' : 'dage'} i træk</div></div>
+      <div class="postit tilt-r" style="background:var(--green)"><div class="ps">Øvet i alt</div><div class="pt" style="font-size:40px">${tot}</div><div class="ps">minutter · ${st} ${st === 1 ? 'dag' : 'dage'} i træk${S.shields ? ` · ${S.shields} ${S.shields === 1 ? 'skjold' : 'skjolde'}` : ''}</div></div>
     </div>
     <div class="postit" style="background:var(--yellow);margin-top:18px"><div class="row"><div class="pt">Denne uge</div><span class="sp"></span><span class="ps">${doneN} øvelser · ${starsN} ★${S.dailyN ? ' · ' + S.dailyN + ' dagens' : ''}</span></div>
       <div class="weekbars" style="margin-top:10px">${week.map(w => `<div><b style="height:${Math.max(3, w.m / mx * 70)}px;${w.m >= S.goal ? '' : 'opacity:.45'}"></b>${w.l}</div>`).join('')}</div></div>
@@ -1200,7 +1232,7 @@ function viewMe(v) {
   $('#sReset').onclick = () => {
     openSheet(`<div class="serif" style="font-size:22px;font-weight:600">Nulstil alt fremskridt?</div><p class="mut">Stjerner, XP, øvetid og streak slettes. Indstillinger bevares.</p>
       <div class="row"><button class="btn" style="flex:1" id="rN">Annullér</button><button class="btn" style="flex:1;background:var(--bad);color:#2a0d08;border:0" id="rY">Nulstil</button></div>`);
-    $('#rN').onclick = closeSheet; $('#rY').onclick = () => { S.best = {}; S.xp = 0; S.days = {}; S.last = {}; S.daily = null; S.dailyN = 0; for (const k of ['hist', 'strStats', 'techStats', 'chg', 'hunt', 'lastBars', 'played', 'rhy', 'trSp', 'week', 'weekDone', 'concerts']) delete S[k]; save(); closeSheet(); render(); toast('Fremskridt nulstillet'); };
+    $('#rN').onclick = closeSheet; $('#rY').onclick = () => { S.best = {}; S.xp = 0; S.days = {}; S.last = {}; S.daily = null; S.dailyN = 0; for (const k of ['hist', 'strStats', 'techStats', 'chg', 'hunt', 'lastBars', 'played', 'rhy', 'trSp', 'week', 'weekDone', 'concerts', 'shields', 'frozen']) delete S[k]; save(); closeSheet(); render(); toast('Fremskridt nulstillet'); };
   };
 }
 
@@ -1360,7 +1392,9 @@ const Game = {
     $('#play').classList.remove('show'); $('#pauseL').classList.remove('show');
     if (!silent) render();
   },
-  addTime(st) { if (st.activeSec > 0) { const k = dayKey(); S.days[k] = (S.days[k] || 0) + Math.round(st.activeSec); st.activeSec = 0; save(); } },
+  addTime(st) { if (st.activeSec > 0) { const k = dayKey(), was = S.days[k] || 0; S.days[k] = was + Math.round(st.activeSec); st.activeSec = 0;
+    if (was < 60 && S.days[k] >= 60) { const n = streak(); if (n > 0 && n % 7 === 0 && (S.shields || 0) < SHIELD_MAX) { S.shields = (S.shields || 0) + 1; setTimeout(() => toast(n + ' dage i træk – du har fået et streak-skjold', 3200), 1600); } }
+    save(); } },
   feedback(t, c) { const st = this.st; st.fbText = t; st.fbColor = c; st.fbT = performance.now(); },
   judge(e, rating, offset) {
     const st = this.st;
@@ -1983,6 +2017,9 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+document.addEventListener('visibilitychange', () => { if (document.hidden || !S.onboarded) return; const n = useShields(); if (n) { shieldToast(n); if (!Game.st && tab === 'ov') render(); } });
+function shieldToast(n) { toast(n === 1 ? 'Du missede en dag – et streak-skjold holdt din stime i live' : 'Du missede ' + n + ' dage – dine streak-skjolde holdt din stime i live', 4200); }
+
 function keepAwake(on) { try { NATIVE && NATIVE.keepAwake && NATIVE.keepAwake(!!on); } catch (e) {} }
 
 // ---------------- Onboarding ----------------
@@ -2059,6 +2096,8 @@ window.taktOpen = (action, arg) => {
 (function boot() {
   // ny dag → widgets skal vide det
   const upgraded = S.onboarded && S.ver !== VERSION, prevVer = S.ver;
+  const saved = S.onboarded ? useShields() : 0;
+  if (saved) setTimeout(() => shieldToast(saved), 1200);
   if (!S.onboarded) { render(); onboarding(); }
   else render();
   if (S.ver !== VERSION) { S.ver = VERSION; save(); }

@@ -1567,5 +1567,51 @@
   },
   "min": 0.85,
   "max": 1
+ },
+ {
+  "n": "nyt nummer: Rust dist30",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-rust",
+   "dist": 30,
+   "jitter": 20
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "nyt nummer: Rust svag legato",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-rust",
+   "dist": 20,
+   "legLevel": 0.35
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "nyt nummer: Asfalt powerakkorder",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-asfalt",
+   "strum": true,
+   "strumJit": 20,
+   "dist": 30
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 75
+ },
+ {
+  "n": "nyt nummer: Rust et bånd for højt (løse strenge tæller)",
+  "o": {
+   "instr": "eguitar",
+   "ex": "riff-rust",
+   "dist": 20,
+   "wrong": "fret1"
+  },
+  "min": 0,
+  "max": 0.56
  }
 ]
