@@ -449,6 +449,8 @@ const M = (() => {
       eg ? ex('tk-b', 'Bends', 'Bøj G-strengen en hel tone i 7. bånd', { kind:'notes', bpm:66, lvl:3, pos:5, src:'D4:2 E4:2:b r:4 D4:2 E4:2:b r:4 A3 C4 D4:2 E4:4:b C4 A3 C4 D4 E4:4:b' })
          : ex('tk-b', 'Halve bends', 'Bøj G-strengen en halv tone – den blå tone', { kind:'notes', bpm:66, lvl:3, pos:5, src:'D4:2 D#4:2:b1 r:4 D4:2 D#4:2:b1 r:4 A3 C4 D4:2 D#4:4:b1 C4 A3 C4 D4 D#4:4:b1' }),
       ex('tk-lick', 'Legato-lick i E-mol', 'Hammer-on, pull-off, slide og vibrato', { kind:'notes', bpm:76, lvl:3, src:'E2:.5 G2:.5:h A2:.5 B2:.5:h D3:.5 E3:.5:h D3:.5:p B2:.5 A2:.5 B2:.5:h A2:.5:p G2:.5 E2:2:v E2:.5 G2:.5:h A2:.5 B2:.5:h D3:.5 E3:.5:h D3:.5:p B2:.5 A2:.5 B2:.5:h A2:.5:p G2:.5 A2:.5:s G2:.5:s E2:1:p' }),
+      ex('tk-lick2', 'Rock-lick med bend', 'A-mol i 5. position – bøj og lad den synge', { kind:'notes', bpm:80, lvl:3, pos:5, src:'A3:.5 C4:.5 D4 ' + (eg ? 'E4:2:b' : 'D#4:2:b1') + ' D4:.5 C4:.5:p A3 A3:2:v A3:.5 C4:.5 D4 ' + (eg ? 'E4:2:b' : 'D#4:2:b1') + ' D4:.5 C4:.5:p A3:.5 G3:.5 A3:2:v' }),
+      ex('tk-slide2', 'Slide-lick i E-mol', 'Op ad halsen med slides og legato', { kind:'notes', bpm:76, lvl:3, pos:3, src:'E2:.5 G2:.5 A2:.5 B2:.5:s D3:.5 E3:.5:h G3 E3:.5 D3:.5:p B2:.5 A2:.5:p G2:.5 E2:1.5 E2:.5 G2:.5 A2:.5 B2:.5:s D3:.5 E3:.5:h G3 E3:.5 D3:.5:p B2:.5 A2:.5:p G2:.5 A2:.5:s E2:1' }),
       ex('tk-blues', 'Blues-lick med bend', 'Pentatonisk i 5. position', { kind:'notes', bpm:72, lvl:3, pos:5, src:'A3:.5 C4:.5 D4:1 ' + (eg ? 'E4:2:b' : 'D#4:2:b1') + ' D4:.5 C4:.5:p A3:1 C4:1 A3:1:v C4:.5 D4:.5:h C4:.5:p A3:.5 C4:1 D4:1 A3:4:v' }),
     ] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e3') + 1, 0, techCourse('e12', true));

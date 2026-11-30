@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.27.1';
+const VERSION = '1.28.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.27.1: Hører Takt kun svag lyd, foreslår resultatet at skrue op for følsomheden med ét tryk',
+const NEWS = ['1.28.0: To nye licks i Teknik: Rock-lick med bend og Slide-lick i E-mol',
+  '1.27.1: Hører Takt kun svag lyd, foreslår resultatet at skrue op for følsomheden med ét tryk',
   '1.27.0: Ny jam: Metal i E – tunge powerakkorder i 126 BPM med E frygisk skala på halsen',
   '1.26.2: Minut-spillene passer på skærmen, også når telefonen ligger ned',
   '1.26.1: Sange kan sorteres efter sværhed, senest spillet eller navn',

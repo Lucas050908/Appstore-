@@ -1416,5 +1416,36 @@
   "min": 0.9,
   "max": 1,
   "sens": false
+ },
+ {
+  "n": "lick: rock-lick med bend dist20",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-lick2",
+   "dist": 20,
+   "jitter": 20
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "lick: slide-lick i E-mol",
+  "o": {
+   "instr": "eguitar",
+   "ex": "tk-slide2",
+   "jitter": 20
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "lick: rock-lick guitar (halv bend)",
+  "o": {
+   "instr": "guitar",
+   "ex": "tk-lick2",
+   "jitter": 20
+  },
+  "min": 0.85,
+  "max": 1
  }
 ]

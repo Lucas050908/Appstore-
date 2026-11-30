@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Minut-spil: 1-minuts skift og Find tonen – plus Jam, stemmeapparat og metronom"
       ],
-      "whatsNew": "Forslag om højere følsomhed ved svag lyd. (1.27: Metal-jam. 1.26: skarpere powerakkorder.)",
-      "version": "1.27.1",
-      "build": "43",
+      "whatsNew": "To nye licks i Teknik. (1.27: Metal-jam og forslag om følsomhed ved svag lyd.)",
+      "version": "1.28.0",
+      "build": "44",
       "size": 339019,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
