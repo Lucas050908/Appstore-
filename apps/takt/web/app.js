@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.9.0';
+const VERSION = '1.9.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -102,7 +102,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.9.0: Trommer og bas – spil med et lille band (slå til før du starter, brug høretelefoner)',
+const NEWS = ['1.9.1: Trommebeat i metronomen – jam dine riffs til et rockbeat. Akkorddiagrammer og metronom i de nye farver',
+  '1.9.0: Trommer og bas – spil med et lille band (slå til før du starter, brug høretelefoner)',
   'Lyt først og gribebrættet lyder nu som en elguitar med let forvrængning, når du spiller elguitar',
   'Kortere "Nyt i Takt" – ældre nyheder ligger foldet sammen',
   '1.8.1: Søg i sangene og find dem, du ikke har spillet. Se dine sidste forsøg før hver øvelse, og få at vide, hvilken streng du fejler mest på',
