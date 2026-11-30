@@ -643,5 +643,78 @@
   },
   "min": 0.9,
   "max": 1
+ },
+ {
+  "n": "mobil: el ode dyb",
+  "o": {
+   "instr": "eguitar",
+   "ex": "song-ode",
+   "hp": 200
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "mobil: el dyb E-streng",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-low3",
+   "hp": 200
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "mobil: guitar løse strenge",
+  "o": {
+   "instr": "guitar",
+   "ex": "g-open-all",
+   "hp": 200
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "mobil: el rock-riff",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "hp": 200
+  },
+  "min": 0.85,
+  "max": 1
+ },
+ {
+  "n": "mobil: el forkerte toner",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "hp": 200,
+   "wrong": "shift"
+  },
+  "min": 0,
+  "max": 0.25
+ },
+ {
+  "n": "mobil: el ode dyb, 300 Hz, ringende",
+  "o": {
+   "instr": "eguitar",
+   "ex": "song-ode",
+   "hp": 300,
+   "ring": 0.6,
+   "long": true
+  },
+  "min": 0.8,
+  "max": 1
+ },
+ {
+  "n": "mobil: el dyb E-streng, 300 Hz",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-low3",
+   "hp": 300
+  },
+  "min": 0.8,
+  "max": 1
  }
 ]
