@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.27.0';
+const VERSION = '1.27.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.27.0: Ny jam: Metal i E – tunge powerakkorder i 126 BPM med E frygisk skala på halsen',
+const NEWS = ['1.27.1: Hører Takt kun svag lyd, foreslår resultatet at skrue op for følsomheden med ét tryk',
+  '1.27.0: Ny jam: Metal i E – tunge powerakkorder i 126 BPM med E frygisk skala på halsen',
   '1.26.2: Minut-spillene passer på skærmen, også når telefonen ligger ned',
   '1.26.1: Sange kan sorteres efter sværhed, senest spillet eller navn',
   '1.26.0: Skarpere powerakkorder: Takt lytter også efter den dybeste tone, så D5 ikke forveksles med A5',
@@ -1391,7 +1392,7 @@ const Game = {
     if (!st.listen) {
       const r = A.analyze(analyzeOpts(st.instr, st.built.kind === 'chords'));
       if (r) {
-        st.rms = r.rms; st.gate = r.gate;
+        st.rms = r.rms; st.gate = r.gate; if (r.rms > (st.rmsMax || 0)) st.rmsMax = r.rms;
         const lat = S.latency / 1000;
         const tb = t => st.wait ? beat : (t - lat - st.origin) / spb;
         for (const o of r.onsets) { st.onsets.push(tb(o)); st.allOns.push(tb(o)); } if (st.onsets.length > 40) st.onsets.splice(0, st.onsets.length - 40);
@@ -1572,6 +1573,11 @@ const Game = {
         if (Math.abs(med) > 0.07 && iqr < 0.09) { latAdj = Math.round(med * 1000); const nl = Math.max(0, Math.min(400, S.latency + latAdj));
           if (nl !== S.latency) latHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Timing</span><div class="small" style="flex:1">Dine toner kom i snit ${Math.abs(latAdj)} ms for ${latAdj > 0 ? 'sent' : 'tidligt'} – og meget ens. Det er nok telefonens forsinkelse.</div><button class="chip" id="rLat">Justér</button></div>`; } }
     }
+    // svag lyd: mange toner uden at Takt hørte noget, og selv det kraftigste var svagt → foreslå højere følsomhed
+    let sensHtml = '';
+    { const silent = st.ev.filter(e => e.state === 'miss' && e.heard == null).length;
+      if (!st.wait && silent >= Math.max(4, st.ev.length * 0.3) && (st.rmsMax || 0) < 0.03 && S.sens < 6)
+        sensHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Lyd</span><div class="small" style="flex:1">Takt hørte kun svag lyd. Læg telefonen tættere på strengene eller forstærkeren – eller skru op for følsomheden.</div><button class="chip" id="rSens">Følsomhed +</button></div>`; }
     let techHtml = '';
     if (st.hasTech) {
       const TN = { h:'Hammer-on', p:'Pull-off', s:'Slide', b:'Bend' }, TT = { h:'Slå fingeren hårdt og hurtigt ned lige bag båndet – så klinger tonen uden nyt anslag.', p:'Træk fingeren lidt nedad mod gulvet, når du slipper – så plukker den strengen.', s:'Hold trykket hele vejen, og slip først, når du er fremme ved båndet.', b:'Spil måltonen to bånd højere først, så du ved, hvor du skal hen – og bøj med tre fingre.' };
@@ -1588,12 +1594,13 @@ const Game = {
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
-      ${barsHtml}${tuneHtml}${latHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
+      ${barsHtml}${sensHtml}${tuneHtml}${latHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b class="lvlglow" style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
       <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Fortsæt træning' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };
     if ($('#rN')) $('#rN').onclick = () => { sheetClose = null; closeSheet(); render(); openPre(nxt); };
     if ($('#rD')) $('#rD').onclick = closeSheet;
+    if ($('#rSens')) $('#rSens').onclick = ev => { S.sens = Math.min(6, Math.round((S.sens || 1) * 1.5 * 10) / 10); save(); ev.currentTarget.textContent = 'Følsomhed ' + S.sens + ' ✓'; ev.currentTarget.disabled = true; haptic(20); };
     if ($('#rLat')) $('#rLat').onclick = ev => { S.latency = Math.max(0, Math.min(400, S.latency + latAdj)); S.latencyMeasured = false; save(); ev.currentTarget.textContent = S.latency + ' ms ✓'; ev.currentTarget.disabled = true; haptic(20); toast('Forsinkelsen er nu ' + S.latency + ' ms'); };
     if ($('#rTune')) $('#rTune').onclick = () => { sheetClose = null; closeSheet(); tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
     if ($('#rE')) $('#rE').onclick = () => { sheetClose = null; closeSheet(); setTimeout(() => openPre(M.easyOf(def)), 220); };

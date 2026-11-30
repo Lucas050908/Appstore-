@@ -1395,5 +1395,26 @@
   },
   "min": 0.85,
   "max": 1
+ },
+ {
+  "n": "svag lyd: meget svagt signal – foreslå følsomhed",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1",
+   "level": 0.004
+  },
+  "min": 0,
+  "max": 1,
+  "sens": true
+ },
+ {
+  "n": "svag lyd: normalt signal – ingen besked",
+  "o": {
+   "instr": "eguitar",
+   "ex": "e-riff1"
+  },
+  "min": 0.9,
+  "max": 1,
+  "sens": false
  }
 ]
