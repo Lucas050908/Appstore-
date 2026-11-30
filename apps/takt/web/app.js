@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.29.4';
+const VERSION = '1.29.5';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -113,7 +113,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.29.4: Dagens opvarmning tager teknik-øvelser med, først når de første skridt sidder',
+const NEWS = ['1.29.5: Den første tone i en sang må komme en anelse sent, mens du finder ind i det',
+  '1.29.4: Dagens opvarmning tager teknik-øvelser med, først når de første skridt sidder',
   '1.29.3: Liggende: feedback-teksten dækker ikke længere den dybe E-streng',
   '1.29.2: Akkorder tæller igen lige så hurtigt som før – også på langsommere telefoner',
   '1.29.1: Overrask mig: terningen i Sange vælger en tilfældig sang, du ikke har styr på endnu',
