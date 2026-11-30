@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.17.0';
+const VERSION = '1.18.0';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -104,7 +104,12 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.17.0: Ren elguitar-lyd til pop, viser, klassisk og åbne akkorder – forvrænget til rock, blues og powerakkorder',
+const NEWS = ['1.18.0: Rytme-score i akkordsange: hvor mange af slagene i mønstret kom i takt',
+  'Nye øvelser: Slagmønstret og Ottendedele',
+  'Find tonen: et minut-spil, hvor du finder toner på halsen – under Gribebræt',
+  '1-minuts skift og Find tonen gemmer rekorder, som vises på Mig',
+  '120 % tempo, når du har 3 stjerner i en sang',
+  '1.17.0: Ren elguitar-lyd til pop, viser, klassisk og åbne akkorder – forvrænget til rock, blues og powerakkorder',
   'Hører Takt ingenting, siger den det: hold telefonen tæt på strengene eller forstærkeren',
   'Blues-trinnet har en ny lektion om bends og vibrato',
   '1.16.0: 1-minuts skift: Takt tæller, hvor mange rene akkordskift du når på et minut – med rekorder',
@@ -397,6 +402,7 @@ async function pickInput() {
 function openPre(e) {
   if (!e) return;
   const b = bestOf(S.instr, e.id), ins = M.INSTR[S.instr];
+  if (S.speed > 1 && !(b && b.stars >= 3)) S.speed = 1; // 120 % kun på sange, du allerede har 3 stjerner i
   let built; try { built = M.build(e, S.instr, S.voiceLow ? -12 : 0); } catch (err) { toast(err.message); return; }
   const n = built.events.length, secs = Math.round(built.beats * 60 / e.bpm);
   const chordList = e.kind === 'chords' ? [...new Set(built.events.map(x => x.c))] : [];
@@ -411,8 +417,8 @@ function openPre(e) {
     ${chordList.length && (M.INSTR[S.instr].view === 'tab' ? S.instr !== 'bass' : S.instr === 'piano') ? `<div style="display:flex;gap:12px;overflow-x:auto;margin:14px -4px 0;padding:4px">${chordList.map(c => `<div style="flex:none;text-align:center">${chordSvg(c, S.instr, 92)}</div>`).join('')}</div>` : ''}
     ${chordList.length >= 2 && ['guitar', 'eguitar', 'ukulele'].includes(S.instr) && chordList.slice(0, 2).every(c => M.chordNames(S.instr).includes(c)) ? `<button class="btn block" id="bChg" style="margin-top:12px;background:transparent">${I.restart}Øv skiftet ${chordList.slice(0, 2).map(M.chordLabel).join(' ↔ ')} i 1 minut</button>` : ''}
     <div style="margin:18px 0 8px;font-weight:600">Tempo</div>
-    <div class="chips" id="spd">${[[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']].map(([v, l]) => `<button class="chip ${!S.trainer && S.speed === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}<button class="chip ${S.trainer ? 'on' : ''}" data-v="tr">Træner ${Math.round(((S.trSp || {})[e.id] || 0.7) * 100)} %</button></div>
-    <div class="mut small" style="margin-top:6px">Træneren starter i 70 % og går 10 % op, hver gang du rammer 90 %.</div>
+    <div class="chips" id="spd">${[[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']].concat(b && b.stars >= 3 ? [[1.2,'120 %']] : []).map(([v, l]) => `<button class="chip ${!S.trainer && S.speed === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}<button class="chip ${S.trainer ? 'on' : ''}" data-v="tr">Træner ${Math.round(((S.trSp || {})[e.id] || 0.7) * 100)} %</button></div>
+    <div class="mut small" style="margin-top:6px">Træneren starter i 70 % og går 10 % op, hver gang du rammer 90 %.${b && b.stars >= 3 ? ' Med 3 stjerner kan du prøve kræfter med 120 %.' : ''}</div>
     <div class="row" style="margin-top:16px"><div style="flex:1"><div style="font-weight:600">Vent på mig</div><div class="mut small">Pauser ved hver tone til du rammer den</div></div><button class="toggle ${S.wait ? 'on' : ''}" id="tWait"></button></div>
     <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Metronom</div><div class="mut small">Klik på hvert slag (bedst med høretelefoner)</div></div><button class="toggle ${S.metro ? 'on' : ''}" id="tMet"></button></div>
     <div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:600">Trommer og bas</div><div class="mut small">Spil med et lille band – kun med høretelefoner, ellers forvirrer det lytningen</div></div><button class="toggle ${S.band ? 'on' : ''}" id="tBand"></button></div>
@@ -612,6 +618,7 @@ function fretTool(el) {
       <div><div style="font-weight:600" id="fInfo">Spil en tone</div><div class="mut small" id="fSub">Takt viser, hvad den hedder, og hvor den ligger på halsen</div></div></div>
     <div style="overflow-x:auto;margin:16px -18px 0;padding:0 18px"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block" font-family="Inter, sans-serif">${g}<g id="fDots"></g><g id="fHit">${hits}</g></svg></div>
     <div class="mut small" style="margin-top:10px"><span style="color:var(--amber);font-weight:700">●</span> præcis den tone &nbsp; <span style="color:#e6e1d8;font-weight:700">○</span> samme tone i en anden oktav · tryk på halsen for at høre en tone</div>
+    ${['guitar', 'eguitar', 'bass'].includes(instr) ? `<div class="section-t">Find tonen</div><button class="hero" id="huntCard" style="display:block;width:100%;text-align:left;margin:0 0 4px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Gribebræt-spil</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">Hvor ligger C på A-strengen?</div><div class="small" style="color:#c9ccd1">Find så mange toner som muligt på et minut</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
     <div class="section-t">Jam</div>
     <div class="card" style="padding:14px"><div class="small" style="color:#c9ccd1;line-height:1.5;margin-bottom:10px">Takt spiller trommer, bas og akkorder. Improvisér med tonerne fra skalaen – de vises som ringe på halsen. Brug høretelefoner, så Takt kan høre dig.</div>
       <div class="chips" id="jSel">${JAMS.map(j => `<button class="chip" data-j="${j.id}">${esc(j.t)}</button>`).join('')}</div>
@@ -638,6 +645,7 @@ function fretTool(el) {
   el.querySelectorAll('#fHit rect').forEach(r => r.onclick = () => { const m = +r.dataset.m; A.play(m, 0, 1.4, A.synthKind(instr)); show(m, 'trykket'); hold = performance.now() + 1500; });
   let raf = 0, alive = true, last = null, same = 0, hold = 0;
   leaveView = () => { alive = false; cancelAnimationFrame(raf); A.stopMic(); keepAwake(false); Jam.stop(); };
+  if ($('#huntCard')) $('#huntCard').onclick = () => { Jam.stop(); huntPick(instr); };
   (async () => {
     if (!(await needMic(ins.minF)) || !alive) { $('#fMic').textContent = 'Mikrofonen er ikke tilgængelig – tryk på halsen for at høre tonerne.'; return; }
     keepAwake(true);
@@ -645,6 +653,7 @@ function fretTool(el) {
     const o = analyzeOpts(instr, false);
     const loop = () => {
       if (!alive) return; raf = requestAnimationFrame(loop);
+      if (huntOn) return; // spillet "Find tonen" lytter selv
       const r = A.analyze(o); if (!r) return;
       const p = r.npitch != null ? r.npitch : r.pitch; if (p == null) return;
       const m = Math.round(p); same = m === last ? same + 1 : 0; last = m;
@@ -652,6 +661,56 @@ function fretTool(el) {
     };
     loop();
   })();
+}
+
+// Find tonen: Takt beder om en tone på en bestemt streng – spil den så hurtigt du kan. Et minut, så mange som muligt.
+let huntOn = false;
+const HUNT = [['low', 'E- og A-strengen', 'Stamtonerne – grundtonerne til powerakkorder'], ['all', 'Alle strenge', 'Stamtonerne på hele halsen op til 12. bånd'], ['sharp', 'Alle toner', 'Også # – for den, der vil kunne det hele']];
+function huntPick(instr) {
+  const rec = S.hunt || {};
+  openSheet(`<div class="disp" style="font-size:30px;line-height:1">Find tonen</div>
+    <p class="mut small" style="margin:6px 0 14px">Takt skriver en tone og en streng. Find den, og spil den – så kommer den næste. Hvor mange når du på et minut?</p>
+    <div class="card list">${HUNT.map(([k, t, d]) => { const r = rec[instr + ':' + k]; return `<div class="item" data-h="${k}"><div style="flex:1"><div class="tt">${t}</div><div class="st">${d}${r ? ' · rekord ' + r.best : ''}</div></div><span class="mut">›</span></div>`; }).join('')}</div>`);
+  $('#sheet').querySelectorAll('[data-h]').forEach(el => el.onclick = () => noteHunt(instr, el.dataset.h));
+}
+function noteHunt(instr, mode) {
+  const ins = M.INSTR[instr], ns = ins.strings.length, key = instr + ':' + mode, rec = (S.hunt || {})[key];
+  const strs = mode === 'low' ? [0, 1] : [...Array(ns).keys()], sn = si => (ns === 6 && si === ns - 1) ? 'e' : M.name(ins.strings[si]).replace(/-?\d+$/, '');
+  let alive = true, raf = 0, phase = 'idle', t0 = 0, count = 0, tgt = null, run = 0, tgtT = 0;
+  huntOn = true;
+  const pick = () => { let n; do { const si = strs[Math.floor(Math.random() * strs.length)], f = Math.floor(Math.random() * 12), m = ins.strings[si] + f; n = { si, f, m }; }
+    while ((mode !== 'sharp' && M.pcName(n.m).includes('#')) || (tgt && tgt.m % 12 === n.m % 12)); tgt = n; tgtT = performance.now();
+    $('#hN').textContent = M.pcName(tgt.m); $('#hS').textContent = 'på ' + sn(tgt.si) + '-strengen'; $('#hHint').textContent = ''; };
+  const ok = m => { const pc = ((tgt.m % 12) + 12) % 12; for (let f = 0; f <= 12; f++) { const x = ins.strings[tgt.si] + f; if (x % 12 === pc && Math.abs(m - x) < 0.45) return true; } return false; };
+  openSheet(`<div class="row"><div style="flex:1"><div class="kick">Find tonen · ${HUNT.find(h => h[0] === mode)[1]}</div></div><div style="text-align:right"><div class="mut small">Rekord</div><div class="disp" style="font-size:26px" id="hRec">${rec ? rec.best : '–'}</div></div></div>
+    <div style="text-align:center;margin:18px 0 6px"><div class="disp" style="font-size:110px;line-height:.95;color:var(--amber);text-transform:none" id="hN">?</div><div style="font-size:20px;font-weight:600" id="hS">Klar?</div><div class="mut small" style="min-height:20px;margin-top:6px" id="hHint"></div></div>
+    <div style="display:flex;justify-content:space-around;align-items:flex-end;margin:10px 0 6px"><div style="text-align:center"><div class="disp" style="font-size:54px;line-height:1" id="hC">0</div><div class="mut small">fundet</div></div><div style="text-align:center"><div class="disp" style="font-size:54px;line-height:1" id="hT">60</div><div class="mut small">sekunder</div></div></div>
+    <div style="text-align:center;font-weight:600;min-height:24px" id="hMsg"></div>
+    <div class="row sheetbar"><button class="btn pri" style="flex:1" id="hGo">${I.play}Start</button></div>`, () => { alive = false; huntOn = false; cancelAnimationFrame(raf); if (!(tab === 'tool' && toolSeg === 'fret')) { A.stopMic(); keepAwake(false); } });
+  const finish = () => {
+    phase = 'done'; cancelAnimationFrame(raf);
+    if (!S.hunt) S.hunt = {}; const o = S.hunt[key] || (S.hunt[key] = { best: 0, hist: [] }), nb = count > o.best;
+    o.hist = (o.hist || []).concat(count).slice(-10); if (nb) o.best = count; save(); haptic(nb ? 60 : 20);
+    $('#hRec').textContent = o.best; $('#hN').textContent = count; $('#hS').textContent = count === 1 ? 'tone fundet' : 'toner fundet';
+    $('#hHint').textContent = ''; $('#hMsg').textContent = (nb && count ? 'Ny rekord! ' : '') + (count >= 25 ? 'Du kender halsen!' : count >= 12 ? 'Godt – det sidder mere og mere' : 'Bliv ved – hver dag gør en forskel');
+    $('#hGo').innerHTML = I.restart + 'Igen'; $('#hGo').disabled = false;
+  };
+  const loop = () => {
+    if (!alive || phase !== 'run') return; raf = requestAnimationFrame(loop);
+    const now = performance.now(), left = Math.max(0, 60 - (now - t0) / 1000); $('#hT').textContent = Math.ceil(left);
+    if (left <= 0) { finish(); return; }
+    if (now - tgtT > 7000 && !$('#hHint').textContent) $('#hHint').textContent = 'Tip: ' + (tgt.f === 0 ? 'løs streng' : tgt.f + '. bånd');
+    const r = A.analyze(analyzeOpts(instr, false)); if (!r) return;
+    const p = r.npitch != null ? r.npitch : r.pitch;
+    if (p != null && ok(p)) { if (++run >= 3) { count++; run = 0; $('#hC').textContent = count; $('#hMsg').textContent = '✓ ' + M.pcName(tgt.m); haptic(12); pick(); } } else run = 0;
+  };
+  $('#hGo').onclick = async () => {
+    if (phase === 'count' || phase === 'run') return;
+    if (!(await needMic(ins.minF)) || !alive) return;
+    keepAwake(true); count = 0; tgt = null; $('#hC').textContent = '0'; $('#hT').textContent = '60'; $('#hMsg').textContent = ''; $('#hGo').disabled = true; phase = 'count';
+    for (const n of [3, 2, 1]) { if (!alive) return; $('#hN').textContent = n; $('#hS').textContent = 'Gør dig klar'; A.ensureCtx(); A.click(A.ctx.currentTime + 0.02, n === 1, 0.5); await new Promise(r => setTimeout(r, 700)); }
+    if (!alive) return; phase = 'run'; t0 = performance.now(); pick(); loop();
+  };
 }
 
 function tuner(el) {
@@ -846,6 +905,12 @@ function chordDetail(c, instr) {
 }
 
 // ---------------- Mig ----------------
+function chgHtml() {
+  const instr = S.instr, all = Object.entries(S.chg || {}).filter(([k]) => k.startsWith(instr + ':')), hu = Object.entries(S.hunt || {}).filter(([k]) => k.startsWith(instr + ':'));
+  if (!all.length && !hu.length) return '';
+  return `<div class="section-t">Minut-rekorder</div><div class="card list">${hu.map(([k, o]) => { const h = HUNT.find(x => x[0] === k.split(':')[1]); return h ? `<div class="item" data-hunt="${h[0]}"><div style="flex:1"><div class="tt">Find tonen · ${h[1]}</div><div class="st">Sidst ${(o.hist || []).slice(-1)[0] ?? '–'} · ${(o.hist || []).length} ${(o.hist || []).length === 1 ? 'gang' : 'gange'}</div></div><div style="text-align:right"><div class="disp" style="font-size:24px;line-height:1">${o.best}</div><div class="mut small">rekord</div></div></div>` : ''; }).join('')}${all.sort((a, b) => b[1].best - a[1].best).slice(0, 6).map(([k, o]) => { const p = k.split(':')[1].split('-'), h = o.hist || [];
+    return `<div class="item" data-chg="${esc(k.split(':')[1])}"><div style="flex:1"><div class="tt">Skift · ${p.map(M.chordLabel).join(' ↔ ')}</div><div class="st">Sidst ${h[h.length - 1] ?? '–'} · ${h.length} ${h.length === 1 ? 'gang' : 'gange'}</div></div><div style="text-align:right"><div class="disp" style="font-size:24px;line-height:1">${o.best}</div><div class="mut small">rekord</div></div></div>`; }).join('')}</div>`;
+}
 function techStatsHtml() {
   const ts = (S.techStats || {})[S.instr]; if (!ts) return '';
   const TN = [['h', 'Hammer-on', 'tk-h'], ['p', 'Pull-off', 'tk-p'], ['s', 'Slide', 'tk-s'], ['b', 'Bend', 'tk-b']].filter(([k]) => ts[k] && ts[k][1] >= 4);
@@ -915,7 +980,7 @@ function viewMe(v) {
     </div>
     <div class="postit" style="background:var(--yellow);margin-top:18px"><div class="row"><div class="pt">Denne uge</div><span class="sp"></span><span class="ps">${doneN} øvelser · ${starsN} ★${S.dailyN ? ' · ' + S.dailyN + ' dagens' : ''}</span></div>
       <div class="weekbars" style="margin-top:10px">${week.map(w => `<div><b style="height:${Math.max(3, w.m / mx * 70)}px;${w.m >= S.goal ? '' : 'opacity:.45'}"></b>${w.l}</div>`).join('')}</div></div>
-    ${strStatsHtml()}${techStatsHtml()}
+    ${strStatsHtml()}${techStatsHtml()}${chgHtml()}
     <div class="section-t">Mærker <span class="lbl" style="margin-left:auto">${badges().filter(b => b.ok).length}/${badges().length}</span></div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${badges().map(b => `<div class="card" style="padding:12px 8px;text-align:center;${b.ok ? '' : 'opacity:.45'}">
       <div style="width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;${b.ok ? 'background:var(--pearl);box-shadow:0 0 16px rgba(255,178,62,.25)' : 'border:1.5px solid var(--line)'}"><span style="width:24px;height:24px;display:inline-block">${I.star(b.ok ? '#c97d10' : '#3a3d42')}</span></div>
@@ -965,6 +1030,8 @@ function viewMe(v) {
   $('#sMic').onclick = micTest;
   if ($('#strRec')) $('#strRec').onclick = () => window._strRec && openPre(window._strRec);
   if ($('#techRec')) $('#techRec').onclick = () => window._techRec && openPre(window._techRec);
+  v.querySelectorAll('[data-hunt]').forEach(el => el.onclick = () => noteHunt(S.instr, el.dataset.hunt));
+  v.querySelectorAll('[data-chg]').forEach(el => el.onclick = () => changeTrainer(el.dataset.chg.split('-'), S.instr === 'voice' ? 'piano' : S.instr));
   $('#hMic').onclick = micTest; $('#hCal').onclick = calibrate; $('#hTune').onclick = () => { tab = 'tool'; toolSeg = 'tuner'; renderTabs(); render(); };
   $('#sBk').onclick = backupSheet; $('#sNews').onclick = showNews;
   $('#sReset').onclick = () => {

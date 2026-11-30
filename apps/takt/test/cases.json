@@ -1011,5 +1011,17 @@
   "min": 0.9,
   "max": 1,
   "rmin": 75
+ },
+ {
+  "n": "rytme: slagmønster-øvelse",
+  "o": {
+   "instr": "eguitar",
+   "ex": "st-pop",
+   "strum": true,
+   "strumJit": 25
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 80
  }
 ]

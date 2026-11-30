@@ -624,15 +624,15 @@
       "desc": "Takt lytter med og bedømmer hver tone og akkord, mens du spiller – som Yousician. Bygget til elguitar og guitar i standardstemning (E A D G B e) med telefonens mikrofon: den kan høre forskel på strengene, følger med selv med forvrængning, og hører hammer-ons, pull-offs, slides og bends. 139 øvelser, Din rejse med lektioner, rullende gribebræt, stemmeapparat, metronom med trommer og akkordbibliotek.",
       "features": [
         "Spilskærm med strenge og bånd – stående og liggende",
-        "Siger hvilken streng du ramte, hvis du ramte forkert",
+        "Siger hvilken streng du ramte, og måler din rytme i akkordsange",
         "Din rejse i 12 trin med lektioner – også Teknik, Gehør og \"Din musik\"",
-        "64 sange og riffs: rock, metal, pop og viser, blues, klassisk",
+        "64 sange og riffs – med let version af de hurtige",
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
-        "Jam med band, Dagens træning, \"Øv et stykke\", stemmeapparat og metronom"
+        "Minut-spil: 1-minuts skift og Find tonen – plus Jam, stemmeapparat og metronom"
       ],
-      "whatsNew": "Ren elguitar-lyd til pop og klassisk, besked når Takt ikke kan høre dig. (1.16: 1-minuts skift-træner. 1.15: større scene.)",
-      "version": "1.17.0",
-      "build": "25",
+      "whatsNew": "Rytme-score i akkordsange, nyt minut-spil Find tonen, rekorder på Mig og 120 % tempo. (1.17: ren elguitar-lyd. 1.16: 1-minuts skift.)",
+      "version": "1.18.0",
+      "build": "26",
       "size": 330827,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",

@@ -367,7 +367,9 @@ const M = (() => {
   const lowSong = key => songEx(key, lowTr(key));
   const folkSongs = () => ['ode','mary','twinkle','jakob','birthday','wheels','oldmac','jingle','spider','saints','cucaracha','susanna','yankee','sailor','auld','grace'].map(lowSong);
   const classics = () => [riffEx('vugge'), riffEx('arp'), lowSong('canon'), lowSong('minuet'), lowSong('mountain'), lowSong('elise'), lowSong('green'), lowSong('korob'), lowSong('entert')];
-  const popCourse = id => ({ id, title:'Pop og viser', color:'#9cc0ea', tip:'Slå akkorden an på det første slag i hver takt. Skift i god tid – det er helt i orden at løfte fingrene lidt før.', items:[csEx('lejrbaal'), csEx('kystvej'), csEx('sommer'), csEx('stjerne'), csEx('regn'), csEx('byenslys'), csEx('vejhjem'), csEx('rising')] });
+  const strumPop = () => ex('st-pop', 'Slagmønstret', 'Ned, ned-op, op-ned-op – Takt måler din rytme', { kind:'chords', bpm:72, lvl:1, src:'Em:4 Em:4 Em:4 Em:4 G:4 G:4 Em:4 Em:4', strum:'D.DU.UDU' });
+  const strumRock = () => ex('st-rock', 'Ottendedele', 'Nedslag på alle ottendedele – stram rockrytme', { kind:'chords', bpm:84, lvl:1, src:'E5:4 E5:4 A5:4 A5:4 E5:4 G5:4 A5:4 E5:4', strum:'DDDDDDDD' });
+  const popCourse = id => ({ id, title:'Pop og viser', color:'#9cc0ea', tip:'Slå akkorden an på det første slag i hver takt. Skift i god tid – det er helt i orden at løfte fingrene lidt før.', items:[strumPop(), csEx('lejrbaal'), csEx('kystvej'), csEx('sommer'), csEx('stjerne'), csEx('regn'), csEx('byenslys'), csEx('vejhjem'), csEx('rising')] });
   const bluesCourse = (id, eg) => ({ id, title:'Blues', color:'#9cc0ea', tip:'Blues swinger: den første ottendedel er lang, den anden kort – "dum-da dum-da". Hold 1. finger i 5. bånd til licksene.', items:[riffEx('shuffle'), riffEx('morgen'), csEx('blues12'), riffEx('bluelick'), riffEx('turn')].concat(eg ? [gById('g-c-blues')].filter(x => !COURSES.eguitar.some(c => c.id === 'e5')) : []) });
   const classCourse = id => ({ id, title:'Fingerspil og klassisk', color:'#c1b3ec', tip:'Brug tommelfingeren på de tre dybe strenge og pege-, lang- og ringfinger på de tre lyse. Spil langsomt – det er klangen, der tæller.', items: classics() });
   const rockCourse = id => ({ id, title:'Rocksange', color:'#f0a868', tip:'Dæmp strengene let med håndkanten ved stolen (palm mute) for den stramme rocklyd. Hold anslagshånden i gang hele tiden.', items:[riffEx('garage'), riffEx('racer'), csEx('rock12'), riffEx('stempel'), csEx('tank'), riffEx('natkorsel'), riffEx('sortlak'), riffEx('galop')] });
@@ -449,6 +451,7 @@ const M = (() => {
     ] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e3') + 1, 0, techCourse('e12', true));
   COURSES.guitar.push(techCourse('g10', false));
+  COURSES.eguitar.find(c => c.id === 'e3').items.push(strumRock());
   const yourMusic = id => ({ id, title:'Din musik', color:'#ffb23e', tip:'Lavet ud fra det, du hører på Spotify: hård rock, alternativ metal, metal og stille, drømmende sange – 18 numre fra let til svært. Det er Takts egne numre i samme stil – ikke kopier. Til de tunge riffs: dæmp strengene let med håndkanten og hold anslaget stramt.',
     items:[csEx('natlys'), riffEx('knust'), csEx('ballade'), riffEx('graa'), csEx('moerkt'), riffEx('hoejsp'), riffEx('motorvej'), riffEx('gadelys'), csEx('regnbyen'), csEx('hvisken'), riffEx('droem'), riffEx('soelvregn'), csEx('stadion'), riffEx('glas'), riffEx('spejl'), riffEx('brudt'), riffEx('staal'), riffEx('jernnat')] });
   COURSES.eguitar.splice(COURSES.eguitar.findIndex(c => c.id === 'e6') + 1, 0, yourMusic('e10'));
