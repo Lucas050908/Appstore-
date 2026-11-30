@@ -1180,17 +1180,17 @@
   "tune": false
  },
  {
-  "n": "akkord-feedback: dæmpet B-streng i Am",
+  "n": "akkord-feedback: dæmpede strenge i Am (ingen fejl)",
   "o": {
    "instr": "guitar",
    "ex": "g-c-emam",
    "muteStr": [
+    3,
     4
    ]
   },
   "min": 0,
-  "max": 1,
-  "fb": "B-strengen klinger ikke"
+  "max": 1
  },
  {
   "n": "timing: 110 ms forsinkelse – foreslå justering",

@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.29.1';
+const VERSION = '1.29.2';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -112,7 +112,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.29.1: Overrask mig: terningen i Sange vælger en tilfældig sang, du ikke har styr på endnu',
+const NEWS = ['1.29.2: Akkorder tæller igen lige så hurtigt som før – også på langsommere telefoner',
+  '1.29.1: Overrask mig: terningen i Sange vælger en tilfældig sang, du ikke har styr på endnu',
   'Søgefeltet i Sange har fået sin egen linje',
   '1.29.0: Ny indstilling på Mig: Tonernes afstand – mere plads mellem tonerne på scenen',
   '1.28.2: Lektionerne har en Lyt-knap ved figurerne',
