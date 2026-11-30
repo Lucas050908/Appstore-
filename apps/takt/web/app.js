@@ -382,10 +382,11 @@ function openCourse(c) {
 }
 
 // ---------------- Sange ----------------
-let songGenre = 'din', songQ = '', songNew = false;
+let songGenre = 'din', songQ = '', songNew = false, songSort = 0; // 0 = sværhed, 1 = senest spillet, 2 = navn
 const lvlBars = n => `<span class="lvl" title="Sværhed ${n} af 5">${'▮'.repeat(n)}<span style="opacity:.25">${'▮'.repeat(5 - n)}</span></span>`;
 function viewSongs(v) {
-  const all = M.songs(S.instr).sort((a, b) => (a.lvl || 1) - (b.lvl || 1));
+  const lp = id => (S.played || {})[S.instr + ':' + id] || 0;
+  const all = M.songs(S.instr).sort(songSort === 1 ? (a, b) => lp(b.id) - lp(a.id) || (a.lvl || 1) - (b.lvl || 1) : songSort === 2 ? (a, b) => a.title.localeCompare(b.title, 'da') : (a, b) => (a.lvl || 1) - (b.lvl || 1));
   const mineIds = new Set(M.COURSES[S.instr].filter(c => c.title === 'Din musik').flatMap(c => c.items.map(x => x.id)));
   const gs = M.GENRES.filter(([k]) => k === 'alle' || all.some(e => e.g === k)); if (mineIds.size) gs.splice(1, 0, ['din', 'Din stil']);
   const sf = (S.sfav || {})[S.instr] || []; if (sf.length) gs.splice(1, 0, ['fav', '★ ' + sf.length]);
@@ -396,7 +397,7 @@ function viewSongs(v) {
   let h = `<div class="row" style="margin-bottom:6px"><h1 class="title">Sange</h1><span class="sp"></span><button class="chip" id="instrBtn">${M.INSTR[S.instr].name} ▾</button></div>
     <p class="mut small" style="margin:0 0 14px">${all.length} sange og riffs · frie melodier og Takts egne numre</p>
     ${M.INSTR[S.instr].view === 'tab' ? `<button class="hero" id="jamCard" style="display:block;width:100%;text-align:left;margin:0 0 14px;border-radius:16px"><div class="str" style="top:35%"></div><div class="str" style="top:55%"></div><div class="str" style="top:75%;height:2px"></div><div class="in" style="padding:14px 16px"><div style="flex:1"><div class="kick">Jam</div><div class="disp" style="font-size:24px;line-height:1.05;margin-top:2px">Improvisér til et band</div><div class="small" style="color:#c9ccd1">Blues, rock, pop eller ballade – skalaen vises på halsen</div></div><span class="go" style="width:46px;height:46px">${I.play}</span></div></button>` : ''}
-    <div class="row" style="margin-bottom:10px"><input id="sQ" type="search" placeholder="Søg i sange" value="${esc(songQ)}" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text"><button class="chip ${songNew ? 'on' : ''}" id="sNew">Ikke spillet</button></div>
+    <div class="row" style="margin-bottom:10px"><input id="sQ" type="search" placeholder="Søg i sange" value="${esc(songQ)}" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text"><button class="chip ${songNew ? 'on' : ''}" id="sNew">Ikke spillet</button><button class="chip" id="sSort" title="Sortér" style="flex:none">${['Let → svær', 'Senest', 'A–Å'][songSort]}</button></div>
     <div class="filt" id="gFil">${gs.map(([k, l]) => `<button class="chip ${songGenre === k ? 'on' : ''}" data-g="${k}">${l}</button>`).join('')}</div>
     <div class="card list" style="margin-top:14px">`;
   for (const e of shown) {
@@ -411,6 +412,7 @@ function viewSongs(v) {
   $('#instrBtn').onclick = pickInstrument;
   v.querySelectorAll('#gFil button').forEach(b => b.onclick = () => { songGenre = b.dataset.g; render(); });
   $('#sNew').onclick = () => { songNew = !songNew; render(); };
+  $('#sSort').onclick = () => { songSort = (songSort + 1) % 3; render(); };
   if ($('#jamCard')) $('#jamCard').onclick = () => { tab = 'tool'; toolSeg = 'fret'; renderTabs(); render(); setTimeout(() => { const j = $('#jSel'); if (j) j.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); };
   $('#sQ').oninput = ev => { songQ = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $('#sQ'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} } };
   v.querySelectorAll('[data-ex]').forEach(el => el.onclick = () => openPre(M.findEx(S.instr, el.dataset.ex)));
@@ -1495,6 +1497,7 @@ const Game = {
       if (st.hasTech && !practice) { if (!S.techStats) S.techStats = {}; const ts = S.techStats[instr] || (S.techStats[instr] = {});
         for (const e of st.ev) if (e.t === 'h' || e.t === 'p' || e.t === 's' || e.t === 'b') { const v = ts[e.t] || (ts[e.t] = [0, 0]); v[1]++; if (e.state === 'hit') v[0]++; } }
     if (!S.hist) S.hist = {}; (S.hist[key] = (S.hist[key] || []).concat([Math.round(acc * 100)])).splice(0, Math.max(0, S.hist[key].length - 12));
+    if (!S.played) S.played = {}; S.played[instr + ':' + (def.base || def.id)] = Date.now();
     if (!S.lastBars) S.lastBars = {}; if (bars.length > 1) S.lastBars[key] = bars.map(x => [x.b, Math.round(x.acc * 100)]); // takt for takt – vises på sangens side
     if (isBest) S.best[key] = { stars: Math.max(stars, prev ? prev.stars : 0), score: Math.max(st.score, prev ? prev.score : 0), acc: Math.max(acc, prev ? prev.acc : 0) };
     let xp = Math.round(st.score / 10) + stars * 10;
