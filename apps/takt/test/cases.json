@@ -976,5 +976,40 @@
   },
   "min": 0.9,
   "max": 1
+ },
+ {
+  "n": "rytme: slagmønster spillet",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-byenslys",
+   "strum": true,
+   "strumJit": 30
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 80
+ },
+ {
+  "n": "rytme: kun ét anslag pr. akkord",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-byenslys"
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmax": 45
+ },
+ {
+  "n": "rytme: powerakkorder dist30",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-tank",
+   "strum": true,
+   "dist": 30,
+   "strumJit": 20
+  },
+  "min": 0.9,
+  "max": 1,
+  "rmin": 75
  }
 ]

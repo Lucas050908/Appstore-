@@ -4,7 +4,7 @@ window.simRun = async function (o) {
   const def = M.findEx(o.instr, o.ex); if (!def) throw new Error('ukendt øvelse ' + o.ex);
   A.startMic = async () => true;
   let res = null; const fin = Game.finish.bind(Game);
-  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); };
+  Game.finish = function () { const st = this.st; res = { states: st.ev.map(e => e.state === 'hit' ? (e.rating || '?')[0] : '-').join(''), hits: st.hits, total: st.ev.length, perfect: st.perfect, good: st.good, ok: st.ok, miss: st.miss, score: st.score }; fin(); res.rhy = (S.rhy || {})[o.instr + ':' + st.def.id]; };
   await Game.start(def, {});
   const st = Game.st, ctx = A.ctx, sr = ctx.sampleRate, spb = st.spb;
   const dur = st.built.beats * spb + 3, N = Math.ceil(dur * sr);
@@ -18,6 +18,12 @@ window.simRun = async function (o) {
     for (let h = 1; h <= 10 && f * h < sr / 2.2; h++) { const amp = (o.thin && h === 1 ? 0.3 : 1) / h, ph = rnd() * 6.28, w = 2 * Math.PI * f * h / sr, dc = (0.5 + 0.25 * h) / sr;
       for (let n = 0; n < L; n++) x[n] += amp * Math.sin(w * n + ph) * Math.exp(-n * dc) * Math.min(1, n / 48); }
     for (let n = 0; n < L; n++) x[n] *= 0.3; return (lcache[m] = x); };
+  // o.strum: slå akkorden an efter slagmønstret (ned- og opslag) i stedet for kun én gang pr. akkord
+  if (o.strum && st.built.kind === 'chords') {
+    const pat = M.strumOf(st.def) || 'D.D.D.D.', ts = st.ts, extra = [];
+    for (const x of evs) { const e = x.e; for (let t = e.b + 0.5; t < e.b + e.d - 1e-6; t += 0.5) { const ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch === 'D' || ch === 'U') extra.push({ e: Object.assign({}, e, { b: t, d: 0.5, up: ch === 'U' }), t: t * spb + (o.strumJit ? (rnd() - 0.5) * 2 * o.strumJit / 1000 : 0) }); } }
+    evs.push(...extra); evs.sort((a, b) => a.t - b.t);
+  }
   evs.forEach((x, i) => {
     const e = x.e, prev = i ? evs[i - 1].e : null;
     if (o.silentBars && o.silentBars.includes(Math.floor(e.b / 4))) return;

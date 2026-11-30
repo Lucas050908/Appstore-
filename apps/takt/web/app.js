@@ -1046,7 +1046,7 @@ const Game = {
       demoEv: def.demo && !practice ? M.build(Object.assign({}, def, { src: def.demo, demo: undefined }), instr).events : null, demoNext: 0,
       ev: built.events.map(e => Object.assign({ state: 'pending', mf: 0, tot: 0, good: 0, heard: null, run: 0 }, e)),
       origin: 0, beat: -built.ts, paused: false, done: false, score: 0, mult: 1, hits: 0, perfect: 0, good: 0, ok: 0, miss: 0, combo: 0, bestCombo: 0,
-      onsets: [], trail: [], clickNext: 0, firstBeat: 0, lastRealT: 0, activeSec: 0, fbText: '', fbColor: '', fbT: 0, heard: null, rms: 0, gate: 0.01,
+      onsets: [], allOns: [], trail: [], clickNext: 0, firstBeat: 0, lastRealT: 0, activeSec: 0, fbText: '', fbColor: '', fbT: 0, heard: null, rms: 0, gate: 0.01,
       chordPcs: {}, barHit: {}, barTot: {}, sparks: [], banner: null,
     };
     for (const e of st.ev) { e.bar = Math.floor(e.b / st.ts); st.barTot[e.bar] = (st.barTot[e.bar] || 0) + 1; }
@@ -1219,7 +1219,7 @@ const Game = {
         st.rms = r.rms; st.gate = r.gate;
         const lat = S.latency / 1000;
         const tb = t => st.wait ? beat : (t - lat - st.origin) / spb;
-        for (const o of r.onsets) st.onsets.push(tb(o)); if (st.onsets.length > 40) st.onsets.splice(0, st.onsets.length - 40);
+        for (const o of r.onsets) { st.onsets.push(tb(o)); st.allOns.push(tb(o)); } if (st.onsets.length > 40) st.onsets.splice(0, st.onsets.length - 40);
         const db = tb(r.t); r.nOnB = r.nOn != null ? tb(r.nOn) : null;
         st.heard = r.npitch != null ? r.npitch : r.pitch;
         if (st.heard != null && st.built.kind === 'notes') { st.trail.push({ b: beat, p: st.heard }); }
@@ -1349,6 +1349,15 @@ const Game = {
       if (worst != null && miss[worst] >= 2) { const sn = (ins.strings.length === 6 && worst === 5) ? 'e' : M.name(ins.strings[worst]).replace(/-?\d+$/, '');
         strHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Streng</span><div class="small">Flest fejl på <b>${sn}-strengen</b> (${miss[worst]} af ${tot[worst]}). Kig på strengenavnet til venstre på scenen, før du slår an.</div></div>`; }
     } }
+    // rytme: hvor mange af slagmønstrets anslag kom i takt (kun information – påvirker ikke point)
+    let rhyHtml = '';
+    { const pat = st.built.kind === 'chords' && !practice && !st.wait && !st.band ? M.strumOf(def) : null; // med band kan højttaleren lave falske anslag
+      if (pat && st.allOns.length) { const ts = st.ts, tol = 0.13 / st.spb; let exp = 0, got = 0;
+        for (let k = 0; k < st.built.beats * 2; k++) { const t = k / 2, ch = pat[Math.round(((t % ts) + ts) % ts * 2) % pat.length]; if (ch !== 'D' && ch !== 'U') continue;
+          if (st.metro && k % 2 === 0) continue; // metronomens klik ligger på slagene – tæl kun opslagene imellem
+          if (!st.ev.some(e => e.c && e.b <= t + 1e-6 && t < e.b + e.d - 1e-6)) continue; exp++; if (st.allOns.some(o => Math.abs(o - t) <= tol)) got++; }
+        if (exp >= 8) { const ra = got / exp; if (!S.rhy) S.rhy = {}; S.rhy[instr + ':' + def.id] = Math.round(ra * 100);
+          rhyHtml = `<div class="card" style="padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:center"><span class="kick" style="flex:none">Rytme</span><div class="small"><b style="color:${ra >= 0.8 ? 'var(--ok)' : ra >= 0.55 ? 'var(--amber)' : 'var(--bad)'}">${Math.round(ra * 100)} %</b> af slagene i mønstret kom i takt.${ra < 0.8 ? ' Hold anslagshånden i gang hele tiden – ned på slaget, op imellem – også når du ikke rammer strengene.' : ' Flot, stram rytme!'}</div></div>`; } } }
     let techHtml = '';
     if (st.hasTech) {
       const TN = { h:'Hammer-on', p:'Pull-off', s:'Slide', b:'Bend' }, TT = { h:'Slå fingeren hårdt og hurtigt ned lige bag båndet – så klinger tonen uden nyt anslag.', p:'Træk fingeren lidt nedad mod gulvet, når du slipper – så plukker den strengen.', s:'Hold trykket hele vejen, og slip først, når du er fremme ved båndet.', b:'Spil måltonen to bånd højere først, så du ved, hvor du skal hen – og bøj med tre fingre.' };
@@ -1365,7 +1374,7 @@ const Game = {
       ${trMsg ? `<div style="margin-top:8px;color:var(--amber);font-weight:600;font-size:14px">${trMsg}</div>` : ''}
       ${woBonus ? `<div style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--amber);color:#0a0a0b;font-weight:700;font-size:13px">Dagens træning klaret · +${WO_XP} XP</div>` : ''}</div>
       <div class="stat3" style="margin-top:14px"><div><b>${Math.round(acc * 100)} %</b><span class="lbl">ramt</span></div><div><b>${st.score.toLocaleString('da-DK')}</b><span class="lbl">${isBest && prev ? 'ny rekord' : 'point'}</span></div><div><b>×${st.bestCombo}</b><span class="lbl">bedste serie</span></div></div>
-      ${barsHtml}${strHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
+      ${barsHtml}${strHtml}${rhyHtml}${techHtml}${prHtml}${!practice && acc < 0.6 && M.canEasy(def) ? `<div class="card" style="padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center"><div style="flex:1"><div style="font-weight:600;font-size:15px">For hurtigt lige nu?</div><div class="mut small">Den lette version har kun tonerne på slagene</div></div><button class="btn" id="rE" style="padding:10px 16px">Let</button></div>` : ''}
       <div class="mut small" style="text-align:center;margin:12px 0 14px">+${xp} XP · ${lv.l > lv0 ? '<b class="lvlglow" style="color:var(--amber)">Nyt niveau: ' + lv.l + '!</b>' : (lv.need - lv.cur) + ' XP til niveau ' + (lv.l + 1)} · Perfekt ${st.perfect} · Godt ${st.good} · OK ${st.ok} · Misset ${st.miss}</div>
       <div class="row"><button class="btn" style="flex:1" id="rA">${I.restart}${st.trainer ? 'Næste runde' : 'Igen'}</button>${nxt && nxt.id !== def.id ? `<button class="btn pri" style="flex:1.4" id="rN">${woNext && WO.ids.includes(def.id) ? 'Fortsæt træning' : 'Næste'} ${I.play}</button>` : `<button class="btn pri" style="flex:1.4" id="rD">Færdig</button>`}</div>`, () => render());
     $('#rA').onclick = () => { sheetClose = null; closeSheet(); Game.start(def, {}); };

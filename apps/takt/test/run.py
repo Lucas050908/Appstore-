@@ -18,8 +18,8 @@ async def one(ctx, port, case, sem, out):
         except Exception as e: r = {"error": str(e)[:200]}
         acc = r.get("hits", -1) / max(1, r.get("total", 1))
         lo, hi = case.get("min", 0), case.get("max", 1)
-        ok = not errs and "hits" in r and lo <= acc <= hi
-        out.append(ok); print(("OK  " if ok else "FEJL"), case["n"].ljust(46), f"{r.get('hits')}/{r.get('total')}", f"P{r.get('perfect')} G{r.get('good')} O{r.get('ok')}", r.get("states", "") if not ok else "", errs[:1] or "", r.get("error", ""), flush=True)
+        ok = not errs and "hits" in r and lo <= acc <= hi and (r.get("rhy") or 0) >= case.get("rmin", 0) and (r.get("rhy") if r.get("rhy") is not None else 0) <= case.get("rmax", 100)
+        out.append(ok); print(("OK  " if ok else "FEJL"), case["n"].ljust(46), f"{r.get('hits')}/{r.get('total')}", f"P{r.get('perfect')} G{r.get('good')} O{r.get('ok')}" + (f" R{r.get('rhy')}" if r.get('rhy') is not None else ""), r.get("states", "") if not ok else "", errs[:1] or "", r.get("error", ""), flush=True)
         await pg.close()
 async def main():
     port = free_port()
