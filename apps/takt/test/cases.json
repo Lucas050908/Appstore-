@@ -1658,5 +1658,63 @@
   },
   "min": 0.9,
   "max": 1
+ },
+ {
+  "n": "nyt nummer: Tåge (maj7) akustisk",
+  "o": {
+   "instr": "guitar",
+   "ex": "cs-taage",
+   "strum": true,
+   "strumJit": 15
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "nyt nummer: Tåge (maj7) elguitar ren",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-taage",
+   "strum": true,
+   "strumJit": 20,
+   "dist": 0
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "nyt nummer: Tåge – G i stedet for Fmaj7 afvises",
+  "o": {
+   "instr": "guitar",
+   "ex": "cs-taage",
+   "swap": {
+    "Fmaj7": "G"
+   }
+  },
+  "min": 0,
+  "max": 0.7
+ },
+ {
+  "n": "nyt nummer: Kystlys (sus) akustisk",
+  "o": {
+   "instr": "guitar",
+   "ex": "cs-kystlys",
+   "strum": true,
+   "strumJit": 15
+  },
+  "min": 0.9,
+  "max": 1
+ },
+ {
+  "n": "nyt nummer: Kystlys elguitar",
+  "o": {
+   "instr": "eguitar",
+   "ex": "cs-kystlys",
+   "strum": true,
+   "strumJit": 20,
+   "dist": 8
+  },
+  "min": 0.9,
+  "max": 1
  }
 ]

@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const NATIVE = window.TaktAndroid || null;
-const VERSION = '1.34.0';
+const VERSION = '1.34.1';
 
 // ---------------- Tilstand ----------------
 const KEY = 'takt.v1';
@@ -173,7 +173,8 @@ const chordKind = c => /5$/.test(c) ? 'power' : /7/.test(c) ? 'syv' : /sus/.test
 let chordFilter = 'alle';
 
 // ---------------- Nyt + sikkerhedskopi ----------------
-const NEWS = ['1.34.0: Nyt rytme-spil: Hold takten (Værktøj → Metronom). Takt tæller fire slag for, og så holder du selv tempoet i otte slag uden klik – fire runder',
+const NEWS = ['1.34.1: To nye numre i Din musik: Tåge (drømmepop med maj7-akkorder) og Kystlys (singer-songwriter med sus-akkorder)',
+  '1.34.0: Nyt rytme-spil: Hold takten (Værktøj → Metronom). Takt tæller fire slag for, og så holder du selv tempoet i otte slag uden klik – fire runder',
   'Takt fortæller, om du skynder dig eller sakker bagud, og forkert indstillet forsinkelse trækker ikke ned',
   'Hold takten er også med i Dagens minut-spil og har sit eget mærke: Indre metronom',
   '1.33.0: Tre nye blues-numre: 12-takters blues i A, Mol-blues og Sumpen (et tungt swing-riff på de dybe strenge)',
