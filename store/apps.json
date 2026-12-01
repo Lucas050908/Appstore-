@@ -628,11 +628,11 @@
         "Din rejse i 13 trin med lektioner – også Teknik, Slagmønstre, Gehør og \"Din musik\"",
         "73 sange og riffs – med let version, akkordark og øv-en-takt",
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
-        "Koncert, ugens udfordring, minut-spil, jam med band, stemmeapparat og metronom"
+        "Koncert, ugens udfordring, rytme- og minut-spil, jam med band, stemmeapparat og metronom"
       ],
-      "whatsNew": "Tre nye blues-numre og Koncert, hvor du selv vælger stilen.",
-      "version": "1.33.0",
-      "build": "56",
+      "whatsNew": "Nyt rytme-spil: Hold takten – hold tempoet selv uden klik, og se om du skynder dig.",
+      "version": "1.34.0",
+      "build": "57",
       "size": 347211,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
@@ -640,7 +640,7 @@
         "MODIFY_AUDIO_SETTINGS",
         "RECORD_AUDIO"
       ],
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "shots": [
         "shots/takt-1.webp",
         "shots/takt-2.webp",
