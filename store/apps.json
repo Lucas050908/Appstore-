@@ -630,9 +630,9 @@
         "Hammer-on, pull-off, slide, bend, palm mute og vibrato",
         "Koncert, ugens udfordring, rytme- og minut-spil, jam med band, stemmeapparat og metronom"
       ],
-      "whatsNew": "To nye numre i Din musik: Tåge og Kystlys.",
-      "version": "1.34.1",
-      "build": "58",
+      "whatsNew": "Hold takten med ottendedele og bedre layout på langs.",
+      "version": "1.35.0",
+      "build": "59",
       "size": 347211,
       "minAndroid": "9",
       "pkg": "dk.lucas.takt",
