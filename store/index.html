@@ -192,7 +192,7 @@ function btn(a, big) {
     if (big) return (web + (web && apk ? " " : "") + apk) || `<span class="${cls} off" ${stop}>Snart</span>`;
     return (WIDE ? web || apk : apk || web) || `<span class="${cls} off" ${stop}>Snart</span>`;
   }
-  if (st === "soon") return `<span class="${cls} off" ${stop}>${DESKTOP ? "Kun Android" : "Snart"}</span>`;
+  if (st === "soon") return a.web ? `<a class="${cls}" href="${esc(a.web)}" ${stop}>Åbn</a>` : `<span class="${cls} off" ${stop}>${DESKTOP ? "Kun Android" : "Snart"}</span>`;
   if (st === "self") return `<span class="${cls} off" ${stop}>Installeret</span>`;
   if (st === "open") return `<button class="${cls}" data-open="${a.id}">Åbn</button>`;
   return `<button class="${cls}" data-install="${a.id}">${st === "update" ? "Opdater" : "Installer"}</button>`;
@@ -266,8 +266,8 @@ function open(id, keep) {
     <h4>Om appen</h4><p class="desc">${esc(a.desc)}</p>
     ${(a.features || []).length ? `<h4>Det kan den</h4><ul class="feat">${a.features.map((x, i) => `<li class="sticky st-${["yellow", "blue", "pink", "green", "orange", "purple"][i % 6]} ${TILTS[i % 4]}">${esc(x)}</li>`).join("")}</ul>` : ""}
     ${(a.perms || []).length ? `<h4>Tilladelser</h4><div class="perm">${[...new Set(a.perms.map(p => PERM[p] || p.replace(/_/g, " ").toLowerCase()))].map(p => `<span>${esc(p)}</span>`).join("")}</div>` : ""}
-    <h4>Info</h4><dl class="info"><dt>Pakke</dt><dd>${esc(a.pkg)}</dd><dt>Platform</dt><dd>${esc(a.platform)}</dd>${a.build ? `<dt>Build</dt><dd>${esc(a.build)}</dd>` : ""}${v ? `<dt>Installeret</dt><dd>${esc(v)}</dd>` : ""}${a.added ? `<dt>Tilføjet</dt><dd>${dk(a.added)}</dd>` : ""}</dl>
-    ${a.download ? "" : `<p class="note">${a.dev ? "Appen er stadig under udvikling." : "Download-linket er ikke sat op endnu."}</p>`}
+    <h4>Info</h4><dl class="info">${a.pkg ? `<dt>Pakke</dt><dd>${esc(a.pkg)}</dd>` : ""}<dt>Platform</dt><dd>${esc(a.platform)}</dd>${a.build ? `<dt>Build</dt><dd>${esc(a.build)}</dd>` : ""}${v ? `<dt>Installeret</dt><dd>${esc(v)}</dd>` : ""}${a.added ? `<dt>Tilføjet</dt><dd>${dk(a.added)}</dd>` : ""}</dl>
+    ${a.download || a.web ? "" : `<p class="note">${a.dev ? "Appen er stadig under udvikling." : "Download-linket er ikke sat op endnu."}</p>`}
     <div style="height:10px"></div>`;
   bindBtns(sh);
   $$("[data-sc]", sh).forEach(b => b.onclick = e => { e.stopPropagation(); Android.shortcut && Android.shortcut(b.dataset.sc); });

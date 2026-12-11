@@ -1,9 +1,38 @@
 {
   "store": {
     "title": "Lucas' App Store",
-    "updated": "2026-12-01"
+    "updated": "2026-12-11"
   },
   "apps": [
+    {
+      "id": "itskolen",
+      "name": "IT-skolen",
+      "tagline": "Lær IT fra bunden – gratis, på dansk og med hænderne",
+      "category": "Læring",
+      "icon": "icons/itskolen.png",
+      "color": "#15323b",
+      "version": "1.0",
+      "platform": "Web",
+      "minAndroid": "",
+      "download": "",
+      "web": "https://claude.ai/artifact/JNmxkZrwhPk5AYZLDiv1oR",
+      "added": "2026-12-11",
+      "updated": "2026-12-11",
+      "desc": "En stor, interaktiv IT-skole i et hjemmelab-univers. 295 korte lektioner i 16 spor: fra hvad der sker inde i computeren til HTML, kode, AI, netværk, sikkerhed, Linux, design, at bygge sin egen pc, Raspberry Pi, apps, 3D-print, skæreplottere, varmepresser, Roland-printere og laser. Du lærer ved at prøve, og fremgangen gemmes, så du kan fortsætte, hvor du slap. Åbner på claude.ai.",
+      "features": [
+        "295 lektioner i 16 spor, fra begynder til øvet",
+        "Skriv HTML og JavaScript, og se resultatet med det samme",
+        "Quiz, huskespil, terminaløvelser, sortering og udfyld hullet",
+        "Få teksten læst op, og spørg AI-læreren, når du sidder fast",
+        "Hent et diplom, når du har gennemført et spor",
+        "Hver færdig lektion sætter et kabel i patchpanelet"
+      ],
+      "shots": [
+        "shots/itskolen-1.webp",
+        "shots/itskolen-2.webp",
+        "shots/itskolen-3.webp"
+      ]
+    },
     {
       "id": "lokal-ai",
       "name": "Lokal AI",
@@ -231,7 +260,7 @@
       "platform": "Android",
       "download": "https://raw.githubusercontent.com/Lucas050908/Appstore-/main/apks/LucasAppStore.apk",
       "added": "2026-11-12",
-      "updated": "2026-11-18",
+      "updated": "2026-12-11",
       "desc": "Butikken selv som app. Installer, opdater og åbn alle de apps, jeg har lavet med Claude – nye apps og opdateringer dukker op automatisk.",
       "features": [
         "Installer, opdater og åbn apps med ét tryk",
@@ -244,7 +273,7 @@
         "REQUEST_INSTALL_PACKAGES",
         "QUERY_ALL_PACKAGES"
       ],
-      "whatsNew": "Skærmbilleder af alle apps – stryg igennem dem, eller tryk for at se dem i fuld størrelse.",
+      "whatsNew": "Web-apps som IT-skolen kan nu åbnes direkte fra telefonen.",
       "shots": [
         "shots/appstore-1.webp",
         "shots/appstore-2.webp"
